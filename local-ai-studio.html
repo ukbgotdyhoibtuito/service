@@ -371,9 +371,8 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
  .tkw{margin:0 0 2px}.tkw .sub{font-size:12px}.tkw .bar{height:3px;margin:4px 0 6px}
  #set.card{margin-bottom:6px}
  #msgs{min-height:0;gap:20px;padding:18px 0 10px;scrollbar-width:thin}
- #msgs:empty{justify-content:center;align-items:center;text-align:center;gap:6px}
- #msgs:empty::before{content:"✳";font-size:30px;line-height:1;color:var(--ac)}
- #msgs:empty::after{content:"무엇을 도와드릴까요?";font-size:26px;font-weight:650;letter-spacing:-.02em;margin-bottom:40px}
+ #msgs:empty{justify-content:flex-start;align-items:flex-start;text-align:left}
+ #msgs:empty::before{content:attr(data-rdy);font-size:17px;font-weight:600;line-height:1.6;letter-spacing:-.01em;white-space:pre-line}
  .m.a{background:none;border:0;border-radius:0;padding:0;max-width:100%;line-height:1.75}
  .m.u{border-radius:18px 18px 4px 18px;padding:10px 16px;max-width:82%}
  .th{border:0;padding:0;font-size:13.5px;margin-bottom:8px}
@@ -822,7 +821,7 @@ function chat(){
 st.hist=[];if(!st.maxUser)st.max=autoMax(st.model);
 app.innerHTML=head('대화','<button class="btn ghost" id="nw">새 대화</button><button class="btn ghost" id="gr">설정</button>')+`<div class="tkw"><div class="sub" id="tkn">토큰 계산 중…</div><div class="bar" style="height:5px;margin:4px 0 8px"><i id="tkb"></i></div></div><div id="set" class="card"><div id="pmc" style="margin-bottom:14px"></div><label class="sub">시스템 프롬프트</label><textarea id="sy" rows="2"></textarea>
 <label class="sub">최대 답변 길이(토큰) · 기기에 맞춰 자동 설정됨</label><input type="number" id="mx" min="64" max="8192" step="64"></div>
-<div id="msgs"></div><div class="comp"><textarea id="in" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)"></textarea><button class="circ" id="sd" title="전송">↑</button></div><div class="disc">AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.</div>`;
+<div id="msgs" data-rdy="${(st.model.name+' 모델이 준비되었어요.\n아래 입력창에 메시지를 보내 대화해 보세요.').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></div><div class="comp"><textarea id="in" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)"></textarea><button class="circ" id="sd" title="전송">↑</button></div><div class="disc">AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.</div>`;
 $('#sy').value=st.sys;$('#mx').value=st.max;pmUI($('#pmc'));
 $('#bk').onclick=()=>pick('chat');$('#gr').onclick=()=>$('#set').classList.toggle('on');
 $('#sy').oninput=e=>{st.sys=e.target.value;clearTimeout(ct);ct=setTimeout(count,150)};$('#mx').onchange=e=>{st.maxUser=true;st.max=Math.min(8192,Math.max(64,+e.target.value||1024))};
