@@ -35,6 +35,9 @@ h1{font-size:22px;margin:8px 0 4px}h2{font-size:18px;margin:0}
 .bar.ind i{width:35%;animation:s 1.2s infinite ease-in-out}@keyframes s{0%{transform:translateX(-100%)}100%{transform:translateX(286%)}}
 #msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 0}
 .m{max-width:85%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;word-break:break-word}.m.u{align-self:flex-end;background:var(--ac);color:#fff}.m.a{align-self:flex-start;background:var(--card);border:1px solid var(--ln)}
+.m.a>:first-child{margin-top:0}.m.a>:last-child{margin-bottom:0}.m.a p{margin:0 0 .65em}.m.a h1,.m.a h2,.m.a h3,.m.a h4,.m.a h5,.m.a h6{margin:.9em 0 .4em;line-height:1.35}.m.a h1{font-size:1.35em}.m.a h2{font-size:1.2em}.m.a h3{font-size:1.08em}.m.a h4,.m.a h5,.m.a h6{font-size:1em}
+.m.a ul,.m.a ol{margin:0 0 .65em;padding-left:1.4em}.m.a li{margin:.15em 0}.m.a li>ul,.m.a li>ol{margin:.15em 0 0}.m.a blockquote{margin:0 0 .65em;padding:2px 12px;border-left:3px solid var(--ln);color:var(--sub)}.m.a hr{border:0;border-top:1px solid var(--ln);margin:.9em 0}
+.m.a a{color:var(--ac);text-decoration:underline;text-underline-offset:2px}.m.a .tw{overflow-x:auto;margin:0 0 .65em}.m.a table{border-collapse:collapse;font-size:.92em;white-space:normal}.m.a th,.m.a td{border:1px solid var(--ln);padding:5px 10px;text-align:left}.m.a th{background:var(--bg)}.m.a code{background:var(--bg);border-radius:5px;padding:1px 5px;font-size:.92em}.m.a .cb code{background:none;padding:0}
 textarea,input[type=text],input[type=number]{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:9px 12px}
 select{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
 textarea{resize:none}
@@ -979,10 +982,25 @@ const cp=document.createElement('div');cp.className='cap';cp.textContent=`#${a.n
 if(a.type==='audio'||a.type==='video'){const e=document.createElement(a.type);e.controls=true;e.src=a.url;e.className='pl';host.append(e);return}
 const f=document.createElement('div');f.className='fchip';f.innerHTML=`<span>📄</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><span class="cap">${kb(a.blob.size)}</span><a href="${a.url}" download="${qa(a.name)}">${IC_DL} 저장</a>`;f.children[1].textContent=a.name;host.append(f)};
 const esc=x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const inl=t=>t.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+const inl1=t=>t.replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)"]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*|__(\S(?:[^\n]*?\S)?)__/g,(a,b,c)=>'<b>'+(b||c)+'</b>').replace(/~~([^~\n]+)~~/g,'<s>$1</s>').replace(/(^|[^\w*])\*(?!\s)([^*\n]+?)\*(?![\w*])/g,'$1<i>$2</i>').replace(/(^|[^\w])_(?!\s)([^_\n]+?)_(?![\w])/g,'$1<i>$2</i>');
+const inl=t=>t.split(/(`[^`\n]+`)/).map((x,i)=>i%2?'<code>'+x.slice(1,-1)+'</code>':inl1(x)).join('');
+// 마크다운 블록: 제목·목록·인용·표·가로줄·문단 (esc를 거친 글을 받음)
+const ROW=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()),SEP=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+const LI=/^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/,BL=l=>/^#{1,6}\s/.test(l)||/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)||/^&gt;/.test(l)||LI.test(l);
+const lsHtml=ls=>{let i=0;const go=ind=>{const f=ls[i],tg=f.ord?'ol':'ul';let h='<'+tg+(f.ord&&f.num!==1?' start="'+f.num+'"':'')+'>';
+while(i<ls.length&&ls[i].ind>=ind){if(ls[i].ind>ind){const g=go(ls[i].ind);h=h.endsWith('</li>')?h.slice(0,-5)+g+'</li>':h+'<li>'+g+'</li>'}else{h+='<li>'+inl(ls[i].t.replace(/^\[( |x|X)\]\s/,(a,c)=>c===' '?'☐ ':'☑ '))+'</li>';i++}}return h+'</'+tg+'>'};
+let h='';while(i<ls.length)h+=go(ls[i].ind);return h};
+const blocks=t=>{const L=t.split('\n');let o='',i=0;while(i<L.length){const l=L[i];if(!l.trim()){i++;continue}
+let m=l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);if(m){o+='<h'+m[1].length+'>'+inl(m[2])+'</h'+m[1].length+'>';i++;continue}
+if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){o+='<hr>';i++;continue}
+if(/^&gt;/.test(l)){const q=[];while(i<L.length&&/^&gt;/.test(L[i]))q.push(L[i++].replace(/^&gt;\s?/,''));o+='<blockquote>'+blocks(q.join('\n'))+'</blockquote>';continue}
+if(l.includes('|')&&i+1<L.length&&SEP.test(L[i+1])&&L[i+1].includes('-')){const hd=ROW(l),al=ROW(L[i+1]).map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':'');i+=2;const rw=[];while(i<L.length&&L[i].trim()&&L[i].includes('|'))rw.push(ROW(L[i++]));
+const td=(c,k,g)=>'<'+g+(al[k]?' style="text-align:'+al[k]+'"':'')+'>'+inl(c)+'</'+g+'>';o+='<div class="tw"><table><thead><tr>'+hd.map((c,k)=>td(c,k,'th')).join('')+'</tr></thead><tbody>'+rw.map(r=>'<tr>'+hd.map((c,k)=>td(r[k]||'',k,'td')).join('')+'</tr>').join('')+'</tbody></table></div>';continue}
+if(LI.test(l)){const ls=[];while(i<L.length&&(m=L[i].match(LI))&&!/^\s*([-*_])(\s*\1){2,}\s*$/.test(L[i])){ls.push({ind:m[1].replace(/\t/g,'    ').length,ord:/\d/.test(m[2]),num:parseInt(m[2],10),t:m[3]});i++}o+=lsHtml(ls);continue}
+const pr=[l];i++;while(i<L.length&&L[i].trim()&&!BL(L[i])&&!(L[i].includes('|')&&i+1<L.length&&SEP.test(L[i+1])))pr.push(L[i++]);o+='<p>'+inl(pr.join('\n'))+'</p>'}return o};
 const cb=(lg,cd)=>{const pv=/^(html|htm|svg)$/.test(lg)||(!lg&&/^\s*(<!doctype html|<html)/i.test(cd)),ru=/^(js|javascript|node)$/.test(lg);
 return '<div class="cb"><div class="ch"><span>'+(lg||'코드')+'</span><span class="grow"></span>'+(ru?'<button data-a="run">▶ 실행</button>':'')+(pv?'<button data-a="pv">👁 미리보기</button>':'')+'<button data-a="dl" data-lg="'+lg+'">저장</button><button data-a="cp">복사</button></div><pre><code>'+cd+'</code></pre></div>'};
-const md=x=>{x=esc(x);let o='',p=0,m;const re=/```([^\n]*)\n?([\s\S]*?)(?:```|$)/g;while((m=re.exec(x))&&m[0]){o+=inl(x.slice(p,m.index).replace(/^\n+|\n+$/g,''))+cb(m[1].trim().toLowerCase(),m[2].replace(/\n$/,''));p=m.index+m[0].length}return o+inl(x.slice(p).replace(/^\n+/,''))};
+const md=x=>{x=esc(x);let o='',p=0,m;const re=/```([^\n]*)\n?([\s\S]*?)(?:```|$)/g;while((m=re.exec(x))&&m[0]){o+=blocks(x.slice(p,m.index))+cb(m[1].trim().toLowerCase(),m[2].replace(/\n$/,''));p=m.index+m[0].length}return o+blocks(x.slice(p))};
 // ---------- 코드 실행·미리보기 (격리된 iframe: 저장소·네트워크 접근 불가, 실행은 워커에서 10초 제한) ----------
 const WSRC=`const out=[],fm=a=>a.map(x=>{if(typeof x==='string')return x;if(x===undefined)return'undefined';try{return JSON.stringify(x,(k,v)=>typeof v==='bigint'?v+'n':v,2)||String(x)}catch(e){return String(x)}}).join(' ');
 console.log=console.info=console.debug=(...a)=>{out.push(fm(a))};console.warn=console.error=(...a)=>{out.push('⚠ '+fm(a))};
