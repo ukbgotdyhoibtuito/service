@@ -746,9 +746,18 @@ localStorage.setItem(AGK,JSON.stringify({...S,chats:cc,cur:cc.some(c=>c.id===S.c
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 // ---------- 메모리 (클로드식: 파일 단위로 저장 — 나(프로필·응답 선호) / 영역(주제별), 파일마다 요약 + 세부 정보) ----------
 const MK='lais_memory_v2',MCAP=30,FCAP=12,PROF={profile:'프로필',pref:'응답 선호'};
-let M,mig=[];try{M=JSON.parse(localStorage.getItem(MK)||'null')}catch(e){}
+const MK2='lais_memory_md',mFn=x=>String(x).replace(/[\\/:*?"<>|]/g,'_'),mPath=f=>`${f.sec==='me'?'me':'areas'}/${mFn(f.name)}.md`;
+// 메모리는 클로드처럼 마크다운 파일(프론트매터 + - 항목)로 저장해요. meta=true면 항목 id·시각·출처를 숨은 주석으로 함께 넣어요
+function mdOf(f,meta){return `---\nname: ${f.name}\ndescription: ${mSum(f).replace(/\s+/g,' ')}\ntype: ${f.sec==='me'?'me':'area'}\n`+(f.key?`key: ${f.key}\n`:'')+`updated: ${new Date(f.at).toISOString()}\n---\n\n`+f.det.map(d=>'- '+d.t+(meta?` <!--${d.id}|${d.at}|${d.src||'user'}-->`:'')).join('\n')+'\n'}
+function mdParse(tx){tx=String(tx).replace(/^\uFEFF/,'');const m=tx.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/),h={};let body=tx;
+if(m){for(const l of m[1].split(/\r?\n/)){const k=l.match(/^(\w+):\s*(.*)$/);if(k)h[k[1]]=k[2].trim()}body=m[2]}
+const det=[];for(const l of body.split(/\r?\n/)){const b=l.match(/^\s*[-*]\s+(.+?)\s*$/);if(!b)continue;let t=b[1],id=null,at=0,src='user';const c=t.match(/\s*<!--([^|]*)\|(\d+)\|(\w+)-->\s*$/);if(c){t=t.slice(0,c.index).trim();id=c[1];at=+c[2];src=c[3]}if(t)det.push({id:id||uid(),t,at:at||Date.now(),src})}
+return{h,det}}
+let M,mig=[];
+try{const o=JSON.parse(localStorage.getItem(MK2)||'null');if(o&&o.files){M={on:o.on!==false,auto:o.auto!==false,sens:!!o.sens,files:[]};for(const p in o.files){const r=mdParse(o.files[p]);if(!r.det.length||!r.h.name)continue;const me=r.h.type==='me';M.files.push({id:uid(),sec:me?'me':'area',key:me?(r.h.key||null):null,name:r.h.name,det:r.det,at:Date.parse(r.h.updated)||Date.now()})}}}catch(e){}
+if(!M)try{M=JSON.parse(localStorage.getItem(MK)||'null')}catch(e){}
 if(!M||!Array.isArray(M.files)){M={on:true,auto:true,files:[]};try{const o=JSON.parse(localStorage.getItem('lais_memory_v1')||'null');if(o&&Array.isArray(o.items)){M.on=o.on!==false;M.auto=o.auto!==false;mig=o.items}}catch(e){}}
-const mSave=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+const mSave=()=>{try{const o={},u=new Set();for(const f of M.files){let p=mPath(f),i=2;while(u.has(p))p=mPath(f).replace(/\.md$/,'-'+i+++'.md');u.add(p);o[p]=mdOf(f,true)}localStorage.setItem(MK2,JSON.stringify({on:M.on,auto:M.auto,sens:!!M.sens,files:o}))}catch(e){}};
 const pairs=x=>{x=x.replace(/[\s.,!?~"'`]/g,'');const r=new Set();for(let i=0;i<x.length-1;i++)r.add(x.slice(i,i+2));return r};
 const sim=(a,b)=>{const A=pairs(a),B=pairs(b);if(!A.size)return 0;let n=0;for(const k of A)if(B.has(k))n++;return n/A.size}; // a의 두 글자 조각 중 b에도 있는 비율
 const SECRET=/비밀번호|패스워드|password|주민|\d{6}-?\d{7}|(?:\d[ -]?){12,}/i,SENS=/우울|자살|자해|질환|투병|진단|종교|정당|지지 후보|성적/;
@@ -770,7 +779,7 @@ k=k==='profile'||k==='pref'||k==='area'?k:clsOf(t);n=String(n||'').replace(/\s+/
 const f=mFile(k,n),d={id:uid(),t,at:Date.now(),src};
 if(f.det.length>=12){const i=f.det.findIndex(x=>x.src==='auto');if(i<0)return{err:'이 파일이 가득 찼어요. 일부를 지워 주세요'};f.det.splice(i,1)}
 f.det.push(d);f.at=Date.now();mSave();return{it:mPk(f,d)}}
-for(const x of mig)if(x&&x.t)mAdd(x.t,x.src||'user');
+for(const x of mig)if(x&&x.t)mAdd(x.t,x.src||'user');if(M.files.length&&!localStorage.getItem(MK2))mSave();
 function mForget(q){const fm=M.files.filter(f=>q.includes(f.name)||(q.length>=3&&f.name.includes(q)));let hit=[];
 if(fm.length)for(const f of fm)for(const d of f.det)hit.push({f,d});
 else{const sc=[];for(const f of M.files)for(const d of f.det)sc.push({f,d,v:sim(q,d.t)});const best=Math.max(0,...sc.map(o=>o.v));if(best>=.4)hit=sc.filter(o=>o.v>=best*.9)}
@@ -779,6 +788,12 @@ function mUpdate(q,t){t=String(t).replace(/\s+/g,' ').trim().slice(0,100);if(t.l
 let b=null;for(const f of M.files)for(const d of f.det){const v=Math.max(sim(q,d.t),sim(d.t,q));if(!b||v>b.v)b={f,d,v}}
 if(!b||b.v<.3)return{err:'고칠 기존 내용을 찾지 못했어요. 새로 저장하려면 remember를 쓰세요'};
 const o=b.d.t;b.d.t=t;b.d.at=Date.now();b.f.at=Date.now();mSave();return{it:{...mPk(b.f,{...b.d}),o}}}
+function mImportMd(path,tx){if(/(^|\/)MEMORY\.md$/i.test(path))return 0;const r=mdParse(tx),pn=String(path).split('/').filter(Boolean);let nm=r.h.name||(pn[pn.length-1]||'').replace(/\.md$/i,'');const me=r.h.type?r.h.type==='me':pn.includes('me');let n=0;
+const k=me?(nm===PROF.pref||r.h.key==='pref'?'pref':'profile'):'area';for(const d of r.det){const x=mAdd(d.t,'user',k,nm);if(x&&x.it)n++}return n}
+async function unzipMd(buf){const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder(),out=[];let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip 파일이 아니에요');
+let n=dv.getUint16(e+10,true),p=dv.getUint32(e+16,true);while(n--&&dv.getUint32(p,true)===0x02014b50){const me=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),nm=dec.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+if(nm.endsWith('/')||!/\.md$/i.test(nm))continue;const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);let d=u.subarray(ds,ds+cs);
+if(me===8){const r=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));d=new Uint8Array(await new Response(r).arrayBuffer())}else if(me!==0)continue;out.push({name:nm,text:dec.decode(d)})}return out}
 function mImport(tx){let n=0,k=null,nm='';for(let ln of String(tx).split(/\r?\n/)){ln=ln.trim();if(!ln)continue;
 const h=ln.match(/^\[(나|영역)\]\s*(.+)$/);if(h){nm=h[2].trim();k=h[1]==='나'?(nm===PROF.pref?'pref':'profile'):'area';continue}
 const t=ln.replace(/^[-•*·]\s*/,'');if(t.length<2)continue;const r=k?mAdd(t,'user',k,nm):mAdd(t,'user');if(r&&r.it)n++}return n}
@@ -820,9 +835,8 @@ function zipOf(fs){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
 for(const f of fs){const nm=enc.encode(f.name),crc=crc32(f.data),n=f.data.length,h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nm.length,true);parts.push(h.buffer,nm,f.data);
 const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cd.push(c.buffer,nm);off+=30+nm.length+n}
 const cs=cd.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
-function memZip(){const enc=new TextEncoder(),fn=x=>String(x).replace(/[\\/:*?"<>|]/g,'_'),fs=[];
-for(const f of M.files)fs.push({name:`memory/${f.sec==='me'?'me':'areas'}/${fn(f.name)}.md`,data:enc.encode(`---\nname: ${f.name}\ntype: ${f.sec==='me'?'me':'area'}\nupdated: ${new Date(f.at).toISOString()}\n---\n\n`+f.det.map(d=>'- '+d.t).join('\n')+'\n')});
-fs.unshift({name:'memory/MEMORY.md',data:enc.encode('# 메모리\n\n'+M.files.map(f=>`- [${f.name}](${f.sec==='me'?'me':'areas'}/${fn(f.name)}.md) — ${mSum(f)}`).join('\n')+'\n')});return zipOf(fs)}
+function memZip(){const enc=new TextEncoder(),fs=M.files.map(f=>({name:'memory/'+mPath(f),data:enc.encode(mdOf(f))}));
+fs.unshift({name:'memory/MEMORY.md',data:enc.encode('# 메모리\n\n'+M.files.map(f=>`- [${f.name}](${mPath(f)}) — ${mSum(f)}`).join('\n')+'\n')});return zipOf(fs)}
 const TABS=[['gen','내 정보','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','프로필 사진 이름 호칭 직업'],
 ['look','화면','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>','테마 다크 라이트 글꼴 너비'],
 ['ins','에이전트 설정','<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>','지침 말투 스타일 메모리 기억 가져오기 내보내기'],
@@ -887,6 +901,8 @@ b.append(tgRow('기억 사용','대화에서 알게 된 나에 대한 정보를 
 b.append(tgRow('대화 속 정보 자동 기억','AI가 대화하다 알게 된 내용을 스스로 저장해요. 끄면 "기억해 줘"라고 직접 말할 때만 저장돼요',M.auto!==false,v=>{M.auto=v;mSave()},!M.on));
 b.append(tgRow('민감한 내용도 기억하기','건강·종교·정치 같은 내용도 AI가 저장하도록 허용해요 (기본 꺼짐)',!!M.sens,v=>{M.sens=v;mSave()},!M.on));
 b.append(fld('저장된 기억',M.files.length?`${M.files.length}개 파일 · 세부 ${mTotal()}개`:'아직 없어요',pbtn('열기',()=>{memView=true;draw()})));
+const fb=pbtn('.md·.zip 가져오기',()=>{const i=document.createElement('input');i.type='file';i.accept='.md,.zip,text/markdown';i.multiple=true;i.onchange=async()=>{let n=0;try{for(const f of i.files){if(/\.zip$/i.test(f.name)){for(const x of await unzipMd(await f.arrayBuffer()))n+=mImportMd(x.name,x.text)}else n+=mImportMd(f.name,await f.text())}}catch(e){alert('가져오지 못했어요: '+e.message)}alert(n?n+'개를 가져왔어요':'가져올 수 있는 내용이 없었어요');draw()};i.click()});
+b.append(fld('마크다운 파일에서 가져오기','내보낸 memory.zip이나 .md 파일을 그대로 불러와요',fb));
 b.append(fld('다른 AI에서 가져오기','쓰던 AI가 알려 준 나에 대한 정보를 옮겨 와요',pbtn('가져오기 시작',()=>impPanel(b))));
 const ex=pbtn('내보내기',()=>{const u=URL.createObjectURL(memZip()),a=document.createElement('a');a.href=u;a.download='memory.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)});ex.disabled=!M.files.length;
 b.append(fld('기억 내보내기','마크다운 파일이 담긴 .zip으로 받아요',ex))}
