@@ -371,8 +371,9 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
  .tkw{margin:0 0 2px}.tkw .sub{font-size:12px}.tkw .bar{height:3px;margin:4px 0 6px}
  #set.card{margin-bottom:6px}
  #msgs{min-height:0;gap:20px;padding:18px 0 10px;scrollbar-width:thin}
- #msgs:empty{justify-content:flex-start;align-items:flex-start;text-align:left}
- #msgs:empty::before{content:attr(data-rdy);font-size:17px;font-weight:600;line-height:1.6;letter-spacing:-.01em;white-space:pre-line}
+ #msgs:empty{justify-content:center;align-items:center;gap:10px;text-align:left}
+ #msgs:empty::before{content:"✳";width:min(100%,380px);font-size:30px;line-height:1;color:var(--ac)}
+ #msgs:empty::after{content:attr(data-rdy);width:min(100%,380px);font-size:17px;font-weight:600;line-height:1.6;letter-spacing:-.01em;white-space:pre-line;margin-bottom:40px}
  .m.a{background:none;border:0;border-radius:0;padding:0;max-width:100%;line-height:1.75}
  .m.u{border-radius:18px 18px 4px 18px;padding:10px 16px;max-width:82%}
  .th{border:0;padding:0;font-size:13.5px;margin-bottom:8px}
