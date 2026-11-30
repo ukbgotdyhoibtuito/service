@@ -402,6 +402,18 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
  .chk{background:conic-gradient(color-mix(in srgb,var(--tx) 14%,var(--bg)) 25%,var(--bg) 0 50%,color-mix(in srgb,var(--tx) 14%,var(--bg)) 0 75%,var(--bg) 0) 0 0/16px 16px}
  .drop{border-radius:14px}
 }
+/* ⑦ 자막 추출 */
+#app:not(:has(.ag)){
+ .sg{border-bottom:0;border-radius:12px;padding:8px 10px;gap:12px;transition:background-color .15s}
+ .sg:hover{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+ .sg.on{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+ .sg .tt{border-radius:8px;padding:3px 6px;margin-left:-6px;font-weight:500}.sg .tt:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+ .sg textarea{background:none;border-radius:8px;padding:2px 6px;margin:-2px -6px}.sg textarea:focus{background:var(--tn);outline:0}
+ .pl{border-radius:14px}
+ #rs .row{gap:8px}
+ #pw:not(:empty){margin-top:8px}
+ #lg{min-width:140px}
+}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
