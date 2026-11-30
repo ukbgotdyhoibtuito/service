@@ -354,6 +354,17 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
  .fpop label{padding:9px 10px;border-radius:10px;font-size:14px}.fpop label:hover{background:var(--tn)}
  .fpop hr{border-top-color:color-mix(in srgb,var(--tx) 9%,transparent)}
 }
+/* ③ 모델 준비 중 · 오류 */
+#app:not(:has(.ag)){
+ #ph{font-weight:600;margin-bottom:2px}
+ .bar i{border-radius:9px}
+ .fl{gap:6px;margin-top:14px;max-height:300px}
+ .fr{padding:9px 14px 10px;border-radius:12px;background:color-mix(in srgb,var(--tx) 4%,transparent)}
+ .fr .bar{height:4px;margin:6px 0 0}.fr.dn{opacity:.5}
+ .card:has(>#bk){background:color-mix(in srgb,var(--bad) 9%,var(--bg))}
+ .card:has(>#bk)>b{color:var(--bad);font-size:16px}
+ .card:has(>#bk) p.sub{white-space:pre-wrap;line-height:1.7;margin:8px 0 14px;color:var(--tx);opacity:.8}
+}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
