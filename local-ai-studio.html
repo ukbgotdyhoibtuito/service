@@ -396,6 +396,12 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
  .ra .btn{align-self:flex-start}
  .pa .row{flex-wrap:wrap}
 }
+/* ⑥ 이미지 처리 */
+#app:not(:has(.ag)){
+ .pv{border:0;border-radius:14px;background:color-mix(in srgb,var(--tx) 5%,transparent)}
+ .chk{background:conic-gradient(color-mix(in srgb,var(--tx) 14%,var(--bg)) 25%,var(--bg) 0 50%,color-mix(in srgb,var(--tx) 14%,var(--bg)) 0 75%,var(--bg) 0) 0 0/16px 16px}
+ .drop{border-radius:14px}
+}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
