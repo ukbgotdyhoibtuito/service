@@ -822,13 +822,15 @@ function chat(){
 st.hist=[];if(!st.maxUser)st.max=autoMax(st.model);
 app.innerHTML=head('대화','<button class="btn ghost" id="nw">새 대화</button><button class="btn ghost" id="gr">설정</button>')+`<div class="tkw"><div class="sub" id="tkn">토큰 계산 중…</div><div class="bar" style="height:5px;margin:4px 0 8px"><i id="tkb"></i></div></div><div id="set" class="card"><div id="pmc" style="margin-bottom:14px"></div><label class="sub">시스템 프롬프트</label><textarea id="sy" rows="2"></textarea>
 <label class="sub">최대 답변 길이(토큰) · 기기에 맞춰 자동 설정됨</label><input type="number" id="mx" min="64" max="8192" step="64"></div>
-<div id="msgs" data-rdy="${(st.model.name+' 모델이 준비되었어요.\n아래 입력창에 메시지를 보내 대화해 보세요.').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></div><div class="comp"><textarea id="in" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)"></textarea><button class="circ" id="sd" title="전송">↑</button></div><div class="disc">AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.</div>`;
+<div id="msgs" data-rdy="${(st.model.name+' 모델이 준비되었어요.\n아래 입력창에 메시지를 보내 대화해 보세요.').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></div><div class="comp"><textarea id="in" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)"></textarea><button class="thk" id="gtk" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div><div class="disc">AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.</div>`;
 $('#sy').value=st.sys;$('#mx').value=st.max;pmUI($('#pmc'));
+st.gk=false;st.tc=/^qwen/.test(st.model.id);const gt=()=>st.tc&&st.gk,nt=()=>st.tc?!st.gk:st.model.noThink; // Think 버튼: 에이전트 모드와 같은 방식(Qwen 계열만, 기본 꺼짐)
+$('#gtk').hidden=!st.tc;$('#gtk').onclick=()=>{st.gk=!st.gk;$('#gtk').classList.toggle('on',st.gk);count()};
 $('#bk').onclick=()=>pick('chat');$('#gr').onclick=()=>$('#set').classList.toggle('on');
 $('#sy').oninput=e=>{st.sys=e.target.value;clearTimeout(ct);ct=setTimeout(count,150)};$('#mx').onchange=e=>{st.maxUser=true;st.max=Math.min(8192,Math.max(64,+e.target.value||1024))};
 $('#nw').onclick=()=>{if(st.busy)stop();st.gen=(st.gen||0)+1;st.hist=[];$('#msgs').innerHTML='';count()};
 const send=()=>{if(st.busy)return stop();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';
-add('u',t);st.hist.push({role:'user',content:t});const el=mkA(),g=st.gen||0;let acc='',nn=0,rq=0;st.busy=true;$('#sd').textContent='■';
+add('u',t);st.hist.push({role:'user',content:t});const el=mkA(),g=st.gen||0;let acc=gt()?'<think>':'',nn=0,rq=0;st.busy=true;$('#sd').textContent='■';
 const flush=()=>{rq=0;paint(el,acc);if(nn)tk(nn)},sched=()=>{if(!rq)rq=requestAnimationFrame(flush)}; // 토큰마다 화면을 그리지 않고 프레임당 한 번만 갱신
 const w=st.worker;
 w.onmessage=({data:d})=>{
@@ -837,19 +839,19 @@ else if(d.type==='tok'){acc+=d.t;sched()}
 else if(d.type==='done'){cancelAnimationFrame(rq);flush();fin(el);if(d.cut)el.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:6px">※ 최대 답변 길이에 도달해 잘렸습니다. \'계속\'이라고 보내거나 설정에서 길이를 늘려 주세요.</div>');if(g===(st.gen||0))st.hist.push({role:'assistant',content:parse(acc).an}); // 생성 중 '새 대화'를 눌렀다면 이전 답변을 새 대화에 넣지 않음
 end()}
 else if(d.type==='err'){cancelAnimationFrame(rq);el.querySelector('.ans').textContent='오류: '+errText(d.msg);if(/GPU 연결이 끊겼/.test(errText(d.msg))){st.hist.pop();$('#msgs').insertAdjacentHTML('beforeend','<div class="sub" style="text-align:center">GPU가 끊겨 이 모델은 다시 불러와야 합니다. 위의 \'← 모델 변경\'을 눌러 주세요.</div>')}end()}};
-w.postMessage({type:'chat',noThink:st.model.noThink,max:st.max,gap:st.safe?gapMs(st.model):0,messages:[...sysM(),...st.hist]})};
+w.postMessage({type:'chat',noThink:nt(),max:gt()?Math.min(Math.round(st.max*1.5),3072):st.max,gap:st.safe?gapMs(st.model):0,messages:[...sysM(),...st.hist]})};
 const end=()=>{st.busy=false;$('#sd').textContent='↑';st.worker.onmessage=idle;count()};
 const stop=()=>st.worker&&st.worker.postMessage({type:'stop'});
 $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px';clearTimeout(ct);ct=setTimeout(count,150)};$('#sd').onclick=send;st.worker.onmessage=idle;count();$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
 var ct;
 function idle({data:d}){if(d.type==='cnt')tk(d.n)}
 function tk(n){const c=st.model.ctx||4096,r=n/c;$('#tkn').textContent=`현재 사용 중 ${n.toLocaleString()} 토큰 / 기준 ${c.toLocaleString()}`;const b=$('#tkb');b.style.width=Math.min(100,r*100)+'%';b.style.background=r>.95?'var(--bad)':r>.8?'var(--warn)':'var(--ac)'}
-function count(){if(st.busy||!st.worker)return;st.worker.postMessage({type:'count',noThink:st.model.noThink,messages:[...sysM(),...st.hist],draft:$('#in').value})}
+function count(){if(st.busy||!st.worker)return;st.worker.postMessage({type:'count',noThink:nt(),messages:[...sysM(),...st.hist],draft:$('#in').value})}
 function mkA(){const d=document.createElement('div');d.className='m a';d.innerHTML='<details class="th" hidden><summary></summary><div class="tb"></div></details><div class="ans">…</div>';$('#msgs').append(d);$('#msgs').scrollTop=1e9;return d}
 function parse(t){let th='',an=t,open=false,has=false;const b0=t.indexOf('<think>');
 if(b0>=0||st.model.think){has=true;const b=b0>=0?b0+7:0,e=t.indexOf('</think>',b);
 if(e>=0){th=t.slice(b,e);an=(b0>0?t.slice(0,b0):'')+t.slice(e+8)}else{th=t.slice(b);an='';open=true}}
-return{th:th.trim(),an:an.trim(),open,has}}
+return{th:th.replace(/<think>/g,'').trim(),an:an.trim(),open,has}}
 function paint(el,t){const r=parse(t),dt=el.firstChild,sm=dt.firstChild,tb=dt.lastChild;
 if(r.has){dt.hidden=false;tb.textContent=r.th;
 if(r.open){if(!el._t){el._t=Date.now();dt.open=true}dt.classList.add('on');sm.textContent='생각 중…';tb.scrollTop=1e9}
