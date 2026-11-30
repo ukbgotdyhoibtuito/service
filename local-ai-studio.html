@@ -35,9 +35,15 @@ h1{font-size:22px;margin:8px 0 4px}h2{font-size:18px;margin:0}
 .bar.ind i{width:35%;animation:s 1.2s infinite ease-in-out}@keyframes s{0%{transform:translateX(-100%)}100%{transform:translateX(286%)}}
 #msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 0}
 .m{max-width:85%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;word-break:break-word}.m.u{align-self:flex-end;background:var(--ac);color:#fff}.m.a{align-self:flex-start;background:var(--card);border:1px solid var(--ln)}
-.m.a>:first-child{margin-top:0}.m.a>:last-child{margin-bottom:0}.m.a p{margin:0 0 .65em}.m.a h1,.m.a h2,.m.a h3,.m.a h4,.m.a h5,.m.a h6{margin:.9em 0 .4em;line-height:1.35}.m.a h1{font-size:1.35em}.m.a h2{font-size:1.2em}.m.a h3{font-size:1.08em}.m.a h4,.m.a h5,.m.a h6{font-size:1em}
-.m.a ul,.m.a ol{margin:0 0 .65em;padding-left:1.4em}.m.a li{margin:.15em 0}.m.a li>ul,.m.a li>ol{margin:.15em 0 0}.m.a blockquote{margin:0 0 .65em;padding:2px 12px;border-left:3px solid var(--ln);color:var(--sub)}.m.a hr{border:0;border-top:1px solid var(--ln);margin:.9em 0}
-.m.a a{color:var(--ac);text-decoration:underline;text-underline-offset:2px}.m.a .tw{overflow-x:auto;margin:0 0 .65em}.m.a table{border-collapse:collapse;font-size:.92em;white-space:normal}.m.a th,.m.a td{border:1px solid var(--ln);padding:5px 10px;text-align:left}.m.a th{background:var(--bg)}.m.a code{background:var(--bg);border-radius:5px;padding:1px 5px;font-size:.92em}.m.a .cb code{background:none;padding:0}.mx{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}.mx[data-r="1"]{font-family:inherit;font-size:1em}.mxd{display:block;text-align:center;margin:.5em 0;overflow-x:auto}
+.m.a{line-height:1.7;padding:12px 16px}.m.a>:first-child{margin-top:0}.m.a>:last-child{margin-bottom:0}.m.a p{margin:0 0 .8em}
+.m.a h1,.m.a h2,.m.a h3,.m.a h4,.m.a h5,.m.a h6{margin:1.2em 0 .45em;line-height:1.35;font-weight:650;letter-spacing:-.01em}.m.a h1{font-size:1.4em}.m.a h2{font-size:1.22em;padding-bottom:.3em;border-bottom:1px solid var(--ln)}.m.a h3{font-size:1.08em}.m.a h4,.m.a h5,.m.a h6{font-size:1em;color:var(--sub)}
+.m.a ul,.m.a ol{margin:0 0 .8em;padding-left:1.5em}.m.a li{margin:.25em 0;padding-left:.15em}.m.a li::marker{color:var(--sub)}.m.a li>ul,.m.a li>ol{margin:.25em 0 0}
+.m.a blockquote{margin:0 0 .8em;padding:.5em 14px;border-left:3px solid var(--ac);border-radius:4px 10px 10px 4px;background:var(--bg);color:var(--sub)}.m.a blockquote p:last-child{margin-bottom:0}
+.m.a hr{border:0;border-top:1px solid var(--ln);margin:1.2em 0}.m.a a{color:var(--ac);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ac) 40%,transparent);text-underline-offset:3px}
+.m.a .tw{overflow-x:auto;margin:0 0 .9em;border:1px solid var(--ln);border-radius:12px}.m.a table{border-collapse:separate;border-spacing:0;width:100%;font-size:.93em;white-space:normal}
+.m.a th,.m.a td{padding:8px 14px;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}.m.a th{background:var(--bg);font-weight:600;white-space:nowrap}.m.a tbody tr:last-child td{border-bottom:0}.m.a tbody tr:hover td{background:color-mix(in srgb,var(--ac) 5%,transparent)}
+.m.a code{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:1px 6px;font-size:.9em}.m.a .cb code{background:none;border:0;padding:0}
+.mx{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}.mx[data-r="1"]{font-family:inherit;font-size:1em}.mxd{display:block;text-align:center;margin:.5em 0;overflow-x:auto}
 textarea,input[type=text],input[type=number]{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:9px 12px}
 select{background:var(--card);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
 textarea{resize:none}
@@ -969,7 +975,7 @@ const esc=x=>x.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const inl1=t=>t.replace(/\\([\\`*_{}\[\]()#+\-.!|~$])/g,(a,c)=>'&#'+c.charCodeAt(0)+';').replace(/!?\[([^\]\n]*)\]\(((?:https?:\/\/|mailto:)[^\s)"]+)\)/g,(a,x,u)=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+(x||u)+'</a>').replace(/(^|[\s(])(https?:\/\/[^\s<)"]*[^\s<).,;:!?"'])/g,'$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>').replace(/\*\*\*(\S(?:[^\n]*?\S)?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*|__(\S(?:[^\n]*?\S)?)__/g,(a,b,c)=>'<b>'+(b||c)+'</b>').replace(/~~([^~\n]+)~~/g,'<s>$1</s>').replace(/(^|[^\w*])\*(?!\s)([^*\n]+?)\*(?![\w*])/g,'$1<i>$2</i>').replace(/(^|[^\w])_(?!\s)([^_\n]+?)_(?![\w])/g,'$1<i>$2</i>');
 const inl=t=>t.split(/(`[^`\n]+`)/).map((x,i)=>i%2?'<code>'+x.slice(1,-1)+'</code>':inl1(x)).join('');
 // 마크다운 블록: 제목·목록·인용·표·가로줄·문단 (esc를 거친 글을 받음)
-const ROW=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()),SEP=/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+const ROW=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()),SEP=/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 const LI=/^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/,BL=l=>/^#{1,6}\s/.test(l)||/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)||/^&gt;/.test(l)||LI.test(l);
 const lsHtml=ls=>{let i=0;const go=ind=>{const f=ls[i],tg=f.ord?'ol':'ul';let h='<'+tg+(f.ord&&f.num!==1?' start="'+f.num+'"':'')+'>';
 while(i<ls.length&&ls[i].ind>=ind){if(ls[i].ind>ind){const g=go(ls[i].ind);h=h.endsWith('</li>')?h.slice(0,-5)+g+'</li>':h+'<li>'+g+'</li>'}else{h+='<li>'+inl(ls[i].t.replace(/^\[( |x|X)\]\s/,(a,c)=>c===' '?'☐ ':'☑ '))+'</li>';i++}}return h+'</'+tg+'>'};
@@ -978,7 +984,7 @@ const blocks=t=>{const L=t.split('\n');let o='',i=0;while(i<L.length){const l=L[
 let m=l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);if(m){o+='<h'+m[1].length+'>'+inl(m[2])+'</h'+m[1].length+'>';i++;continue}
 if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){o+='<hr>';i++;continue}
 if(/^&gt;/.test(l)){const q=[];while(i<L.length&&/^&gt;/.test(L[i]))q.push(L[i++].replace(/^&gt;\s?/,''));o+='<blockquote>'+blocks(q.join('\n'))+'</blockquote>';continue}
-if(l.includes('|')&&i+1<L.length&&SEP.test(L[i+1])&&L[i+1].includes('-')){const hd=ROW(l),al=ROW(L[i+1]).map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':'');i+=2;const rw=[];while(i<L.length&&L[i].trim()&&L[i].includes('|'))rw.push(ROW(L[i++]));
+if(l.includes('|')&&i+1<L.length&&SEP.test(L[i+1])&&L[i+1].includes('|')){const hd=ROW(l),al=ROW(L[i+1]).map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':'');i+=2;const rw=[];while(i<L.length&&L[i].trim()&&L[i].includes('|'))rw.push(ROW(L[i++]));
 const td=(c,k,g)=>'<'+g+(al[k]?' style="text-align:'+al[k]+'"':'')+'>'+inl(c)+'</'+g+'>';o+='<div class="tw"><table><thead><tr>'+hd.map((c,k)=>td(c,k,'th')).join('')+'</tr></thead><tbody>'+rw.map(r=>'<tr>'+hd.map((c,k)=>td(r[k]||'',k,'td')).join('')+'</tr>').join('')+'</tbody></table></div>';continue}
 if(LI.test(l)){const ls=[],HR=/^\s*([-*_])(\s*\1){2,}\s*$/;while(i<L.length){if(!L[i].trim()){let j=i;while(j<L.length&&!L[j].trim())j++;if(j<L.length&&((LI.test(L[j])&&!HR.test(L[j]))||(ls.length&&/^\s{2,}\S/.test(L[j])))){i=j;continue}break}
 if(HR.test(L[i]))break;m=L[i].match(LI);if(m){ls.push({ind:m[1].replace(/\t/g,'    ').length,ord:/\d/.test(m[2]),num:parseInt(m[2],10),t:m[3]});i++}else if(/^\s{2,}\S/.test(L[i])&&ls.length&&!BL(L[i].trim())){ls[ls.length-1].t+='\n'+L[i].trim();i++}else break}o+=lsHtml(ls);continue}
