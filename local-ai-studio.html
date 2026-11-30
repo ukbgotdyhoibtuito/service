@@ -385,6 +385,17 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
  .comp textarea{background:none;border-radius:0;padding:9px 4px;outline:0}
  .disc{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 2px;line-height:1.5}
 }
+/* ⑤ 이미지 생성 */
+#app:not(:has(.ag)){
+ .two{gap:12px}
+ .two .card>b{font-size:14px;font-weight:650}
+ .ph{border:0;border-radius:14px;background:color-mix(in srgb,var(--tx) 5%,transparent);transition:background-color .15s}
+ .ph.drop:hover,.ph.drop.on{background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--tx)}
+ #out{border-radius:14px}
+ .gal{gap:8px}.gal img{border:0;border-radius:12px;transition:opacity .15s,transform .15s}.gal img:hover{opacity:.88}
+ .ra .btn{align-self:flex-start}
+ .pa .row{flex-wrap:wrap}
+}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
