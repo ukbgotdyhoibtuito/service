@@ -401,6 +401,13 @@ dialog.gset{width:min(94vw,560px);height:auto;max-height:86vh}
  .ra .btn{align-self:flex-start}
  .pa .row{flex-wrap:wrap}
 }
+/* 결과 칸: 진행 막대 대신 가운데 원형 로딩, 다시 생성하면 이전 결과를 비움 */
+@keyframes spin{to{transform:rotate(360deg)}}
+.ra #gb{display:none!important}
+.ra:has(#gb[style*="block"]) #out{display:none!important}
+.ra:has(#gb[style*="block"]) .ph{display:grid!important;font-size:0;color:transparent}
+.ra:has(#gb[style*="block"]) .ph::after{content:"";width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--tx) 14%,transparent);border-top-color:var(--ac);animation:spin .85s linear infinite}
+@media(prefers-reduced-motion:reduce){.ra:has(#gb[style*="block"]) .ph::after{animation-duration:2.4s!important;animation-iteration-count:infinite!important}}
 /* ⑥ 이미지 처리 */
 #app:not(:has(.ag)){
  .pv{border:0;border-radius:14px;background:color-mix(in srgb,var(--tx) 5%,transparent)}
@@ -1550,10 +1557,10 @@ if(!list.length)return alert('번역에 쓸 수 있는 다운로드된 대화 �
 st.busy=true;$('#go').disabled=$('#tr').disabled=true;tryTr(list,0,t)};
 $('#sv').onclick=()=>{const a=document.createElement('a');a.href=$('#out').src;a.download='image-'+Date.now()+'.png';a.click()};
 $('#go').onclick=()=>{const p=$('#pr').value.trim();if(!p||st.busy)return;st.busy=true;wake(true);$('#go').disabled=true;$('#gb').style.display='block';
-const t0=Date.now(),iv=setInterval(()=>$('#tm').textContent='생성 중… '+Math.round((Date.now()-t0)/1000)+'초',1000);
+const t0=Date.now(),iv=setInterval(()=>$('#tm').textContent='',1000);
 const done=()=>{clearInterval(iv);wake(false);st.busy=false;$('#go').disabled=false;$('#gb').style.display='none'};
 st.worker.onmessage=({data:d})=>{
-if(d.type==='img'){const u=URL.createObjectURL(d.blob);st.gal.unshift(u);show(u);gal();$('#tm').textContent='완료';done()}
+if(d.type==='img'){const u=URL.createObjectURL(d.blob);st.gal.unshift(u);show(u);gal();$('#tm').textContent='';done()}
 else if(d.type==='err'){$('#tm').textContent='오류: '+d.msg;done()}};
 st.worker.postMessage({type:'image',prompt:p,gap:st.safe?gapMs(st.model):0,duty:st.safe?imgDuty(st.model):0})};
 }
@@ -1652,10 +1659,10 @@ $('#go').onclick=()=>{if(!src||st.busy)return;st.busy=true;$('#go').disabled=tru
 const sc=Math.min(1,(m.maxIn||1024)/Math.max(src.naturalWidth,src.naturalHeight)),w=Math.max(1,Math.round(src.naturalWidth*sc)),h=Math.max(1,Math.round(src.naturalHeight*sc));
 const c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(src,0,0,w,h);
 const px=cx.getImageData(0,0,w,h).data.buffer;
-const t0=Date.now(),iv=setInterval(()=>$('#tm').textContent='처리 중… '+Math.round((Date.now()-t0)/1000)+'초',1000);
+const t0=Date.now(),iv=setInterval(()=>$('#tm').textContent='',1000);
 const done=()=>{clearInterval(iv);st.busy=false;$('#go').disabled=false;$('#gb').style.display='none'};
 st.worker.onmessage=async({data:d})=>{
-if(d.type==='tres'){try{await compose(d);$('#tm').textContent='완료'}catch(e){$('#tm').textContent='오류: '+e.message}done()}
+if(d.type==='tres'){try{await compose(d);$('#tm').textContent=''}catch(e){$('#tm').textContent='오류: '+e.message}done()}
 else if(d.type==='err'){$('#tm').textContent='오류: '+d.msg;done()}};
 st.worker.postMessage({type:'tool',px,w,h},[px])};
 }
