@@ -882,8 +882,20 @@ dl.innerHTML=`<div class="mh sh"><b class="grow">설정</b><button class="xb" ar
 document.body.append(dl);const body=dl.querySelector('.mbody'),sn=dl.querySelector('.snl');
 const TB=[['pm','과부하 방지','<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>'],['ch','대화','<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>']];
 const fld=(lab,sub,ctrl)=>{const l=document.createElement('div');l.className='fld';l.innerHTML='<span><b></b><div class="sub"></div></span>';l.querySelector('b').textContent=lab;const sd=l.querySelector('.sub');if(sub)sd.textContent=sub;else sd.remove();if(ctrl)l.append(ctrl);return l};
-const sel=(opts,val,fn)=>{const e=document.createElement('select');e.className='cs';for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;e.append(o)}e.value=val;e.onchange=()=>fn(e.value);const w=document.createElement('span');w.style.cssText='display:inline-flex;flex:none';w.append(e);return w};
+const sel=(opts,val,fn)=>{const e=document.createElement('select');e.className='cs';for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;e.append(o)}e.value=val;e.onchange=()=>fn(e.value);const w=document.createElement('span');w.style.cssText='display:inline-flex;flex:none';w.append(e);cdd(e);return w};
 const secH=(b,t)=>{const h=document.createElement('div');h.className='mh2';h.textContent=t;b.append(h);h.style.marginTop='4px'};
+function cdd(sel){if(sel._cdd)return;sel._cdd=1;const b=document.createElement('button');b.type='button';b.className='cdd';b.innerHTML='<span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';sel.style.display='none';sel.after(b);
+const lab=()=>{const o=sel.options[sel.selectedIndex];b.firstChild.textContent=o?o.text.split(' · ')[0]:''};lab();new MutationObserver(lab).observe(sel,{childList:true,subtree:true,attributes:true});sel.addEventListener('change',lab);
+const close=()=>{const m=document.querySelector('.cmn');if(m)m.remove();document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',key,true);window.removeEventListener('resize',close)};
+const out=e=>{const m=document.querySelector('.cmn');if(m&&!m.contains(e.target)&&!b.contains(e.target))close()},key=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
+b.onclick=()=>{if(document.querySelector('.cmn')){close();return}const m=document.createElement('div');m.className='cmn';
+[...sel.options].forEach((o,i)=>{const r=document.createElement('button');r.type='button';r.disabled=o.disabled;const [n,...rest]=o.text.split(' · ');r.innerHTML='<span class="cn"></span><small></small><i></i>';r.querySelector('.cn').textContent=n;r.querySelector('small').textContent=rest.join(' · ');if(o.classList.contains('nx'))r.classList.add('nx');if(i===sel.selectedIndex){r.classList.add('on');r.lastChild.textContent='✓'}
+r.onclick=()=>{close();if(i!==sel.selectedIndex){sel.selectedIndex=i;lab();sel.dispatchEvent(new Event('change',{bubbles:true}))}};m.append(r)});
+(sel.closest('dialog')||document.body).append(m);const R=b.getBoundingClientRect(),H=m.offsetHeight,W=Math.max(m.offsetWidth,R.width),below=innerHeight-R.bottom,top=below>=H+12||below>R.top?R.bottom+6:R.top-H-6;
+m.style.top=Math.max(8,top)+'px';m.style.maxHeight=Math.max(160,(below>=H+12||below>R.top?below:R.top)-18)+'px';
+if(b.closest('.fld'))m.style.left=Math.max(8,R.right-W)+'px';else m.style.left=Math.min(R.left,innerWidth-W-8)+'px';
+setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',key,true);window.addEventListener('resize',close)},0)}}
+
 const draw=()=>{sn.innerHTML='';for(const [k,l,ic] of TB){const b=document.createElement('button');b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg><span></span>';b.lastChild.textContent=l;b.className=tab===k?'on':'';b.onclick=()=>{tab=k;draw()};sn.append(b)}
 body.innerHTML='';
 if(tab==='pm'){secH(body,'과부하 방지');
