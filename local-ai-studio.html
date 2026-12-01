@@ -414,6 +414,26 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
  #pw:not(:empty){margin-top:8px}
  #lg{min-width:140px}
 }
+/* ===== 2차 다듬기 (일반·에이전트 공통) ===== */
+.sub,.cap,.disc,.big,.model,.chip,.fld,.mdl .mh2{word-break:keep-all;overflow-wrap:break-word}
+.disc{text-wrap:balance}.empty h2,.sec,.big b,.model b{text-wrap:balance}
+html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--tx) 22%,transparent) transparent}
+@keyframes fi{from{opacity:0}}
+#app>*{animation:fi .18s ease-out}
+.comp{transition:box-shadow .15s}.comp:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 38%,transparent)}
+.circ{transition:filter .15s,opacity .15s}.circ:hover:not(:disabled){filter:brightness(1.1)}.circ:disabled{opacity:.45}
+.thk{transition:background-color .15s,color .15s}
+button:focus-visible,select:focus-visible,summary:focus-visible,.model:focus-visible,.chip:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:10px}
+#app:not(:has(.ag)){
+ .top>.btn{padding:6px 13px;min-height:36px;font-size:14px}
+ .top>.tag{margin:0}
+ .btn:disabled{opacity:1;background:var(--tn);color:color-mix(in srgb,var(--tx) 38%,transparent)}
+ .tkw .sub{font-size:11.5px}.tkw .bar{height:2px;margin:5px 0 8px}
+ .lnk{margin-left:-10px}
+ .ph{font-size:13.5px}
+ .model .tag{margin-bottom:2px}
+ .model .sub{line-height:1.6}
+}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
