@@ -385,11 +385,9 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
  .comp textarea{background:none;border-radius:0;padding:9px 4px;outline:0}
  .disc{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 2px;line-height:1.5}
 }
-/* 대화 설정 팝업 · 제목 옆 모델 이름 */
-dialog#set[open]{display:flex;flex-direction:column}
-dialog.gset{width:min(94vw,780px);height:min(80vh,540px);max-height:none}
-.gset .mbody{padding:6px 22px 18px}.gset .fld input[type=number]{width:120px;text-align:right}.gset .cta{margin:10px 0 2px}
+/* 제목 옆 모델 이름 */
 .mn{font-weight:500;color:var(--sub);font-size:.92em}
+.fld input[type=number]{width:120px;border:0;background:color-mix(in srgb,var(--tx) 7%,transparent);border-radius:10px;padding:8px 12px;text-align:right;outline:0}.fld input[type=number]:focus{outline:2px solid color-mix(in srgb,var(--ac) 50%,transparent)}
 /* ⑤ 이미지 생성 */
 #app:not(:has(.ag)){
  .two{gap:12px}
@@ -857,13 +855,12 @@ const pmTag=()=>st.safe?`<span class="tag" id="pmt" title="${PM_DESC[st.pm]}">�
 function head(t,x='',np){return `<div class="top"><button class="btn ghost" id="bk">← 모델 변경</button><h2 class="grow">${t} <span class="mn">(${st.model.name})</span></h2>${np?'':pmTag()}${x}</div>`}
 function chat(){
 st.hist=[];if(!st.maxUser)st.max=autoMax(st.model);
-app.innerHTML=head('대화','<button class="btn ghost" id="nw">새 대화</button><button class="btn ghost" id="gr">설정</button>',1)+`<div class="tkw"><div class="sub" id="tkn">토큰 계산 중…</div><div class="bar" style="height:5px;margin:4px 0 8px"><i id="tkb"></i></div></div><dialog id="set" class="mdl gset"><div class="mh sh"><b class="grow">설정</b><button class="xb" id="sx" aria-label="닫기">✕</button></div><div class="sw"><nav class="sn"><div class="snl"><button class="on" data-p="pm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/></svg><span>과부하 방지</span></button><button data-p="ch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><span>대화</span></button></div></nav><div class="sc"><div class="mbody"><div data-p="pm"><div id="pmc"></div></div><div data-p="ch" hidden><div class="mh2" style="margin-top:4px">대화</div><div class="fld" style="flex-direction:column;align-items:stretch;gap:0"><span><b>시스템 프롬프트</b><div class="sub">비워 두면 모델이 아무 지침 없이 그대로 답해요</div></span><textarea id="sy" class="cta" rows="4"></textarea></div><div class="fld"><span><b>최대 답변 길이</b><div class="sub">토큰 수 · 기기에 맞춰 자동 설정돼요</div></span><input type="number" id="mx" min="64" max="8192" step="64"></div></div></div></div></div></dialog>
+app.innerHTML=head('대화','<button class="btn ghost" id="nw">새 대화</button><button class="btn ghost" id="gr">설정</button>',1)+`<div class="tkw"><div class="sub" id="tkn">토큰 계산 중…</div><div class="bar" style="height:5px;margin:4px 0 8px"><i id="tkb"></i></div></div>
 <div id="msgs" data-rdy="${(st.model.name+' 모델이 준비되었어요.\n아래 입력창에 메시지를 보내 대화해 보세요.').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></div><div class="comp"><textarea id="in" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)"></textarea><button class="thk" id="gtk" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div><div class="disc">AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.</div>`;
-$('#sy').value=st.sys;$('#mx').value=st.max;pmUI($('#pmc'));
 st.gk=false;st.tc=/^qwen/.test(st.model.id);const gt=()=>st.tc&&st.gk,nt=()=>st.tc?!st.gk:st.model.noThink; // Think 버튼: 에이전트 모드와 같은 방식(Qwen 계열만, 기본 꺼짐)
 $('#gtk').hidden=!st.tc;$('#gtk').onclick=()=>{st.gk=!st.gk;$('#gtk').classList.toggle('on',st.gk);count()};
-$('#bk').onclick=()=>pick('chat');$('#gr').onclick=()=>$('#set').showModal();const sT=$('#set').querySelectorAll('nav [data-p]'),sP=$('#set').querySelectorAll('.mbody [data-p]');sT.forEach(b=>b.onclick=()=>{sT.forEach(x=>x.classList.toggle('on',x===b));sP.forEach(x=>x.hidden=x.dataset.p!==b.dataset.p)});$('#sx').onclick=()=>$('#set').close();$('#set').onclick=e=>{if(e.target===e.currentTarget)$('#set').close()};
-$('#sy').oninput=e=>{st.sys=e.target.value;clearTimeout(ct);ct=setTimeout(count,150)};$('#mx').onchange=e=>{st.maxUser=true;st.max=Math.min(8192,Math.max(64,+e.target.value||1024))};
+$('#bk').onclick=()=>pick('chat');$('#gr').onclick=gSet;
+
 $('#nw').onclick=()=>{if(st.busy)stop();st.gen=(st.gen||0)+1;st.hist=[];$('#msgs').innerHTML='';count()};
 const send=()=>{if(st.busy)return stop();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';
 add('u',t);st.hist.push({role:'user',content:t});const el=mkA(),g=st.gen||0;let acc=gt()?'<think>':'',nn=0,rq=0;st.busy=true;$('#sd').textContent='■';
@@ -880,6 +877,24 @@ const end=()=>{st.busy=false;$('#sd').textContent='↑';st.worker.onmessage=idle
 const stop=()=>st.worker&&st.worker.postMessage({type:'stop'});
 $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px';clearTimeout(ct);ct=setTimeout(count,150)};$('#sd').onclick=send;st.worker.onmessage=idle;count();$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
 var ct;
+function gSet(){const dl=document.createElement('dialog');dl.className='mdl';let tab='pm'; // 에이전트 설정 팝업(#me)과 같은 구조·클래스
+dl.innerHTML=`<div class="mh sh"><b class="grow">설정</b><button class="xb" aria-label="닫기">✕</button></div><div class="sw"><nav class="sn"><div class="snl"></div></nav><div class="sc"><div class="mbody"></div></div></div>`;
+document.body.append(dl);const body=dl.querySelector('.mbody'),sn=dl.querySelector('.snl');
+const TB=[['pm','과부하 방지','<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/>'],['ch','대화','<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>']];
+const fld=(lab,sub,ctrl)=>{const l=document.createElement('div');l.className='fld';l.innerHTML='<span><b></b><div class="sub"></div></span>';l.querySelector('b').textContent=lab;const sd=l.querySelector('.sub');if(sub)sd.textContent=sub;else sd.remove();if(ctrl)l.append(ctrl);return l};
+const sel=(opts,val,fn)=>{const e=document.createElement('select');e.className='cs';for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;e.append(o)}e.value=val;e.onchange=()=>fn(e.value);const w=document.createElement('span');w.style.cssText='display:inline-flex;flex:none';w.append(e);return w};
+const secH=(b,t)=>{const h=document.createElement('div');h.className='mh2';h.textContent=t;b.append(h);h.style.marginTop='4px'};
+const draw=()=>{sn.innerHTML='';for(const [k,l,ic] of TB){const b=document.createElement('button');b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg><span></span>';b.lastChild.textContent=l;b.className=tab===k?'on':'';b.onclick=()=>{tab=k;draw()};sn.append(b)}
+body.innerHTML='';
+if(tab==='pm'){secH(body,'과부하 방지');
+let row;row=fld('과부하 방지 단계',PM_SUB[st.pm],sel(PM_NAME.map((n,i)=>[String(i),n]),String(st.pm),v=>{setPm(+v);row.querySelector('.sub').textContent=PM_SUB[+v];pd.textContent=PM_DESC[+v];count()}));body.append(row);
+const pd=document.createElement('div');pd.className='sub';pd.style.marginTop='12px';pd.textContent=PM_DESC[st.pm];body.append(pd)}
+else{secH(body,'대화');
+const sd=document.createElement('div');sd.className='sub';sd.textContent='비워 두면 모델이 아무 지침 없이 그대로 답해요.';body.append(sd);
+const ta=document.createElement('textarea');ta.className='cta';ta.rows=5;ta.placeholder='시스템 프롬프트';ta.value=st.sys;ta.oninput=()=>{st.sys=ta.value;clearTimeout(ct);ct=setTimeout(count,150)};body.append(ta);
+const n=document.createElement('input');n.type='number';n.min=64;n.max=8192;n.step=64;n.value=st.max;n.onchange=()=>{st.maxUser=true;st.max=Math.min(8192,Math.max(64,+n.value||1024))};
+body.append(fld('최대 답변 길이','토큰 수 · 기기에 맞춰 자동 설정돼요',n))}};
+draw();dl.querySelector('.xb').onclick=()=>dl.close();dl.onclose=()=>dl.remove();dl.showModal()}
 function idle({data:d}){if(d.type==='cnt')tk(d.n)}
 function tk(n){const c=st.model.ctx||4096,r=n/c;$('#tkn').textContent=`현재 사용 중 ${n.toLocaleString()} 토큰 / 기준 ${c.toLocaleString()}`;const b=$('#tkb');b.style.width=Math.min(100,r*100)+'%';b.style.background=r>.95?'var(--bad)':r>.8?'var(--warn)':'var(--ac)'}
 function count(){if(st.busy||!st.worker)return;st.worker.postMessage({type:'count',noThink:nt(),messages:[...sysM(),...st.hist],draft:$('#in').value})}
