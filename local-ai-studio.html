@@ -411,7 +411,7 @@ dialog.gset{width:min(94vw,560px);height:auto;max-height:86vh}
 .ra #gb{display:none!important}
 .ra:has(#gb[style*="block"]) #out{display:none!important}
 .ra:has(#gb[style*="block"]) .ph{display:grid!important;font-size:0;color:transparent}
-.ra:has(#gb[style*="block"]) .ph::after{content:"";width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--tx) 14%,transparent);border-top-color:var(--ac);animation:spin .85s linear infinite}
+.ra:has(#gb[style*="block"]) .ph::after{content:"";grid-area:1/1;width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--tx) 14%,transparent);border-top-color:var(--ac);animation:spin .85s linear infinite}
 @media(prefers-reduced-motion:reduce){.ra:has(#gb[style*="block"]) .ph::after{animation-duration:2.4s!important;animation-iteration-count:infinite!important}}
 /* ⑥ 이미지 처리 */
 #app:not(:has(.ag)){
