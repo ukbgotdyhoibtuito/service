@@ -177,7 +177,7 @@ body.photo .cvbox{flex:none}body.photo #jhint{display:none!important}
   <aside class="panel" id="side">
     <textarea id="pvTxt" rows="2">안녕하세요 Hello 123</textarea>
     <div class="row chips">
-      <button data-sample="다람쥐 헌 쳇바퀴에 타고파">판그램</button><button data-sample="가나다라마바사 아자차카타파하">가나다</button><button data-sample="안녕하세요, 반갑습니다!">인사</button><button data-sample="The quick brown fox jumps over the lazy dog 0123456789">ABC</button>
+      <button id="pvAuto" title="내가 그린 글자를 미리보기에 자동으로 표시">내 글자</button><button data-sample="다람쥐 헌 쳇바퀴에 타고파">판그램</button><button data-sample="가나다라마바사 아자차카타파하">가나다</button><button data-sample="안녕하세요, 반갑습니다!">인사</button><button data-sample="The quick brown fox jumps over the lazy dog 0123456789">ABC</button>
     </div>
     <div id="pv"></div>
     <div class="drop"><span>크기</span><output id="sv"></output></div>
@@ -422,10 +422,16 @@ function exportChars(){
   }
   return set;
 }
-let bt,prevFace=null;
+let bt,prevFace=null,pvAuto=true;
+function autoText(){
+  const d=S.order.filter(c=>hasG(S.glyphs[c]));
+  if(S.compose&&Array.from(SETS.jamo).every(c=>hasG(S.glyphs[c])))return '다람쥐 헌 쳇바퀴에 타고파';
+  return d.length?d.slice(0,30).join(' '):'글자를 그리면 여기에 나타나요';
+}
 function queueBuild(){clearTimeout(bt);bt=setTimeout(rebuild,350)}
 async function rebuild(){
   const st=$('#status');
+  if(pvAuto){const t=autoText();if($('#pvTxt').value!==t){$('#pvTxt').value=t;$('#pv').textContent=t}}
   try{
     const{n,font}=buildFont(new Set(Array.from($('#pvTxt').value)));
     if(!n){st.textContent='미리보기에 쓴 글자 중 만들어진 글자가 아직 없어요.';$('#pv').style.fontFamily='sans-serif';return}
@@ -444,7 +450,8 @@ function updatePrep(){
 }
 $('#compose').onchange=e=>{S.compose=e.target.checked;refresh()};
 $('#scope').onchange=e=>{S.scope=e.target.value;save()};
-$('#pvTxt').oninput=()=>{$('#pv').textContent=$('#pvTxt').value;queueBuild()};
+$('#pvTxt').oninput=()=>{pvAuto=false;$('#pv').textContent=$('#pvTxt').value;queueBuild()};
+$('#pvAuto').onclick=()=>{pvAuto=true;queueBuild()};
 $('#size').oninput=e=>{$('#pv').style.fontSize=e.target.value+'px';$('#sv').textContent=e.target.value+'px'};
 $('#dl').onclick=()=>{
   const st=$('#status');st.textContent='폰트 만드는 중… (한글이 많으면 몇 초 걸려요)';
