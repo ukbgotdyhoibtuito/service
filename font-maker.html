@@ -423,7 +423,7 @@ function exportChars(){
   }
   return set;
 }
-let bt,prevFace=null,pvAuto=true;
+let bt,prevFace=null,pvAuto=true,pvN=0;
 function autoText(){
   const d=S.order.filter(c=>hasG(S.glyphs[c]));
   if(S.compose&&Array.from(SETS.jamo).every(c=>hasG(S.glyphs[c])))return '다람쥐 헌 쳇바퀴에 타고파';
@@ -456,11 +456,11 @@ async function rebuild(){
     const mj=S.compose?missJamo(txt):[];
     const hint=mj.length?` · 회색 글자에 필요한 자모: ${mj.slice(0,12).join(' ')}`:(n<Array.from(new Set(txt.replace(/\s/g,''))).length?' · 회색 글자는 아직 안 그렸어요':'');
     if(!n){renderPv(built);st.textContent='그려 둔 글자가 문장에 없어요'+hint;$('#pv').style.fontFamily='sans-serif';return}
-    const face=new FontFace('MyPreview',font.toArrayBuffer());
+    const fam='MyPreview'+(++pvN),face=new FontFace(fam,font.toArrayBuffer());
     await face.load();
     if(prevFace)document.fonts.delete(prevFace);
     document.fonts.add(face);prevFace=face;
-    $('#pv').style.fontFamily='"MyPreview",sans-serif';
+    $('#pv').style.fontFamily=`"${fam}",sans-serif`;
     renderPv(built);
     st.textContent=`내 글씨체로 ${n}자 표시 중`+hint;
   }catch(e){st.textContent='미리보기 실패: '+e.message}
