@@ -39,7 +39,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 #saved{font-size:12px;color:var(--ok);white-space:nowrap}
 .menu{position:relative}.menu summary{list-style:none;cursor:pointer;padding:5px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
 .menu summary::-webkit-details-marker{display:none}
-.pop{position:absolute;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;z-index:20;min-width:170px;box-shadow:0 8px 24px #0002}
+.pop hr{width:100%;border:0;border-top:1px solid var(--line);margin:2px 0}#projList{display:flex;flex-direction:column;gap:6px}.pop button{text-align:left}
+.pop{position:absolute;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;z-index:20;min-width:230px;box-shadow:0 8px 24px #0002}
 .app{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1fr) 310px;gap:12px;padding:12px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{padding:3px 8px;font-size:12px}
@@ -98,8 +99,12 @@ body.photo .cvbox{flex:none}body.photo #jhint{display:none!important}
   <div class="seg"><button id="segDraw">그리기</button><button id="segPhoto">사진</button></div>
   <span id="saved"></span>
   <span class="sp"></span>
-  <details class="menu"><summary>⋯</summary><div class="pop">
-    <button id="saveJson">프로젝트 저장(.json)</button><button id="loadJson">프로젝트 불러오기</button>
+  <details class="menu" id="projMenu"><summary id="projName">내 글씨체 ▾</summary><div class="pop">
+    <div id="projList"></div>
+    <button id="newProj">＋ 새 글씨체 만들기</button>
+    <hr>
+    <button id="saveJson">파일로 저장(.json)</button><button id="loadJson">파일에서 불러오기</button>
+    <button id="delProj">현재 글씨체 삭제</button>
     <input type="file" id="file" accept=".json" hidden>
   </div></details>
   <button class="primary" id="dl">⬇ 폰트 받기</button>
@@ -193,13 +198,18 @@ body.photo .cvbox{flex:none}body.photo #jhint{display:none!important}
 <script>
 const SETS={upper:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',lower:'abcdefghijklmnopqrstuvwxyz',digits:'0123456789',
   symbols:'.,!?\'"-:;()~@#&*/+=',jamo:'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ',hangul:'가나다라마바사아자차카타파하'};
-const KEY='fontmaker-v1', ASC=800;
+const KEY='fontmaker-v1',KEYP='fontmaker-projects-v1', ASC=800;
 const $=s=>document.querySelector(s);
 SETS.jamoX='ㄲㄸㅃㅆㅉㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ';
-let S={glyphs:{},order:Array.from(SETS.jamo+SETS.upper+SETS.lower+SETS.digits+SETS.symbols),cur:'ㄱ',tab:'jamo',weight:60,track:20,name:'MyHandwriting',mode:null,compose:true,scope:'common'};
-try{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);S=Object.assign(S,d);
-  if(d.ver!==2)Array.from(SETS.jamo+SETS.upper+SETS.lower+SETS.digits).forEach(c=>{if(!S.order.includes(c))S.order.push(c)})}}catch(e){}
-S.ver=2;
+const dflt=()=>({glyphs:{},order:Array.from(SETS.jamo+SETS.upper+SETS.lower+SETS.digits+SETS.symbols),cur:'ㄱ',tab:'jamo',weight:60,track:20,name:'MyHandwriting',mode:null,compose:true,scope:'common',ver:2});
+let S=dflt(),PROJ={},PID='p1';
+try{
+  const tp=localStorage.getItem(KEYP);
+  if(tp){const P=JSON.parse(tp);PROJ=P.items||{};PID=P.cur&&PROJ[P.cur]?P.cur:(Object.keys(PROJ)[0]||'p1');if(PROJ[PID])Object.assign(S,PROJ[PID])}
+  else{const t=localStorage.getItem(KEY);if(t){const d=JSON.parse(t);Object.assign(S,d);
+    if(d.ver!==2)Array.from(SETS.jamo+SETS.upper+SETS.lower+SETS.digits).forEach(c=>{if(!S.order.includes(c))S.order.push(c)})}}
+}catch(e){}
+S.ver=2;PROJ[PID]=S;
 if(!S.order.includes(S.cur))S.cur=S.order[0]||'';
 const cat=c=>/[ㄱ-ㅣ]/.test(c)?'jamo':/[A-Z]/.test(c)?'upper':/[a-z]/.test(c)?'lower':/[0-9]/.test(c)?'digit':/[가-힣]/.test(c)?'syl':'sym';
 const TABS=[['jamo','한글 자모'],['upper','A–Z'],['lower','a–z'],['digit','0–9'],['sym','기호'],['syl','직접 그린 한글']];
@@ -210,7 +220,7 @@ const isHan=c=>/[ㄱ-ㆎ가-힣]/.test(c);
 const strokes=()=>{const g=S.glyphs[S.cur];return g&&g.strokes||[]};
 const hasG=g=>!!(g&&((g.strokes&&g.strokes.length)||(g.loops&&g.loops.length)));
 
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#saved').textContent='✓ 자동 저장됨'}catch(e){$('#saved').textContent='저장 공간 부족 — 프로젝트를 파일로 저장하세요'}},300)}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{PROJ[PID]=S;localStorage.setItem(KEYP,JSON.stringify({cur:PID,items:PROJ}));$('#saved').textContent='✓ 자동 저장됨'}catch(e){$('#saved').textContent='저장 공간 부족 — 프로젝트를 파일로 저장하세요'}},300)}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)}
 let redo=[],tool='pen',erasing=false;
 function smooth(s){if(s.length<4)return s;const o=[s[0]];for(let i=1;i<s.length-1;i++)o.push([(s[i-1][0]+2*s[i][0]+s[i+1][0])/4,(s[i-1][1]+2*s[i][1]+s[i+1][1])/4]);o.push(s[s.length-1]);return o}
@@ -460,8 +470,7 @@ $('#saveJson').onclick=()=>{
 $('#loadJson').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
-  f.text().then(t=>{const d=JSON.parse(t);if(!d.order||!d.glyphs)throw 0;S=Object.assign(S,d);
-    if(!S.order.includes(S.cur))S.cur=S.order[0]||'';S.tab=S.cur?cat(S.cur):'jamo';syncUI();refresh()}).catch(()=>toast('올바른 프로젝트 파일이 아니에요.'));
+  f.text().then(t=>{const d=JSON.parse(t);if(!d.order||!d.glyphs)throw 0;const id='p'+Date.now().toString(36),ns=Object.assign(dflt(),d);if(!ns.order.includes(ns.cur))ns.cur=ns.order[0]||'';PROJ[id]=ns;switchTo(id);toast('불러온 글씨체를 새로 추가했어요')}).catch(()=>toast('올바른 프로젝트 파일이 아니에요.'));
   e.target.value='';
 };
 
@@ -471,7 +480,7 @@ function syncUI(){
 }
 function refresh(){
   $('#wv').textContent=S.weight;$('#tv').textContent=S.track;
-  renderList();draw();updatePrep();save();queueBuild();
+  renderList();draw();updatePrep();renderProjects();save();queueBuild();
 }
 /* ---------- 사진 → 글자 ---------- */
 let img=null;
@@ -568,6 +577,28 @@ $('#pickDraw').onclick=()=>setMode('draw');$('#pickPhoto').onclick=()=>setMode('
 document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{$('#pvTxt').value=b.dataset.sample;$('#pvTxt').oninput()});
 $('#size').oninput({target:$('#size')});
 $('#pv').textContent=$('#pvTxt').value;
+function renderProjects(){
+  PROJ[PID]=S;$('#projName').textContent=(S.name||'이름 없음')+' ▾';
+  const l=$('#projList');l.innerHTML='';
+  Object.keys(PROJ).forEach(id=>{const p=PROJ[id],n=Object.keys(p.glyphs||{}).length;
+    const b=document.createElement('button');b.textContent=`${p.name||'이름 없음'} · ${n}자`;if(id===PID)b.classList.add('on');
+    b.onclick=()=>{if(id!==PID)switchTo(id);$('#projMenu').open=false};l.appendChild(b)});
+}
+function switchTo(id,drop){
+  if(!drop)PROJ[PID]=S;PID=id;S=Object.assign(dflt(),PROJ[id]);S.ver=2;PROJ[id]=S;
+  if(!S.order.includes(S.cur))S.cur=S.order[0]||'';S.tab=S.cur?cat(S.cur):'jamo';redo=[];syncUI();
+  if(S.mode)setMode(S.mode);else{refresh();$('#start').style.display='flex'}
+}
+$('#newProj').onclick=()=>{
+  const id='p'+Date.now().toString(36),ns=dflt();ns.name='글씨체 '+(Object.keys(PROJ).length+1);ns.mode=S.mode;PROJ[id]=ns;
+  switchTo(id);$('#projMenu').open=false;toast('새 글씨체를 만들었어요. 이전 글씨체는 이 메뉴에 그대로 있어요');
+};
+$('#delProj').onclick=()=>{
+  if(!confirm(`"${S.name||'이름 없음'}" 글씨체를 삭제할까요? 되돌릴 수 없어요.`))return;
+  const m=S.mode;delete PROJ[PID];let ids=Object.keys(PROJ);
+  if(!ids.length){const id='p'+Date.now().toString(36),ns=dflt();ns.mode=m;PROJ[id]=ns;ids=[id]}
+  switchTo(ids[0],true);$('#projMenu').open=false;
+};
 syncUI();if(S.mode)setMode(S.mode);else{refresh();$('#start').style.display='flex'}
 </script>
 </body>
