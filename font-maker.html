@@ -71,6 +71,7 @@ body.photo #cv{width:min(100%,230px)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}
 details.crop summary{cursor:pointer;font-size:13px;color:var(--accent)}
 .status{font-size:12px;color:var(--mute);min-height:16px}
+#pv .miss{color:#c4bda9}
 #pv{min-height:90px;border:1px dashed var(--line);border-radius:10px;padding:10px;background:#fff;word-break:break-all;font-family:"MyPreview",sans-serif;white-space:pre-wrap}
 .chips button{padding:2px 8px;font-size:12px}
 .chk{display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap}
@@ -401,15 +402,15 @@ function buildFont(chars){
   [[120,40],[120,660],[480,660],[480,40]].forEach((p,i)=>i?box.lineTo(p[0],p[1]):box.moveTo(p[0],p[1]));box.close();
   const glyphs=[new opentype.Glyph({name:'.notdef',advanceWidth:600,path:box}),
     new opentype.Glyph({name:'space',unicode:32,advanceWidth:300+S.track,path:new opentype.Path()})];
-  let n=0;
+  let n=0;const built=new Set();
   for(const c of chars){
     if(!c.trim())continue;let g=null;const o=geo(c);
     if(o)g=glyphOf(c,o.strokes,o.loops,false);
     else if(S.compose&&isSyl(c)){const m=compose(c);if(m)g=glyphOf(c,m.strokes,m.loops,true)}
-    if(g){glyphs.push(g);n++}
+    if(g){glyphs.push(g);n++;built.add(c)}
   }
   const name=(S.name||'MyHandwriting').trim()||'MyHandwriting';
-  return{n,font:new opentype.Font({familyName:name,styleName:'Regular',unitsPerEm:1000,ascender:ASC,descender:-200,glyphs})};
+  return{n,built,font:new opentype.Font({familyName:name,styleName:'Regular',unitsPerEm:1000,ascender:ASC,descender:-200,glyphs})};
 }
 function exportChars(){
   const set=new Set(S.order.filter(c=>hasG(S.glyphs[c])));
@@ -426,27 +427,48 @@ let bt,prevFace=null,pvAuto=true;
 function autoText(){
   const d=S.order.filter(c=>hasG(S.glyphs[c]));
   if(S.compose&&Array.from(SETS.jamo).every(c=>hasG(S.glyphs[c])))return '다람쥐 헌 쳇바퀴에 타고파';
-  return d.length?d.slice(0,30).join(' '):'글자를 그리면 여기에 나타나요';
+  if(!d.length)return '글자를 그리면 여기에 나타나요';
+  let t=d.slice(0,24).join(' ');
+  if(S.compose){const cons=CHO.filter(c=>hasG(S.glyphs[c])),vows=JUNG.filter(c=>hasG(S.glyphs[c])),sy=[];
+    for(const v of vows)for(const c of cons)if(sy.length<10)sy.push(String.fromCharCode(0xAC00+(CHO.indexOf(c)*21+JUNG.indexOf(v))*28));
+    if(sy.length)t+='\n'+sy.join(' ')}
+  return t;
+}
+const miss1=j=>hasG(S.glyphs[j])?[]:CMP[j]?Array.from(CMP[j]).flatMap(miss1):[j];
+function missJamo(text){
+  const m=new Set();
+  Array.from(text).filter(isSyl).forEach(c=>{if(hasG(S.glyphs[c]))return;const k=c.codePointAt(0)-0xAC00;
+    layout(CHO[Math.floor(k/588)],JUNG[Math.floor(k%588/28)],JONG[k%28]).forEach(([j])=>miss1(j).forEach(x=>m.add(x)))});
+  return Array.from(m);
+}
+function renderPv(built){
+  const pv=$('#pv');pv.textContent='';
+  Array.from($('#pvTxt').value).forEach(c=>{const sp=document.createElement('span');sp.textContent=c;
+    if(c.trim()&&built&&!built.has(c))sp.className='miss';pv.appendChild(sp)});
 }
 function queueBuild(){clearTimeout(bt);bt=setTimeout(rebuild,350)}
 async function rebuild(){
   const st=$('#status');
   if(pvAuto){const t=autoText();if($('#pvTxt').value!==t){$('#pvTxt').value=t;$('#pv').textContent=t}}
   try{
-    const{n,font}=buildFont(new Set(Array.from($('#pvTxt').value)));
-    if(!n){st.textContent='미리보기에 쓴 글자 중 만들어진 글자가 아직 없어요.';$('#pv').style.fontFamily='sans-serif';return}
+    const txt=$('#pvTxt').value;
+    const{n,font,built}=buildFont(new Set(Array.from(txt)));
+    const mj=S.compose?missJamo(txt):[];
+    const hint=mj.length?` · 회색 글자에 필요한 자모: ${mj.slice(0,12).join(' ')}`:(n<Array.from(new Set(txt.replace(/\s/g,''))).length?' · 회색 글자는 아직 안 그렸어요':'');
+    if(!n){renderPv(built);st.textContent='그려 둔 글자가 문장에 없어요'+hint;$('#pv').style.fontFamily='sans-serif';return}
     const face=new FontFace('MyPreview',font.toArrayBuffer());
     await face.load();
     if(prevFace)document.fonts.delete(prevFace);
     document.fonts.add(face);prevFace=face;
     $('#pv').style.fontFamily='"MyPreview",sans-serif';
-    st.textContent=`미리보기: ${n}개 글자가 내 글씨체로 표시돼요`;
+    renderPv(built);
+    st.textContent=`내 글씨체로 ${n}자 표시 중`+hint;
   }catch(e){st.textContent='미리보기 실패: '+e.message}
 }
 function updatePrep(){
   const miss=Array.from(SETS.jamo).filter(c=>!hasG(S.glyphs[c]));
   $('#prep').textContent=!S.compose?'자동 합성이 꺼져 있어요. (직접 그린 글자만 포함)':
-    miss.length?`한글 자동 합성까지 기본 자모 ${miss.length}개 남음: ${miss.join(' ')}`:'기본 자모 24개 완성! 한글을 자동으로 합성할 수 있어요 ✔';
+    miss.length?`자모 ${24-miss.length}/24 완성 — 글자마다 필요한 자모만 있으면 합성돼요`:'기본 자모 24개 완성! 모든 한글을 합성할 수 있어요 ✔';
 }
 $('#compose').onchange=e=>{S.compose=e.target.checked;refresh()};
 $('#scope').onchange=e=>{S.scope=e.target.value;save()};
