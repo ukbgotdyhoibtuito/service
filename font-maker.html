@@ -19,165 +19,174 @@
 <style>
 :root{--ink:#1d2433;--paper:#fbf7ee;--card:#fffdf8;--line:#e3dccb;--accent:#2f4bd8;--accent2:#e8ecff;--mute:#7b7566;--ok:#2e8b57}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.5}
-header{padding:22px 24px 8px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-header h1{margin:0;font-size:24px;letter-spacing:-.5px}
-header p{margin:0;color:var(--mute);font-size:14px}
-main{display:grid;grid-template-columns:270px minmax(320px,1fr) 340px;gap:16px;padding:12px 24px 40px;align-items:start}
-@media(max-width:1000px){main{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.card h2{margin:0 0 10px;font-size:15px}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:14px;line-height:1.45;display:flex;flex-direction:column}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:6px 11px;font-size:13px}
 button:hover{border-color:var(--accent)}
 button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
 button.primary:hover{filter:brightness(1.1)}
-input[type=text],textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff;color:var(--ink)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff;color:var(--ink)}
 textarea{resize:vertical}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;max-height:340px;overflow:auto;padding:2px}
-.grid button{height:38px;padding:0;font-size:16px;position:relative}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.sp{flex:1}
+.top{height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.logo{font-size:17px;white-space:nowrap}
+.seg{display:flex;background:#efe8d6;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:5px 14px;border-radius:8px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002;font-weight:600}
+#saved{font-size:12px;color:var(--ok);white-space:nowrap}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer;padding:5px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.menu summary::-webkit-details-marker{display:none}
+.pop{position:absolute;right:0;top:38px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;z-index:20;min-width:170px;box-shadow:0 8px 24px #0002}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1fr) 310px;gap:12px;padding:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{padding:3px 8px;font-size:12px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{flex:1;min-height:80px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;align-content:start;padding:2px}
+.grid button{height:40px;padding:0;font-size:17px}
 .grid button.done{background:#eaf6ef;border-color:#9fd3b4}
 .grid button.cur{background:var(--accent);color:#fff;border-color:var(--accent)}
-.prog{font-size:13px;color:var(--mute);margin:6px 0}
-.bar{height:6px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
-#cv{width:100%;aspect-ratio:1;display:block;border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair;background:#fffdf8}
-.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px}
-.tools label{display:flex;align-items:center;gap:6px}
-.big{font-size:20px;font-weight:700}
-.lab{font-size:13px;color:var(--mute);margin:10px 0 4px;display:flex;justify-content:space-between}
-input[type=range]{width:100%}
-#pv{min-height:120px;border:1px dashed var(--line);border-radius:10px;padding:12px;background:#fff;word-break:break-all;font-family:"MyPreview",sans-serif;white-space:pre-wrap}
-.status{font-size:12px;color:var(--mute);margin-top:6px;min-height:18px}
-.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
-#start{position:fixed;inset:0;background:var(--paper);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;text-align:center}
+.prog{font-size:12px;color:var(--mute)}
+.bar{height:5px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.add summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600;list-style:none}
+.add summary::-webkit-details-marker{display:none}
+.add>div{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.stagehead{display:flex;align-items:center;gap:12px;min-height:34px}
+.big{font-size:26px;font-weight:700;min-width:34px}
+#jhint{font-size:12px;color:var(--mute)}
+.cvbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{width:min(100%,calc(100vh - 235px));aspect-ratio:1;display:block;border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair;background:#fffdf8}
+body.photo #cv{width:min(100%,230px)}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.tools .gap{width:14px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:12px;color:var(--mute)}
+.sliders label{display:flex;flex-direction:column;gap:2px}.sliders span{display:flex;justify-content:space-between}
+#photoPanel{display:none;flex-direction:column;gap:8px}
+#src{width:100%;max-height:260px;object-fit:contain;display:block;border:1px solid var(--line);border-radius:8px;background:#eee}
+.num{width:60px!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}
+details.crop summary{cursor:pointer;font-size:13px;color:var(--accent)}
+.status{font-size:12px;color:var(--mute);min-height:16px}
+#pv{min-height:90px;border:1px dashed var(--line);border-radius:10px;padding:10px;background:#fff;word-break:break-all;font-family:"MyPreview",sans-serif;white-space:pre-wrap}
+.chips button{padding:2px 8px;font-size:12px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap}
+.drop{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+body.photo .drawOnly{display:none!important}
+.panel>*{flex-shrink:0}.panel>.cvbox,.panel>.grid{flex-shrink:1}
+body.photo .cvbox{flex:none}body.photo #jhint{display:none!important}
+#start{position:fixed;inset:0;background:var(--paper);z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;text-align:center}
 #start h1{margin:0;font-size:30px}#start p{margin:0;color:var(--mute)}
 .choices{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .choice{width:250px;padding:26px 18px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:15px}
 .choice b{display:block;font-size:20px;margin:8px 0 6px}.choice span{color:var(--mute);font-size:13px}
 .choice:hover{border-color:var(--accent);background:var(--accent2)}
-#photoPanel{display:none;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
-#src{width:100%;display:block;border:1px solid var(--line);border-radius:8px;margin:8px 0;background:#eee}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
-.num{width:64px!important}
-body.photo .drawOnly{display:none!important}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.badge{font-size:12px;background:var(--accent2);color:var(--accent);padding:3px 9px;border-radius:99px;font-weight:600}
-header{align-items:center}.sp{flex:1}
-#saved{font-size:12px;color:var(--ok)}
-button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-.keys{font-size:12px;color:var(--mute);margin-top:8px}
-kbd{background:#f0ead9;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:11px}
-@media(max-width:1000px){main{padding:10px 12px 40px}#center{order:-1}
+@media(max-width:900px){
+ html,body{height:auto}.app{display:flex;flex-direction:column}.panel{overflow:visible}
+ #center{order:-1}#cv,body.photo #cv{width:100%}.cvbox{flex:none}
  .tools{position:sticky;bottom:0;background:var(--card);padding:8px 0;border-top:1px solid var(--line);z-index:5}
- .keys{display:none}button{padding:9px 13px}}
-.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.tabs button{padding:4px 8px;font-size:12px}
-.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-select{font:inherit;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:6px;background:#fff;color:var(--ink)}
-.chk{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:8px}
+ .grid{max-height:260px}.top{flex-wrap:wrap;height:auto;padding:8px 12px}#saved,#jhint{display:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <h1>✍️ 나만의 글씨체 만들기</h1>
-  <span class="badge" id="badge"></span><span id="saved"></span>
+<header class="top">
+  <b class="logo">✍️ 글씨체 만들기</b>
+  <div class="seg"><button id="segDraw">그리기</button><button id="segPhoto">사진</button></div>
+  <span id="saved"></span>
   <span class="sp"></span>
-  <p>글자를 만들어 설치 가능한 폰트 파일(.otf)로 내보낼 수 있어요</p>
-  <button id="modeBtn">만드는 방식 바꾸기</button>
+  <details class="menu"><summary>⋯</summary><div class="pop">
+    <button id="saveJson">프로젝트 저장(.json)</button><button id="loadJson">프로젝트 불러오기</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </div></details>
+  <button class="primary" id="dl">⬇ 폰트 받기</button>
 </header>
+
 <div id="start">
   <h1>✍️ 나만의 글씨체 만들기</h1>
   <p>어떤 방식으로 만들까요?</p>
   <div class="choices">
-    <button class="choice" id="pickDraw">🖱️<b>마우스로 그려서 만들기</b><span>글자를 하나씩 직접 그려요.<br>펜 굵기도 나중에 조절 가능</span></button>
-    <button class="choice" id="pickPhoto">📷<b>사진을 업로드해서 만들기</b><span>종이에 쓴 손글씨 사진을 올리면<br>칸별로 잘라 자동으로 변환해요</span></button>
+    <button class="choice" id="pickDraw">🖱️<b>그려서 만들기</b><span>글자를 하나씩 직접 그려요</span></button>
+    <button class="choice" id="pickPhoto">📷<b>사진으로 만들기</b><span>손글씨 사진을 올리면 칸별로 변환해요</span></button>
   </div>
 </div>
-<main>
-  <!-- 왼쪽: 글자 목록 -->
-  <section class="card">
-    <h2>1. 만들 글자 고르기</h2>
-    <div class="tabs" id="tabs"></div>
-    <div class="row">
-      <button data-set="jamo">기본 자모 24자</button><button data-set="jamoX">겹자모(선택)</button>
-      <button data-set="upper">A–Z</button><button data-set="lower">a–z</button><button data-set="digits">0–9</button><button data-set="symbols">기호</button>
-    </div>
-    <p class="hint">한글은 <b>기본 자모 24자만 그리면</b> 모든 글자를 자동으로 합성해요. ㄲ·ㅐ·ㄳ 같은 겹자모는 안 그리면 기본 자모를 조합해서 만들어요.</p>
-    <textarea id="addTxt" rows="2" placeholder="직접 그리고 싶은 글자를 더 추가 (특수문자, 한글 완성형 등)"></textarea>
-    <div class="row"><button id="addBtn">글자 추가</button><button id="rmBtn">현재 글자 빼기</button></div>
-    <div class="prog" id="prog"></div><div class="bar"><i id="barI"></i></div>
-    <div class="grid" id="glyphs" style="margin-top:10px"></div>
-  </section>
 
-  <!-- 가운데: 캔버스 -->
-  <section class="card" id="center">
-    <h2><span id="h2t">2. 그리기</span> — <span class="big" id="curCh"></span></h2>
-    <div id="photoPanel">
-      <input type="file" id="imgFile" accept="image/*">
-      <p class="hint">① 연습지를 받아 출력 → 칸마다 글자를 쓰고(파란 기준선 위에) → 사진/스캔해서 올려요. 이미 쓴 종이가 있어도 괜찮아요.</p>
-      <div class="row"><button data-fill="jamo">자모 24자</button><button data-fill="upper">A–Z</button><button data-fill="lower">a–z</button><button data-fill="digits">0–9</button><button data-fill="symbols">기호</button></div>
-      <div class="lab"><span>사진 속 글자들 (칸 순서대로: 왼쪽→오른쪽, 위→아래)</span></div>
-      <textarea id="photoChars" rows="2" placeholder="예: 가나다라마바사 ABCabc"></textarea>
-      <div class="row" style="align-items:center">가로 <input type="text" class="num" id="cols" value="5"> 칸 × 세로 <input type="text" class="num" id="rows" value="1"> 줄 <button id="tpl">연습지 PNG 받기</button></div>
-      <canvas id="src" width="800" height="200"></canvas>
-      <div class="two">
-        <div><div class="lab"><span>왼쪽 자르기</span></div><input type="range" id="cl" min="0" max="40" value="0"></div>
-        <div><div class="lab"><span>위 자르기</span></div><input type="range" id="ct" min="0" max="40" value="0"></div>
-        <div><div class="lab"><span>오른쪽 자르기</span></div><input type="range" id="cr" min="0" max="40" value="0"></div>
-        <div><div class="lab"><span>아래 자르기</span></div><input type="range" id="cb" min="0" max="40" value="0"></div>
-        <div><div class="lab"><span>칸 안쪽 여백(칸 선 제거)</span></div><input type="range" id="inset" min="0" max="20" value="6"></div>
-        <div><div class="lab"><span>진하기 기준</span></div><input type="range" id="thr" min="40" max="95" value="70"></div>
+<main class="app">
+  <aside class="panel" id="listPanel">
+    <div class="tabs" id="tabs"></div>
+    <div class="grid" id="glyphs"></div>
+    <div><div class="prog" id="prog"></div><div class="bar"><i id="barI"></i></div></div>
+    <details class="add"><summary>＋ 글자 추가</summary><div>
+      <div class="row">
+        <button data-set="jamo">기본 자모 24</button><button data-set="jamoX">겹자모</button>
+        <button data-set="upper">A–Z</button><button data-set="lower">a–z</button><button data-set="digits">0–9</button><button data-set="symbols">기호</button>
       </div>
-      <div class="row"><button class="primary" id="conv">글자로 변환하기</button></div>
-      <div class="status" id="pstatus"></div>
+      <textarea id="addTxt" rows="2" placeholder="직접 추가할 글자"></textarea>
+      <div class="row"><button id="addBtn">추가</button><button id="rmBtn">현재 글자 빼기</button></div>
+    </div></details>
+  </aside>
+
+  <section class="panel" id="center">
+    <div class="stagehead">
+      <span class="big" id="curCh"></span>
+      <span id="jhint" style="display:none">점선 한글 칸을 한 글자 크기로 보고 그려요</span>
+      <span class="sp"></span>
+      <label class="chk drawOnly"><input type="checkbox" id="ghost" checked> 가이드</label>
     </div>
-    <canvas id="cv" width="1000" height="1000"></canvas>
+
+    <div id="photoPanel">
+      <div class="row"><input type="file" id="imgFile" accept="image/*" style="width:auto;max-width:100%"><button id="tpl">연습지 받기</button></div>
+      <div class="row">
+        <button data-fill="jamo">자모</button><button data-fill="upper">A–Z</button><button data-fill="lower">a–z</button><button data-fill="digits">0–9</button><button data-fill="symbols">기호</button>
+        <span class="sp"></span>가로 <input type="text" class="num" id="cols" value="5"> 세로 <input type="text" class="num" id="rows" value="1">
+      </div>
+      <textarea id="photoChars" rows="2" placeholder="사진 속 글자 (칸 순서: 왼쪽→오른쪽, 위→아래)"></textarea>
+      <canvas id="src" width="800" height="200"></canvas>
+      <details class="crop"><summary>자르기·보정</summary><div class="two">
+        <label>왼쪽<input type="range" id="cl" min="0" max="40" value="0"></label>
+        <label>위<input type="range" id="ct" min="0" max="40" value="0"></label>
+        <label>오른쪽<input type="range" id="cr" min="0" max="40" value="0"></label>
+        <label>아래<input type="range" id="cb" min="0" max="40" value="0"></label>
+        <label>칸 여백<input type="range" id="inset" min="0" max="20" value="6"></label>
+        <label>진하기<input type="range" id="thr" min="40" max="95" value="70"></label>
+      </div></details>
+      <div class="row"><button class="primary" id="conv">변환하기</button><span class="status" id="pstatus"></span></div>
+    </div>
+
+    <div class="cvbox"><canvas id="cv" width="1000" height="1000"></canvas></div>
     <div class="tools">
       <button id="penT" class="drawOnly on" title="펜 (E)">✏️ 펜</button><button id="eraT" class="drawOnly" title="지우개 (E)">🧽 지우개</button>
-      <button id="undo" class="drawOnly" title="Ctrl+Z">↶</button><button id="redo" class="drawOnly" title="Ctrl+Shift+Z">↷</button>
-      <button id="clear">전체 지우기</button>
-      <button id="prev">← 이전</button>
-      <button id="next" class="primary">다음 글자 →</button>
-      <label class="drawOnly"><input type="checkbox" id="ghost" checked> 가이드 글자</label>
+      <button id="undo" class="drawOnly" title="되돌리기 Ctrl+Z">↶</button><button id="redo" class="drawOnly" title="다시하기 Ctrl+Shift+Z">↷</button>
+      <button id="clear">지우기</button><span class="gap"></span>
+      <button id="prev" title="←">←</button><button id="next" class="primary" title="Enter">다음 →</button>
     </div>
-    <div class="lab drawOnly"><span>펜 굵기</span><span id="wv"></span></div>
-    <input type="range" class="drawOnly" id="weight" min="20" max="140" value="60">
-    <div class="lab"><span>글자 간격</span><span id="tv"></span></div>
-    <input type="range" id="track" min="-40" max="120" value="20">
-    <p class="keys drawOnly">단축키: <kbd>←</kbd><kbd>→</kbd> 글자 이동 · <kbd>Enter</kbd> 다음 글자 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기 · <kbd>E</kbd> 펜/지우개</p>
-    <p class="hint" id="jhint" style="display:none">🔤 자모는 점선 <b>한글 칸</b> 전체를 한 글자 크기로 보고, 평소 쓰는 모양·위치 그대로 그려 주세요. 합성할 때 이 칸이 통째로 줄어들어 초성·중성·종성 자리에 들어가요. (ㅏ는 세로로 길게, ㅗ는 가로로 넓게)</p>
-    <p class="hint drawOnly">선은 위 파란 기준선 위에 올려 쓰세요. 굵기·간격은 나중에 바꿔도 전체 글자에 다시 적용돼요.</p>
+    <div class="sliders">
+      <label class="drawOnly"><span>굵기<b id="wv"></b></span><input type="range" id="weight" min="20" max="140" value="60"></label>
+      <label><span>글자 간격<b id="tv"></b></span><input type="range" id="track" min="-40" max="120" value="20"></label>
+    </div>
   </section>
 
-  <!-- 오른쪽: 미리보기/내보내기 -->
-  <section class="card">
-    <h2>3. 미리보기 &amp; 내보내기</h2>
-    <textarea id="pvTxt" rows="3">안녕하세요 Hello 123</textarea>
-    <div class="row"><button data-sample="다람쥐 헌 쳇바퀴에 타고파">판그램</button><button data-sample="가나다라마바사 아자차카타파하">가나다</button><button data-sample="안녕하세요, 반갑습니다!">인사</button><button data-sample="The quick brown fox jumps over the lazy dog 0123456789">English</button></div>
-    <div class="lab"><span>글자 크기</span><span id="sv"></span></div>
-    <input type="range" id="size" min="20" max="120" value="48">
+  <aside class="panel" id="side">
+    <textarea id="pvTxt" rows="2">안녕하세요 Hello 123</textarea>
+    <div class="row chips">
+      <button data-sample="다람쥐 헌 쳇바퀴에 타고파">판그램</button><button data-sample="가나다라마바사 아자차카타파하">가나다</button><button data-sample="안녕하세요, 반갑습니다!">인사</button><button data-sample="The quick brown fox jumps over the lazy dog 0123456789">ABC</button>
+    </div>
     <div id="pv"></div>
+    <div class="drop"><span>크기</span><output id="sv"></output></div>
+    <input type="range" id="size" min="20" max="120" value="48" style="margin-top:-6px">
     <div class="status" id="status"></div>
-    <div class="lab"><span>폰트 이름</span></div>
-    <input type="text" id="fname" value="MyHandwriting" maxlength="40">
+    <input type="text" id="fname" value="MyHandwriting" maxlength="40" aria-label="폰트 이름" placeholder="폰트 이름">
     <label class="chk"><input type="checkbox" id="compose" checked> 자모로 한글 자동 합성</label>
-    <select id="scope">
-      <option value="common">합성 범위: 자주 쓰는 한글 2,350자 (권장)</option>
-      <option value="text">합성 범위: 미리보기 문장의 글자만 (가장 빠름)</option>
-      <option value="all">합성 범위: 한글 전체 11,172자 (느림·용량 큼)</option>
+    <select id="scope" aria-label="합성 범위">
+      <option value="common">합성: 자주 쓰는 2,350자 (권장)</option>
+      <option value="text">합성: 미리보기 문장만 (빠름)</option>
+      <option value="all">합성: 전체 11,172자 (느림)</option>
     </select>
     <div class="status" id="prep"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="primary" id="dl">⬇ 폰트 파일(.otf) 받기</button>
-    </div>
-    <div class="row">
-      <button id="saveJson">프로젝트 저장(.json)</button>
-      <button id="loadJson">프로젝트 불러오기</button>
-      <input type="file" id="file" accept=".json" hidden>
-    </div>
-    <p class="hint">그리지 않은 글자는 기본 글꼴로 대체돼요. 받은 .otf 파일은 더블클릭해서 설치하거나, 웹에서 @font-face로 쓸 수 있어요. 작업 내용은 이 브라우저에 자동 저장됩니다.</p>
-  </section>
+  </aside>
 </main>
 <div id="toast" role="status"></div>
 
@@ -550,13 +559,13 @@ $('#conv').onclick=()=>{
 
 /* ---------- 모드 ---------- */
 function setMode(m){
-  S.mode=m;$('#start').style.display='none';$('#badge').textContent=m==='photo'?'📷 사진으로 만들기':'🖱️ 그려서 만들기';document.body.classList.toggle('photo',m==='photo');
-  $('#photoPanel').style.display=m==='photo'?'block':'none';
-  $('#h2t').textContent=m==='photo'?'2. 변환 결과 확인':'2. 그리기';refresh();
+  S.mode=m;$('#start').style.display='none';document.body.classList.toggle('photo',m==='photo');
+  $('#photoPanel').style.display=m==='photo'?'flex':'none';
+  $('#segDraw').classList.toggle('on',m!=='photo');$('#segPhoto').classList.toggle('on',m==='photo');refresh();
 }
+$('#segDraw').onclick=()=>setMode('draw');$('#segPhoto').onclick=()=>setMode('photo');
 $('#pickDraw').onclick=()=>setMode('draw');$('#pickPhoto').onclick=()=>setMode('photo');
 document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{$('#pvTxt').value=b.dataset.sample;$('#pvTxt').oninput()});
-$('#modeBtn').onclick=()=>{$('#start').style.display='flex'};
 $('#size').oninput({target:$('#size')});
 $('#pv').textContent=$('#pvTxt').value;
 syncUI();if(S.mode)setMode(S.mode);else{refresh();$('#start').style.display='flex'}
