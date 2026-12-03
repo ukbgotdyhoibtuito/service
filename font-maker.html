@@ -71,7 +71,6 @@ body.photo #cv{width:min(100%,230px)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:8px}
 details.crop summary{cursor:pointer;font-size:13px;color:var(--accent)}
 .status{font-size:12px;color:var(--mute);min-height:16px}
-#pv .miss{color:#c4bda9}
 #pv{min-height:90px;border:1px dashed var(--line);border-radius:10px;padding:10px;background:#fff;word-break:break-all;font-family:"MyPreview",sans-serif;white-space:pre-wrap}
 .chips button{padding:2px 8px;font-size:12px}
 .chk{display:flex;gap:6px;align-items:center;font-size:13px;white-space:nowrap}
@@ -310,9 +309,9 @@ cv.addEventListener('pointermove',e=>{
   draw();
 });
 const end=()=>{
-  if(erasing){erasing=false;renderList();save();queueBuild();return}
+  if(erasing){erasing=false;renderList();updatePrep();save();queueBuild();return}
   if(!cur)return;const g=S.glyphs[S.cur];if(g&&g.strokes){const i=g.strokes.indexOf(cur);if(i>=0)g.strokes[i]=smooth(cur)}
-  cur=null;draw();renderList();save();queueBuild()};
+  cur=null;draw();renderList();updatePrep();save();queueBuild()};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 $('#undo').onclick=undo;
 function undo(){const g=S.glyphs[S.cur];if(!g||!g.strokes||!g.strokes.length)return;redo.push([S.cur,g.strokes.pop()]);if(!hasG(g))delete S.glyphs[S.cur];refresh()}
@@ -366,22 +365,36 @@ function layout(cho,jung,jong){
   if(has)L.push([jong,[.05,.62,.95,1]]);
   return L;
 }
-function buildFont(chars){
+const PH=new Map();
+function ph(c){
+  if(PH.has(c))return PH.get(c);let o=null;
+  try{const cv=document.createElement('canvas');cv.width=cv.height=320;const x=cv.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,320,320);x.fillStyle='#000';x.textAlign='center';x.textBaseline='alphabetic';
+    x.font='bold 256px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';x.fillText(c,160,265);
+    const loops=traceCell(cv,0,0,320,320,{inset:0,thr:.7});o=loops.length?{strokes:[],loops}:null}catch(e){}
+  PH.set(c,o);return o;
+}
+function buildFont(chars,hybrid){
   if(typeof opentype==='undefined')throw new Error('opentype.js를 불러오지 못했어요 (인터넷 연결 확인)');
   const r=S.weight/2,cache=new Map();
   const geo=c=>{if(cache.has(c))return cache.get(c);const g=S.glyphs[c];
     const o=hasG(g)?{strokes:(g.strokes||[]).map(s=>s.length>2?dp(s,5):s),loops:g.loops||[]}:null;cache.set(c,o);return o};
+  let usedUser=false;
+  const canUser=c=>!!geo(c)||(!!CMP[c]&&Array.from(CMP[c]).every(canUser));
   function place(c,b,out,depth){
-    const g=geo(c),w=b[2]-b[0];
-    if(g){const x0=BX+b[0]*BW,y0=BY+b[1]*BH,sx=w*BW/1000,sy=(b[3]-b[1])*BH/1000,tx=p=>[x0+p[0]*sx,y0+p[1]*sy];
-      g.strokes.forEach(s=>out.strokes.push(s.map(tx)));g.loops.forEach(l=>out.loops.push(l.map(tx)));return true}
-    const d=CMP[c];if(!d||depth>2)return false;const a=Array.from(d);
-    return place(a[0],[b[0],b[1],b[0]+.55*w,b[3]],out,depth+1)&&place(a[1],[b[0]+.45*w,b[1],b[2],b[3]],out,depth+1);
+    const w=b[2]-b[0];let g=geo(c);
+    if(g)usedUser=true;
+    else if(CMP[c]&&depth<=2&&(!hybrid||canUser(c))){const a=Array.from(CMP[c]);
+      return place(a[0],[b[0],b[1],b[0]+.55*w,b[3]],out,depth+1)&&place(a[1],[b[0]+.45*w,b[1],b[2],b[3]],out,depth+1)}
+    else if(hybrid)g=ph(c);
+    if(!g)return false;
+    const x0=BX+b[0]*BW,y0=BY+b[1]*BH,sx=w*BW/1000,sy=(b[3]-b[1])*BH/1000,tx=p=>[x0+p[0]*sx,y0+p[1]*sy];
+    g.strokes.forEach(s=>out.strokes.push(s.map(tx)));g.loops.forEach(l=>out.loops.push(l.map(tx)));return true;
   }
   function compose(c){
-    const k=c.codePointAt(0)-0xAC00,out={strokes:[],loops:[]};
+    const k=c.codePointAt(0)-0xAC00,out={strokes:[],loops:[]};usedUser=false;
     for(const[j,b]of layout(CHO[Math.floor(k/588)],JUNG[Math.floor(k%588/28)],JONG[k%28]))if(!place(j,b,out,0))return null;
-    return out;
+    return hybrid&&!usedUser?null:out;
   }
   function glyphOf(c,sk,lp,fixed){
     let dx=0,adv=1000+S.track;
@@ -444,7 +457,7 @@ function missJamo(text){
 function renderPv(built){
   const pv=$('#pv');pv.textContent='';
   Array.from($('#pvTxt').value).forEach(c=>{const sp=document.createElement('span');sp.textContent=c;
-    if(c.trim()&&built&&!built.has(c))sp.className='miss';pv.appendChild(sp)});
+    pv.appendChild(sp)});
 }
 function queueBuild(){clearTimeout(bt);bt=setTimeout(rebuild,350)}
 async function rebuild(){
@@ -452,9 +465,9 @@ async function rebuild(){
   if(pvAuto){const t=autoText();if($('#pvTxt').value!==t){$('#pvTxt').value=t;$('#pv').textContent=t}}
   try{
     const txt=$('#pvTxt').value;
-    const{n,font,built}=buildFont(new Set(Array.from(txt)));
+    const{n,font,built}=buildFont(new Set(Array.from(txt)),true);
     const mj=S.compose?missJamo(txt):[];
-    const hint=mj.length?` · 회색 글자에 필요한 자모: ${mj.slice(0,12).join(' ')}`:(n<Array.from(new Set(txt.replace(/\s/g,''))).length?' · 회색 글자는 아직 안 그렸어요':'');
+    const hint=mj.length?` · 안 그린 자모는 기본 글꼴로 대신 표시: ${mj.slice(0,12).join(' ')}`:'';
     if(!n){renderPv(built);st.textContent='그려 둔 글자가 문장에 없어요'+hint;$('#pv').style.fontFamily='sans-serif';return}
     const fam='MyPreview'+(++pvN),face=new FontFace(fam,font.toArrayBuffer());
     await face.load();
