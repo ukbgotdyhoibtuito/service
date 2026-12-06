@@ -1,0 +1,23 @@
+/* 데스크톱 앱 전용 테마: 사이트의 CSS 변수를 덮어씀 (사이트 파일은 그대로) */
+/* 따뜻한 회갈색 대신 차분한 중립 블루그레이, 카드와 배경의 단계를 또렷하게 */
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-th=light]) {
+    --bg: #101114; --card: #17191d; --tx: #e6e8ec; --sub: #8b909a; --ln: #262a31;
+    --ac: #7b9cff; --ok: #3ecf8e; --warn: #f2b84b; --bad: #f2746b;
+  }
+}
+html:root[data-th=dark] {
+  --bg: #101114; --card: #17191d; --tx: #e6e8ec; --sub: #8b909a; --ln: #262a31;
+  --ac: #7b9cff; --ok: #3ecf8e; --warn: #f2b84b; --bad: #f2746b;
+}
+html { color-scheme: dark; }
+html[data-th=light] { color-scheme: light; }
+/* 프로그램다운 느낌: 글자 선택 방지(입력·메시지 제외), 얇은 스크롤바 */
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button, summary, .big, .model { -webkit-user-select: none; user-select: none; }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb,var(--tx) 20%,transparent) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: color-mix(in srgb,var(--tx) 18%,transparent); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb,var(--tx) 30%,transparent); background-clip: content-box; border: 2px solid transparent; }
+*::-webkit-scrollbar-track { background: transparent; }
+::selection { background: color-mix(in srgb, var(--ac) 35%, transparent); }
