@@ -12,6 +12,7 @@ from . import gguf, store, tuner
 GB = 1024 ** 3
 _HERE = os.path.dirname(__file__)
 OFFLINE = False
+MOCK_VIRTUAL = os.environ.get("LAIS_BACKEND") == "mock"  # 모의 엔진일 때만 가짜 모델 하나 노출
 _meta_cache = {}
 
 
