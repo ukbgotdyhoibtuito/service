@@ -20,7 +20,7 @@
   "build": {
     "appId": "kr.r-e.dutkyobot.localaistudio",
     "productName": "Local AI Studio",
-    "files": ["main.js", "preload.js", "perm.js", "tools.js", "theme.css", "permissions.html", "renderer/**/*", "package.json"],
+    "files": ["main.js", "preload.js", "perm-preload.js", "perm.js", "tools.js", "theme.css", "permissions.html", "perm-ui.js", "renderer/**/*", "package.json"],
     "directories": { "output": "dist" },
     "win": { "target": ["nsis", "portable"] },
     "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
