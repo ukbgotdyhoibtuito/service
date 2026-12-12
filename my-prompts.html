@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6f4">
+  <meta name="description" content="직접 만든 프롬프트를 모아보고, ChatGPT·Gemini·Claude에 맞는 버전을 복사하세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dutkyobot">
+  <meta property="og:title" content="마이프롬프트 | Dutkyobot">
+  <meta property="og:description" content="나만의 프롬프트 라이브러리. 원하는 AI에 맞는 프롬프트를 찾아 복사하세요.">
+  <meta property="og:url" content="https://dutkyobot.r-e.kr/service/my-prompts.html">
+  <title>마이프롬프트 | Dutkyobot</title>
+  <style>
+    :root{color-scheme:light;--bg:#f6f6f4;--surface:#fff;--text:#202124;--muted:#7b8087;--line:#e7e7e3;--accent:#625bd4;--accent-soft:#f0efff;--shadow:0 10px 34px rgba(31,35,65,.055);--shadow-hover:0 18px 42px rgba(31,35,65,.10)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{min-width:320px;min-height:100vh;margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}button,input{font:inherit}.shell{width:min(1080px,calc(100% - 48px));margin:0 auto}
+    .topbar{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(226,228,238,.8)}.brand{font-size:15px;font-weight:800;letter-spacing:.01em}.top-link{font-size:12px;color:#777d85;font-weight:650}.top-link:hover{color:var(--text)}
+    .hero{padding:64px 0 38px;text-align:center}.eyebrow{margin:0 0 13px;color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.13em}.hero h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.2;letter-spacing:-.06em;font-weight:820}.hero-copy{margin:13px 0 0;color:var(--muted);font-size:14px;line-height:1.7;word-break:keep-all}
+    .search-wrap{position:relative;width:min(560px,100%);margin:28px auto 0}.search-icon{position:absolute;top:50%;left:17px;width:17px;height:17px;color:#9298a8;transform:translateY(-50%);pointer-events:none}.search{width:100%;height:50px;padding:0 18px 0 47px;outline:none;border:1px solid #e1e2df;border-radius:13px;background:#fff;color:var(--text);font-size:13px;box-shadow:0 5px 18px rgba(31,35,65,.035);transition:border-color .18s,box-shadow .18s}.search::placeholder{color:#a0a5ad}.search:focus{border-color:#aaa5ed;box-shadow:0 0 0 3px rgba(98,91,212,.10)}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 0 15px;border-top:1px solid var(--line)}.filters{display:flex;flex-wrap:wrap;gap:22px}.filter{min-height:34px;padding:0 0 7px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#85898c;cursor:pointer;font-size:12px;font-weight:650}.filter:hover{color:var(--text)}.filter[aria-pressed=true]{color:var(--text);border-bottom-color:#45494c}.count{color:#929691;font-size:11px;font-weight:600;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;padding:8px 0 76px}.prompt-card{min-width:0;min-height:190px;padding:21px 21px 18px;border:1px solid rgba(229,231,239,.95);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s}.prompt-card:hover{transform:translateY(-3px);border-color:#d9d6fa;box-shadow:var(--shadow-hover)}.card-link{display:flex;height:100%;flex-direction:column}.card-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}.category{display:inline-flex;align-items:center;min-height:23px;padding:0 9px;border-radius:7px;background:var(--accent-soft);color:#655ec6;font-size:10px;font-weight:800}.card-date{color:#a0a4aa;font-size:10px}.card-title{margin:18px 0 0;font-size:18px;font-weight:800;letter-spacing:-.045em}.card-description{margin:8px 0 17px;color:#858b99;font-size:12px;line-height:1.65;word-break:keep-all}.platforms{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.platform{padding:5px 8px;border:1px solid #ececf0;border-radius:6px;color:#737883;font-size:9px;font-weight:750;letter-spacing:.02em}.card-open{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:#777d85;font-size:11px;font-weight:700}.arrow{font-size:15px;transition:transform .18s}.prompt-card:hover .arrow{transform:translateX(3px)}
+    .empty{padding:64px 20px 90px;text-align:center;color:var(--muted)}.empty-icon{width:54px;height:54px;display:grid;place-items:center;margin:0 auto 17px;border:1px solid #e8e7f1;border-radius:17px;background:#fff;color:#8580d8;font-size:23px}.empty strong{display:block;margin-bottom:8px;color:#343640;font-size:16px}.empty p{margin:0;font-size:12px;line-height:1.7}.empty[hidden],.grid[hidden],.detail[hidden],.home[hidden]{display:none}
+    .detail{padding:40px 0 85px}.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:35px;color:#818690;font-size:12px;font-weight:700}.back:hover{color:var(--text)}.detail-head{display:flex;align-items:center;justify-content:space-between;gap:28px}.detail-heading{min-width:0}.detail-category{margin:0 0 12px;color:var(--accent);font-size:10px;font-weight:850;letter-spacing:.1em}.detail-title{margin:0;font-size:clamp(27px,4vw,38px);line-height:1.25;letter-spacing:-.055em;font-weight:820;word-break:keep-all}.detail-description{margin:11px 0 0;color:var(--muted);font-size:13px;line-height:1.7;word-break:keep-all}.copy-wrap{position:relative;flex:0 0 auto}.copy-trigger{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 17px;border:1px solid #deddf0;border-radius:11px;background:#fff;color:#37334f;box-shadow:0 5px 16px rgba(31,35,65,.05);cursor:pointer;font-size:12px;font-weight:750;white-space:nowrap;transition:background .18s,border-color .18s}.copy-trigger:hover{border-color:#c9c5f0;background:#faf9ff}.copy-trigger svg{width:15px;height:15px}.copy-menu{position:absolute;z-index:5;top:calc(100% + 9px);right:0;width:218px;padding:7px;border:1px solid #e7e6ef;border-radius:13px;background:#fff;box-shadow:0 14px 36px rgba(31,35,65,.14)}.copy-menu[hidden]{display:none}.copy-option{display:flex;width:100%;align-items:center;justify-content:space-between;padding:12px 11px;border:0;border-radius:8px;background:transparent;color:#343640;text-align:left;cursor:pointer}.copy-option:hover{background:#f5f4fb}.copy-option:disabled{opacity:.38;cursor:not-allowed}.copy-name{font-size:12px;font-weight:750}.copy-note{display:block;margin-top:3px;color:#9297a0;font-size:10px}.copy-arrow{color:#9994c9;font-size:15px}.detail-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:19px}.tag{padding:6px 9px;border-radius:7px;background:#eeefef;color:#70757c;font-size:10px;font-weight:650}.divider{height:1px;margin:32px 0;border:0;background:var(--line)}.section-title{margin:0 0 14px;font-size:14px;font-weight:800;letter-spacing:-.02em}.highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.highlight{padding:15px 16px;border:1px solid #e9e9e6;border-radius:12px;background:rgba(255,255,255,.65);color:#646a73;font-size:12px;line-height:1.6}.prompt-box{overflow:hidden;border:1px solid #e5e5e2;border-radius:14px;background:#fff}.prompt-box pre{max-height:420px;overflow:auto;margin:0;padding:21px;color:#454953;font-family:inherit;font-size:12px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}.prompt-placeholder{color:#9a9da4}.detail-empty{padding:22px;color:#9297a0;font-size:12px}.not-found{padding:90px 20px;text-align:center}.not-found h2{margin:0 0 10px;font-size:20px}.not-found p{color:var(--muted);font-size:13px}.toast{position:fixed;left:50%;bottom:26px;z-index:20;padding:12px 17px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#252633;color:#fff;font-size:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:opacity .2s,transform .2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    footer{display:flex;justify-content:space-between;gap:16px;padding:22px 0 30px;border-top:1px solid rgba(226,228,238,.8);color:#a0a5b2;font-size:11px}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:52px}}
+    @media(max-width:620px){.shell{width:calc(100% - 32px)}.topbar{height:66px}.hero{padding:48px 0 31px}.hero-copy{font-size:13px}.toolbar{align-items:flex-start;flex-direction:column;gap:10px}.filters{flex-wrap:nowrap;width:100%;overflow-x:auto;gap:20px;padding:1px 0 5px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filter{flex:0 0 auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:52px}.prompt-card{min-height:185px;padding:15px 13px 14px;border-radius:14px}.card-title{margin-top:14px;font-size:15px}.card-description{font-size:11px}.card-open{font-size:10px}.detail{padding-top:27px}.back{margin-bottom:27px}.detail-head{align-items:flex-start;gap:12px}.detail-title{font-size:25px}.detail-description{font-size:12px}.copy-trigger{min-height:40px;padding:0 11px;gap:6px;font-size:11px}.copy-trigger svg{width:13px;height:13px}.copy-menu{width:190px}.highlights{grid-template-columns:1fr}.prompt-box pre{padding:16px;font-size:11px}footer{font-size:10px}}
+    @media(max-width:390px){.grid{grid-template-columns:1fr}.prompt-card{min-height:0}.card-description{min-height:0}.detail-head{flex-direction:column}.copy-wrap{align-self:flex-end;margin-top:4px}.detail-title{font-size:27px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="./my-prompts.html" aria-label="마이프롬프트 홈">MY PROMPTS</a>
+    <a class="top-link" href="./">SERVICE HUB ↗</a>
+  </header>
+  <main class="shell">
+    <section class="home" id="home">
+      <div class="hero">
+        <p class="eyebrow">MY PROMPT LIBRARY</p>
+        <h1>당신의 AI를 더 똑똑하게.</h1>
+        <p class="hero-copy">엄선한 프롬프트를 발견하고, 사용하는 AI에 맞게 복사하세요.</p>
+        <label class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.3 4.3"></path></svg>
+          <input class="search" id="search" type="search" placeholder="프롬프트 검색..." autocomplete="off" aria-label="프롬프트 검색">
+        </label>
+      </div>
+      <section class="toolbar" aria-label="프롬프트 분류">
+        <div class="filters" id="filters" role="group" aria-label="카테고리 필터">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button class="filter" type="button" data-filter="development" aria-pressed="false">개발</button>
+          <button class="filter" type="button" data-filter="productivity" aria-pressed="false">생산성</button>
+          <button class="filter" type="button" data-filter="writing" aria-pressed="false">글쓰기</button>
+          <button class="filter" type="button" data-filter="study" aria-pressed="false">학습</button>
+          <button class="filter" type="button" data-filter="etc" aria-pressed="false">기타</button>
+        </div>
+        <span class="count" id="count" aria-live="polite">0 PROMPTS</span>
+      </section>
+      <section class="grid" id="grid" aria-label="프롬프트 목록"></section>
+      <section class="empty" id="empty">
+        <div class="empty-icon" aria-hidden="true">✳</div>
+        <strong id="empty-title">아직 등록된 프롬프트가 없습니다.</strong>
+        <p id="empty-copy">새 프롬프트가 추가되면 이곳에서 확인할 수 있어요.</p>
+      </section>
+    </section>
+    <section class="detail" id="detail" hidden>
+      <a class="back" href="./my-prompts.html">← 전체 프롬프트</a>
+      <div id="detail-content"></div>
+    </section>
+    <section class="not-found" id="not-found" hidden>
+      <h2>프롬프트를 찾을 수 없습니다.</h2>
+      <p>삭제되었거나 잘못된 주소일 수 있어요.</p>
+      <a class="back" href="./my-prompts.html">← 목록으로 돌아가기</a>
+    </section>
+  </main>
+  <footer class="shell"><span>MY PROMPTS</span><span>© 2026 Dutkyobot. All rights reserved.</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./my-prompts-data.js"></script>
+  <script>
+    (function(){
+      'use strict';
+      const prompts = Array.isArray(window.MY_PROMPTS) ? window.MY_PROMPTS : [];
+      const $ = id => document.getElementById(id);
+      const categories = {development:'개발',productivity:'생산성',writing:'글쓰기',study:'학습',etc:'기타'};
+      const labels = {chatgpt:'ChatGPT',gemini:'Gemini',claude:'Claude'};
+      const home = $('home'), detail = $('detail'), notFound = $('not-found');
+      const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const available = p => ['chatgpt','gemini','claude'].filter(key => typeof p.variants?.[key] === 'string' && p.variants[key].trim());
+      function renderCards(){
+        const query = $('search').value.trim().toLocaleLowerCase('ko');
+        const filter = document.querySelector('.filter[aria-pressed="true"]')?.dataset.filter || 'all';
+        const list = prompts.filter(p => {
+          const text = [p.title,p.description,p.category,...(p.tags||[])].join(' ').toLocaleLowerCase('ko');
+          return (filter === 'all' || p.category === filter) && (!query || text.includes(query));
+        });
+        $('count').textContent = list.length + ' PROMPTS';
+        $('grid').innerHTML = list.map(p => '<article class="prompt-card"><a class="card-link" href="./my-prompts.html?id='+encodeURIComponent(p.id)+'"><div class="card-meta"><span class="category">'+esc(categories[p.category] || '기타')+'</span><span class="card-date">'+esc(p.updated || '')+'</span></div><h2 class="card-title">'+esc(p.title)+'</h2><p class="card-description">'+esc(p.description)+'</p><div class="platforms">'+available(p).map(k=>'<span class="platform">'+labels[k]+'</span>').join('')+'</div><div class="card-open"><span>자세히 보기</span><span class="arrow" aria-hidden="true">→</span></div></a></article>').join('');
+        $('grid').hidden = list.length === 0;
+        $('empty').hidden = list.length !== 0;
+        if(prompts.length && list.length === 0){$('empty-title').textContent='검색 결과가 없어요.';$('empty-copy').textContent='다른 검색어나 카테고리를 선택해 보세요.';}
+        else{$('empty-title').textContent='아직 등록된 프롬프트가 없습니다.';$('empty-copy').textContent='새 프롬프트가 추가되면 이곳에서 확인할 수 있어요.';}
+      }
+      function showHome(){
+        home.hidden=false;detail.hidden=true;notFound.hidden=true;document.title='마이프롬프트 | Dutkyobot';renderCards();
+      }
+      function showDetail(id){
+        const p=prompts.find(item=>String(item.id)===id);
+        home.hidden=true;detail.hidden=true;notFound.hidden=!p;
+        if(!p)return;
+        detail.hidden=false;document.title=p.title+' | 마이프롬프트';
+        const keys=available(p);
+        const features=Array.isArray(p.features)?p.features:[];
+        const tags=Array.isArray(p.tags)?p.tags:[];
+        const preview=keys.length ? p.variants[keys[0]] : '';
+        $('detail-content').innerHTML=
+          '<div class="detail-head"><div class="detail-heading"><p class="detail-category">'+esc(categories[p.category]||'기타').toUpperCase()+'</p><h1 class="detail-title">'+esc(p.title)+'</h1><p class="detail-description">'+esc(p.description)+'</p></div>'+
+          '<div class="copy-wrap"><button class="copy-trigger" id="copy-trigger" type="button" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>프롬프트 복사 <span aria-hidden="true">⌄</span></button><div class="copy-menu" id="copy-menu" role="menu" hidden>'+
+          ['chatgpt','gemini','claude'].map(k=>'<button class="copy-option" type="button" role="menuitem" data-platform="'+k+'" '+(keys.includes(k)?'':'disabled')+'><span><span class="copy-name">'+labels[k]+'</span><span class="copy-note">'+(keys.includes(k)?labels[k]+' 최적화 버전':'준비된 버전 없음')+'</span></span><span class="copy-arrow" aria-hidden="true">→</span></button>').join('')+
+          '</div></div></div>'+
+          (tags.length?'<div class="detail-tags">'+tags.map(t=>'<span class="tag">#'+esc(t)+'</span>').join('')+'</div>':'')+
+          (features.length?'<hr class="divider"><h2 class="section-title">주요 기능</h2><div class="highlights">'+features.map(f=>'<div class="highlight">'+esc(f)+'</div>').join('')+'</div>':'')+
+          '<hr class="divider"><h2 class="section-title">프롬프트 미리보기</h2><div class="prompt-box">'+(preview?'<pre>'+esc(preview)+'</pre>':'<div class="detail-empty">아직 등록된 프롬프트 버전이 없습니다.</div>')+'</div>';
+        const trigger=$('copy-trigger'),menu=$('copy-menu');
+        trigger.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});
+        menu.querySelectorAll('[data-platform]').forEach(btn=>btn.addEventListener('click',async()=>{
+          if(btn.disabled)return;
+          try{await navigator.clipboard.writeText(p.variants[btn.dataset.platform]);showToast(labels[btn.dataset.platform]+' 버전을 복사했어요.');}
+          catch(e){showToast('복사에 실패했어요. 브라우저 권한을 확인해 주세요.');}
+          menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+        }));
+        document.addEventListener('click',function outside(e){if(!e.target.closest('.copy-wrap')){menu.hidden=true;trigger.setAttribute('aria-expanded','false');document.removeEventListener('click',outside);}});
+      }
+      let toastTimer;
+      function showToast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
+      document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));renderCards();}));
+      $('search').addEventListener('input',renderCards);
+      const id=new URLSearchParams(location.search).get('id');
+      if(id)showDetail(id);else showHome();
+    }());
+  </script>
+</body>
+</html>
