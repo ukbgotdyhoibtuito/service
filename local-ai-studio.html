@@ -133,6 +133,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.bar.ind i{animation:none;width:100%;opacity:.4}}
 .lnk{background:none;border:0;cursor:pointer;color:var(--sub);font-size:12px;padding:6px 10px;opacity:.65;text-decoration:underline;text-underline-offset:3px}.lnk:hover{opacity:1;color:var(--tx)}
 .tc{align-self:flex-start;max-width:100%;border:1px solid var(--ln);background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+/* 이미지 생성 결과는 대화 안에서 이미지 자체를 중심으로 간결하게 표시 */
+.tc.image-result{border:0;background:transparent;border-radius:0;padding:0;gap:0;max-width:min(100%,560px)}
+.tc.image-result .ia img{max-width:100%;max-height:560px;border:0;border-radius:12px}
+.tc.image-result .cap{display:none}
+.tc.image-result .ab{opacity:1}
 .tc .th2{font-size:13px;font-weight:600}.tc .th2 i{font-style:normal;color:var(--ok)}
 .ia{position:relative;display:inline-block;align-self:flex-start;max-width:100%;line-height:0}
 .ia img{max-width:100%;max-height:420px;border-radius:10px;border:1px solid var(--ln);display:block;cursor:zoom-in}
@@ -1282,7 +1287,9 @@ const ur=document.createElement('div');ur.className='ur';ur.append(tmEl(m),ib('e
 function drawMem(m){const d=document.createElement('div');d.className='mc';const s=document.createElement('span');
 s.textContent=m.k==='upd'?'🧠 메모리를 고쳤어요: '+m.items.map(x=>x.o+' → '+x.d.t).join(' / '):(m.k==='add'?'🧠 메모리에 저장했어요: ':'🧠 메모리에서 지웠어요: ')+m.items.map(x=>x.d?x.d.t:x.t).join(' / ');d.append(s);return d}
 function drawMsg(m){if(m.r==='u')return drawUser(m);if(m.r==='tool'&&m.items&&m.items.length)return drawMem(m);if(m.r==='mem')return drawMem(m);let d=document.createElement('div');
-if(m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||'')){d.className='tc';const LAB={image_generate:'🎨 이미지 생성',remove_background:'✂️ 배경 제거',upscale_image:'🔍 업스케일',transcribe:'📝 자막 추출'};
+if(m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||'')){
+if(m.nm==='image_generate'){d.className='tc image-result';for(const n of m.att)drawAtt(d,ATT[chat.id+':'+n]);return d}
+d.className='tc';const LAB={image_generate:'🎨 이미지 생성',remove_background:'✂️ 배경 제거',upscale_image:'🔍 업스케일',transcribe:'📝 자막 추출'};
 const h=document.createElement('div');h.className='th2';h.innerHTML='<i>✓</i> ';h.append((LAB[m.nm]||m.nm)+(m.mdl?' · '+m.mdl:''));d.append(h);
 for(const n of m.att)drawAtt(d,ATT[chat.id+':'+n]);
 const dt=document.createElement('details');dt.innerHTML='<summary>세부 정보</summary><pre></pre>';dt.lastChild.textContent=m.t;d.append(dt);return d}
