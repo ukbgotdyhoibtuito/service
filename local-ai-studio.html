@@ -481,7 +481,8 @@ button:focus-visible,select:focus-visible,summary:focus-visible,.model:focus-vis
 .cmn,.pmn,.fpop{border-radius:16px}.cmn button,.pmn button,.pm button{border-radius:10px}
 dialog{border-radius:18px}dialog.mdl,.mdl{border-radius:22px}
 .fld input[type=text],.fld input[type=number],.fld select,.cta{border-radius:12px}.sn button{border-radius:10px}
-.artp iframe,.artp pre{border-radius:14px}
+.artp iframe,.artp pre{border-radius:14px}.artp iframe{background:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--tx) 10%,transparent)}
+.ag:has(.artp:not([hidden])) .disc br,.ag:has(.artp:not([hidden])) .disc .d2{display:none}
 @media(min-width:701px){.artp{margin:12px 12px 12px 0;border-radius:22px;background:var(--card);box-shadow:0 10px 32px rgba(0,0,0,.13),0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent)}.artp pre{background:var(--sf)}}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
