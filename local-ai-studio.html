@@ -273,9 +273,11 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
 /* 스크롤바는 화면 오른쪽 끝에, 대화는 가운데 한 줄로 */
 .am #msgs{max-width:none;width:100%;margin:0;padding:18px max(0px,calc((100% - var(--cw,760px))/2)) 10px}
 .as .lgo{align-items:center}.as .lgo #ho{margin-left:auto;padding:6px;min-height:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
+/* 모바일: 사이드바 뒤 어두운 배경, 바깥을 누르면 닫힘 */
+.bk{display:none}
 /* 플로팅 사이드바: 화면 가장자리에서 띄운 둥근 카드 */
 .as{margin:12px 0 12px 12px;border-radius:18px;background:var(--card);box-shadow:0 10px 32px rgba(0,0,0,.13),0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent)}
-@media(max-width:700px){.as{margin:0;top:10px;bottom:10px;left:10px;transform:translateX(-125%);box-shadow:0 14px 40px rgba(0,0,0,.28),0 0 0 1px color-mix(in srgb,var(--tx) 8%,transparent)}.as.on{transform:none;border:0}}
+@media(max-width:700px){.bk{display:block;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:19;opacity:0;pointer-events:none;transition:opacity .2s}.bk.on{opacity:1;pointer-events:auto}.as{margin:0;top:10px;bottom:10px;left:10px;transform:translateX(-125%);box-shadow:0 14px 40px rgba(0,0,0,.28),0 0 0 1px color-mix(in srgb,var(--tx) 8%,transparent)}.as.on{transform:none;border:0}}
 .ib{background:none}.ib:hover{background:color-mix(in srgb,var(--tx) 10%,transparent)}
 @media(max-width:700px){.am{padding:8px 12px 12px}.artp{position:fixed;inset:0;width:auto;z-index:30;background:var(--bg);padding:12px}}
 /* + 메뉴, Think 버튼 */
@@ -998,6 +1000,7 @@ app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳
 <input type="file" id="fi" accept="image/*,audio/*,video/*,application/pdf,.pdf,text/*,.txt,.md,.csv,.tsv,.json,.srt,.vtt,.log,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.ini,.toml,.java,.c,.cpp,.h,.cs,.go,.rs,.sh,.sql,.kt,.swift,.php,.rb" multiple hidden></section></div>`;
 const box=$('#msgs'),sb=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<90)box.scrollTop=1e9},put=(c,t)=>{const d=document.createElement('div');d.className=c;if(t!=null)d.textContent=t;box.append(d);sb();return d};
 $('#ho').onclick=home;$('#mb').onclick=()=>$('#as').classList.toggle('on');
+const bk=document.createElement('div');bk.className='bk';$('.ag').append(bk);new MutationObserver(()=>bk.classList.toggle('on',$('#as').classList.contains('on'))).observe($('#as'),{attributes:true,attributeFilter:['class']});bk.onclick=()=>$('#as').classList.remove('on');
 const avHtml=sz=>{const ph=localStorage.getItem(PHK);return ph?`<img class="av" style="width:${sz}px;height:${sz}px" src="${ph}" alt="">`:`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px">${(((PF.name||'D').trim()[0]||'D').toUpperCase()).replace(/[^\p{L}\p{N}]/gu,'')||'D'}</span>`};
 const drawMe=()=>{$('#me').innerHTML=avHtml(30)+'<span class="mei"><b></b><small>설정</small></span>';$('#me').querySelector('b').textContent=(PF.name||'').trim()||'나'};drawMe();
 $('#me').onclick=()=>{const dl=document.createElement('dialog');dl.className='mdl';let cur=null,tab='gen',memView=false,skEd=null;
