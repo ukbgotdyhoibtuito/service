@@ -1105,22 +1105,22 @@ b.append(fld('채팅 내보내기','저장된 채팅을 JSON 파일로 받아요
 const fb=pbtn('확인 중…',async()=>{if(!confirm('도구가 만든 이미지·자막과 올린 문서 파일을 모두 지울까요? 채팅 글은 남아요.'))return;await dbx('readwrite',o=>{o.clear()});for(const k in ATT)delete ATT[k];renderChat();draw()});fb.disabled=true;
 b.append(fld('저장된 파일','생성한 이미지·자막과 올린 문서가 이 브라우저에 보관돼요',fb));
 dbx('readonly',o=>o.getAll()).then(rows=>{rows=rows||[];const n=rows.reduce((a,r)=>a+((r.blob&&r.blob.size)||0),0);fb.textContent=rows.length?`지우기 (${rows.length}개 · ${kb(n)})`:'없음';fb.disabled=!rows.length});
-b.append(fld('기억','저장된 기억을 보고 고치거나 지워요',pbtn('관리',()=>{tab='ins';memView=true;draw()})));
+b.append(fld('메모리','저장된 메모리를 관리해요',pbtn('관리',()=>{tab='ins';memView=true;draw()})));
 b.append(fld('모든 채팅 삭제','저장된 채팅과 파일을 모두 지워요. 되돌릴 수 없어요',pbtn('삭제',async()=>{if(!confirm('모든 채팅을 삭제할까요? 되돌릴 수 없어요.'))return;S.chats=[];S.cur=null;chat=null;await dbx('readwrite',o=>{o.clear()});for(const k in ATT)delete ATT[k];save();renderChat();drawList();draw()},'del')))}
 function tabIns(b){secH(b,'지침');b.lastChild.style.marginTop='4px';
 const sd=document.createElement('div');sd.className='sub';sd.textContent='모든 채팅에서 AI가 따르는 응답 방식이에요. 이 브라우저에만 저장돼요.';b.append(sd);
 const ta=document.createElement('textarea');ta.className='cta';ta.rows=5;ta.maxLength=800;ta.placeholder='예) 설명은 간단명료하게. 항상 존댓말로 답하고, 코드엔 한국어 주석을 달아줘.';ta.value=PF.ins||'';ta.oninput=()=>{PF.ins=ta.value;savePf()};b.append(ta);
 b.append(fld('말투','기본 말투와 분량을 골라요',sel(Object.entries(STY).map(([k,v])=>[k,v[0]]),PF.st||'',v=>{PF.st=v;savePf()})));
-secH(b,'기억');
-b.append(tgRow('기억 사용','대화에서 알게 된 나에 대한 정보를 파일로 정리해 두고 써요',M.on,v=>{M.on=v;mSave();draw()}));
-b.append(tgRow('대화 속 정보 자동 기억','AI가 대화하다 알게 된 내용을 스스로 저장해요. 끄면 "기억해 줘"라고 직접 말할 때만 저장돼요',M.auto!==false,v=>{M.auto=v;mSave()},!M.on));
-b.append(tgRow('민감한 내용도 기억하기','건강·종교·정치 같은 내용도 AI가 저장하도록 허용해요 (기본 꺼짐)',!!M.sens,v=>{M.sens=v;mSave()},!M.on));
-b.append(fld('저장된 기억',M.files.length?`${M.files.length}개 파일 · 세부 ${mTotal()}개`:'아직 없어요',pbtn('열기',()=>{memView=true;draw()})));
+secH(b,'메모리');
+b.append(tgRow('메모리 사용','대화에서 알게 된 나에 대한 정보를 파일로 정리해 두고 써요',M.on,v=>{M.on=v;mSave();draw()}));
+b.append(tgRow('대화 정보 자동 저장','AI가 대화하다 알게 된 내용을 스스로 저장해요. 끄면 "기억해 줘"라고 직접 말할 때만 저장돼요',M.auto!==false,v=>{M.auto=v;mSave()},!M.on));
+b.append(tgRow('민감한 정보도 메모리에 저장','건강·종교·정치 같은 내용도 AI가 저장하도록 허용해요 (기본 꺼짐)',!!M.sens,v=>{M.sens=v;mSave()},!M.on));
+b.append(fld('저장된 메모리',M.files.length?`${M.files.length}개 파일 · 세부 ${mTotal()}개`:'아직 없어요',pbtn('열기',()=>{memView=true;draw()})));
 b.append(fld('다른 AI에서 가져오기','쓰던 AI가 알려 준 나에 대한 정보를 옮겨 와요',pbtn('가져오기 시작',()=>impPanel(b))));
 const ex=pbtn('내보내기',()=>{const u=URL.createObjectURL(memZip()),a=document.createElement('a');a.href=u;a.download='memory.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)});ex.disabled=!M.files.length;
-b.append(fld('기억 내보내기','마크다운 파일이 담긴 .zip으로 받아요',ex))}
+b.append(fld('메모리 내보내기','마크다운 파일이 담긴 .zip으로 받아요',ex))}
 const draw=()=>{const f=cur&&M.files.find(x=>x.id===cur);if(cur&&!f)cur=null;
-q('#mk').style.display=(f||(tab==='ins'&&memView))?'':'none';q('#md').style.display=f?'':'none';q('#mt').textContent=f?'기억 상세':(tab==='ins'&&memView)?'기억 관리':'설정';
+q('#mk').style.display=(f||(tab==='ins'&&memView))?'':'none';q('#md').style.display=f?'':'none';q('#mt').textContent=f?'메모리 상세':(tab==='ins'&&memView)?'메모리 관리':'설정';
 q('#mi').placeholder=f?'이 파일에 추가하거나 지울 내용을 알려 주세요':'추가하거나 지울 내용을 알려 주세요 (예: 존댓말로 답해 줘)';body.innerHTML='';
 {const sn=q('#sn');sn.innerHTML='';for(const [k,l,ic] of tabsFor()){const b=document.createElement('button');b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg><span></span>';b.lastChild.textContent=l;b.className=(f?k==='ins':tab===k)?'on':'';b.onclick=()=>{tab=k;cur=null;memView=false;skEd=null;q('#mm').textContent='';draw()};sn.append(b)}q('.mf').style.display=(f||(tab==='ins'&&memView))?'':'none'}
 if(f){const h=document.createElement('div');h.className='md';h.innerHTML='<h2></h2><div class="sub" style="margin-top:16px">마지막 업데이트</div><div class="v1"></div><div class="sub" style="margin-top:16px">요약</div><div class="v2"></div><div class="sub" style="margin-top:16px">세부 정보</div><ul></ul>';
@@ -1138,15 +1138,15 @@ if(f.sec==='area'&&nm){const v=nm.trim().replace(/^(["'])([\s\S]*)\1$/,'$2').rep
 const old=new Map(f.det.map(d=>[d.t,d]));f.det=lines.map(l=>old.get(l)||{id:uid(),t:l,at:Date.now(),src:'user'});f.at=Date.now();mSave();draw()}));eb.append(r)};
 showBtn();body.append(eb);return}
 const TB={sk:tabSk,gen:tabGen,look:tabLook,fn:tabFn,noti:tabNoti,dat:tabDat,ins:tabIns};if(tab!=='ins'||!memView){TB[tab](body);return}
-const o=document.createElement('div');o.className='sub';o.style.margin='4px 0 12px';o.textContent='AI가 기억한 내용이에요. 항목을 눌러 보고 ✕로 지울 수 있어요. 아래 입력칸에 바꿀 내용을 말로 적으면 AI가 고쳐요. (대화 모델이 켜져 있을 때)';body.append(o);
+const o=document.createElement('div');o.className='sub';o.style.margin='4px 0 12px';o.textContent='AI가 메모리에 저장한 내용이에요. 항목을 눌러 보고 ✕로 지울 수 있어요. 아래 입력칸에 바꿀 내용을 말로 적으면 AI가 고쳐요. (대화 모델이 켜져 있을 때)';body.append(o);
 for(const [sec,lab] of [['me','나'],['area','영역']]){const fs=M.files.filter(x=>x.sec===sec).sort((a,b)=>(sec==='me'?(a.key==='profile'?-1:b.key==='profile'?1:0):0)||a.name.localeCompare(b.name));if(!fs.length)continue;
 const hd=document.createElement('div');hd.className='mh2';hd.textContent=lab;body.append(hd);
 for(const f of fs){const b=document.createElement('button');b.className='mr';b.innerHTML='<span class="n"></span><span class="s"></span><span class="s t"></span>';b.children[0].textContent=f.name;b.children[1].textContent=mSum(f);b.children[2].textContent=ago(f.at)+' 업데이트됨';b.onclick=()=>{cur=f.id;draw()};body.append(b)}}
-if(!M.files.length){const e=document.createElement('div');e.className='sub';e.style.cssText='padding:22px 2px';e.textContent='아직 기억하는 내용이 없어요.';body.append(e)}
+if(!M.files.length){const e=document.createElement('div');e.className='sub';e.style.cssText='padding:22px 2px';e.textContent='아직 저장된 메모리가 없어요.';body.append(e)}
 {const r=document.createElement('div');r.className='row';r.style.cssText='margin-top:18px;justify-content:flex-end';r.innerHTML='<button class="btn ghost" style="padding:4px 12px;font-size:13px">가져오기</button>'+(M.files.length?'<button class="btn ghost" style="padding:4px 12px;font-size:13px">내보내기</button><button class="btn ghost del">모두 지우기</button>':'');
 r.children[0].onclick=()=>{const fi=document.createElement('input');fi.type='file';fi.accept='.txt,.md,text/plain';fi.hidden=true;document.body.append(fi);fi.onchange=async()=>{const f0=fi.files[0];fi.remove();if(!f0)return;const n=mImport(await f0.text());q('#mm').textContent=n?`${n}개를 가져왔어요`:'가져올 수 있는 내용이 없었어요 (한 줄에 하나씩, 또는 내보내기로 만든 파일)';draw()};fi.click()};
 if(r.children[1]){r.children[1].onclick=()=>{const u=URL.createObjectURL(memZip()),a=document.createElement('a');a.href=u;a.download='memory.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
-r.children[2].onclick=()=>{if(confirm('기억한 내용을 모두 지울까요?')){M.files=[];mSave();draw()}}}body.append(r);
+r.children[2].onclick=()=>{if(confirm('저장된 메모리를 모두 지울까요?')){M.files=[];mSave();draw()}}}body.append(r);
 const r2=document.createElement('div');r2.className='row';r2.style.cssText='margin-top:8px;justify-content:flex-end';r2.innerHTML='<button class="btn ghost" style="padding:4px 12px;font-size:13px">다른 AI에서 메모리 가져오기</button>';r2.firstChild.onclick=()=>impPanel(body);body.append(r2)}};
 const aiEdit=async v=>{if(!M.on)return '기억 사용이 꺼져 있어요. 에이전트 설정에서 켜 주세요';const m=chatModel();if(!m)return '위쪽에서 대화 모델을 먼저 골라 주세요';if(!(await cached(m,await cacheUrls())))return m.name+' 모델이 설치돼 있지 않아요. 대화에서 한 번 받은 뒤 다시 해 주세요';let w;const sy=status();try{w=await getW(m,sy)}finally{sy.done()}const L=[];for(const f of M.files)for(const d of f.det)L.push(d.t);
 const out=await new Promise(res=>{let acc='';const t=setTimeout(()=>{w.postMessage({type:'stop'});res('')},60000);w.onmessage=({data:d})=>{if(d.type==='tok')acc+=d.t;else if(d.type==='done'){clearTimeout(t);res(clean(acc))}else if(d.type==='err'){clearTimeout(t);res('')}};
@@ -1286,7 +1286,7 @@ if(m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||'')){d.classN
 const h=document.createElement('div');h.className='th2';h.innerHTML='<i>✓</i> ';h.append((LAB[m.nm]||m.nm)+(m.mdl?' · '+m.mdl:''));d.append(h);
 for(const n of m.att)drawAtt(d,ATT[chat.id+':'+n]);
 const dt=document.createElement('details');dt.innerHTML='<summary>세부 정보</summary><pre></pre>';dt.lastChild.textContent=m.t;d.append(dt);return d}
-if(m.r==='u'){d.className='m u';d.textContent=m.t}else if(m.r==='tool'){d=document.createElement('details');d.className='tr';const ln=String(m.t||'').split('\n'),KL={calc:'계산하기',device:'기기 정보 확인하기',run_js:'코드 실행하기',search_doc:'문서에서 찾기',read_file:'파일 읽기',remember:'기억 저장하기',memory_update:'기억 고치기',use_skill:'스킬 불러오기',forget:'기억 지우기',memory_read:'기억 읽기',image_generate:'이미지 만들기',remove_background:'배경 지우기',upscale_image:'이미지 키우기',transcribe:'받아쓰기'},ok=!/^오류/.test(m.res||''),hd=m.nm&&KL[m.nm]?KL[m.nm]+(ok?'':' (실패)'):ln[0].replace(/^🔧\s*/,'');d.innerHTML='<summary></summary><pre></pre>';d.firstChild.textContent=hd.length>90?hd.slice(0,90)+'…':hd;d.lastChild.textContent=(m.nm&&m.args?'':'')+ln.join('\n')}else{d.className='m a';d.innerHTML=md(m.t)}
+if(m.r==='u'){d.className='m u';d.textContent=m.t}else if(m.r==='tool'){d=document.createElement('details');d.className='tr';const ln=String(m.t||'').split('\n'),KL={calc:'계산하기',device:'기기 정보 확인하기',run_js:'코드 실행하기',search_doc:'문서에서 찾기',read_file:'파일 읽기',remember:'메모리 저장',memory_update:'메모리 수정',use_skill:'스킬 불러오기',forget:'메모리 삭제',memory_read:'메모리 읽기',image_generate:'이미지 만들기',remove_background:'배경 지우기',upscale_image:'이미지 키우기',transcribe:'받아쓰기'},ok=!/^오류/.test(m.res||''),hd=m.nm&&KL[m.nm]?KL[m.nm]+(ok?'':' (실패)'):ln[0].replace(/^🔧\s*/,'');d.innerHTML='<summary></summary><pre></pre>';d.firstChild.textContent=hd.length>90?hd.slice(0,90)+'…':hd;d.lastChild.textContent=(m.nm&&m.args?'':'')+ln.join('\n')}else{d.className='m a';d.innerHTML=md(m.t)}
 if(m.att&&m.att.length){const h=document.createElement('div');h.style.marginTop='6px';for(const n of m.att)drawAtt(h,ATT[chat.id+':'+n]);d.append(h)}return d}
 // 도구 사용 기록(계산·메모리·오류 등)은 연달아 나오면 하나의 접이식 '도구 N개 사용'으로 묶어 답변 위에 둠. 결과물 카드(이미지·파일)는 그대로 보임
 const isCard=m=>m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||'');
@@ -1343,8 +1343,8 @@ dl.showModal()})}
 cdd($('#ms'));$('#ms').onchange=async e=>{if(busy){drawModels();return}const m=MODELS.find(x=>x.id===e.target.value);if(!m){drawModels();return}
 if(await cached(m))setModel(m);else{await pickDl(m);drawModels()}};
 // ---------- 상태 표시줄 / 다운로드 허락 카드 ----------
-const TLB={calc:'계산하는 중',device:'기기 정보 확인 중',run_js:'코드 실행 중',search_doc:'문서에서 찾는 중',read_file:'파일 읽는 중',remember:'기억 저장 중',memory_update:'기억 고치는 중',forget:'기억 지우는 중',memory_read:'기억 읽는 중',use_skill:'스킬 불러오는 중',image_generate:'이미지 만드는 중',remove_background:'배경 지우는 중',upscale_image:'이미지 키우는 중',transcribe:'받아쓰는 중'};
-const KLN={calc:'계산',device:'기기 정보',run_js:'코드 실행',search_doc:'문서 검색',read_file:'파일 읽기',remember:'기억 저장',memory_update:'기억 수정',forget:'기억 삭제',memory_read:'기억 읽기',use_skill:'스킬',image_generate:'이미지 생성',remove_background:'배경 제거',upscale_image:'이미지 확대',transcribe:'받아쓰기'};
+const TLB={calc:'계산하는 중',device:'기기 정보 확인 중',run_js:'코드 실행 중',search_doc:'문서에서 찾는 중',read_file:'파일 읽는 중',remember:'메모리 저장 중',memory_update:'메모리 수정 중',forget:'메모리 삭제 중',memory_read:'메모리 읽는 중',use_skill:'스킬 불러오는 중',image_generate:'이미지 만드는 중',remove_background:'배경 지우는 중',upscale_image:'이미지 키우는 중',transcribe:'받아쓰는 중'};
+const KLN={calc:'계산',device:'기기 정보',run_js:'코드 실행',search_doc:'문서 검색',read_file:'파일 읽기',remember:'메모리 저장',memory_update:'메모리 수정',forget:'메모리 삭제',memory_read:'메모리 읽기',use_skill:'스킬',image_generate:'이미지 생성',remove_background:'배경 제거',upscale_image:'이미지 확대',transcribe:'받아쓰기'};
 function status(){const d=put('tl');d.innerHTML='<div class="sr"><span></span><button type="button" class="sx">취소</button></div><div class="bar" style="height:4px;margin:4px 0 0"><i></i></div>';const sp=d.querySelector('span'),bar=d.lastChild,t0=Date.now();let lt='';d.style.display='none';bar.classList.add('ind');
 d.querySelector('.sx').onclick=()=>{const b=$('#sd');if(busy)b.click()};
 const dr=()=>{const s=Math.floor((Date.now()-t0)/1000);sp.textContent=lt+(lt&&s>=3?' · '+s+'초':'')},tk=setInterval(dr,1000);
