@@ -273,6 +273,9 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
 /* 스크롤바는 화면 오른쪽 끝에, 대화는 가운데 한 줄로 */
 .am #msgs{max-width:none;width:100%;margin:0;padding:18px max(0px,calc((100% - var(--cw,760px))/2)) 10px}
 .as .lgo{align-items:center}.as .lgo #ho{margin-left:auto;padding:6px;min-height:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
+/* 플로팅 사이드바: 화면 가장자리에서 띄운 둥근 카드 */
+.as{margin:12px 0 12px 12px;border-radius:18px;background:var(--card);box-shadow:0 10px 32px rgba(0,0,0,.13),0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent)}
+@media(max-width:700px){.as{margin:0;top:10px;bottom:10px;left:10px;transform:translateX(-125%);box-shadow:0 14px 40px rgba(0,0,0,.28),0 0 0 1px color-mix(in srgb,var(--tx) 8%,transparent)}.as.on{transform:none;border:0}}
 .ib{background:none}.ib:hover{background:color-mix(in srgb,var(--tx) 10%,transparent)}
 @media(max-width:700px){.am{padding:8px 12px 12px}.artp{position:fixed;inset:0;width:auto;z-index:30;background:var(--bg);padding:12px}}
 /* + 메뉴, Think 버튼 */
