@@ -466,6 +466,23 @@ button:focus-visible,select:focus-visible,summary:focus-visible,.model:focus-vis
 @media(prefers-color-scheme:dark){:root:has(.ag):not([data-th=light]){--bg:#121316;--card:#1a1c20;--tx:#e8e9ec;--sub:#9096a0;--ln:#2a2d33;--ac:#4d6ff0}}
 :root[data-th=light]:has(.ag){--bg:#f5f6f8;--card:#fff;--tx:#1a1d23;--sub:#6b7280;--ln:#e3e5ea;--ac:#2f5bea}
 :root[data-th=dark]:has(.ag){--bg:#121316;--card:#1a1c20;--tx:#e8e9ec;--sub:#9096a0;--ln:#2a2d33;--ac:#4d6ff0}
+/* 둥글기 통일: 작은 요소 8~10 · 항목/버튼 12 · 코드/카드 14~16 · 큰 패널 22 · 입력창 28 */
+.as{border-radius:22px}
+.as .btn{border-radius:12px}.as #nc{border-radius:14px}
+.ci{border-radius:12px;padding:9px 12px}.ri{border-radius:8px}
+.ib{border-radius:10px}.sx{border-radius:10px}
+.am .m.u{border-radius:20px 20px 6px 20px}
+.am .m code{border-radius:6px}
+.am .m pre,.cb,.am .m .cb{border-radius:14px}.co{border-radius:12px}
+.am .m.a.card,.tc,.ta .tb,.tk .tkb{border-radius:16px}
+.uf,.ui{border-radius:16px}.uf i{border-radius:12px}
+.am .comp{border-radius:28px}
+.am .top select,.am #ic,.cdd{border-radius:12px}
+.cmn,.pmn,.fpop{border-radius:16px}.cmn button,.pmn button,.pm button{border-radius:10px}
+dialog{border-radius:18px}dialog.mdl,.mdl{border-radius:22px}
+.fld input[type=text],.fld input[type=number],.fld select,.cta{border-radius:12px}.sn button{border-radius:10px}
+.artp iframe,.artp pre{border-radius:14px}
+@media(min-width:701px){.artp{margin:12px 12px 12px 0;border-radius:22px;background:var(--card);box-shadow:0 10px 32px rgba(0,0,0,.13),0 0 0 1px color-mix(in srgb,var(--tx) 7%,transparent)}.artp pre{background:var(--sf)}}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
