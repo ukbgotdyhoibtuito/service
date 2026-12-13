@@ -460,6 +460,11 @@ button:focus-visible,select:focus-visible,summary:focus-visible,.model:focus-vis
  .model .tag{margin-bottom:2px}
  .model .sub{line-height:1.6}
 }
+/* 에이전트 모드 쿨톤 팔레트 (로고 파란색에 맞춤) — 에이전트 화면이 떠 있을 때만 적용 */
+:root:has(.ag){--bg:#f4f6fb;--card:#fff;--tx:#151a26;--sub:#636d82;--ln:#dfe5ef;--ac:#2f5bea}
+@media(prefers-color-scheme:dark){:root:has(.ag):not([data-th=light]){--bg:#0e121a;--card:#161b25;--tx:#e7ebf3;--sub:#8b95a9;--ln:#252c3a;--ac:#6b8cff}}
+:root[data-th=light]:has(.ag){--bg:#f4f6fb;--card:#fff;--tx:#151a26;--sub:#636d82;--ln:#dfe5ef;--ac:#2f5bea}
+:root[data-th=dark]:has(.ag){--bg:#0e121a;--card:#161b25;--tx:#e7ebf3;--sub:#8b95a9;--ln:#252c3a;--ac:#6b8cff}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
