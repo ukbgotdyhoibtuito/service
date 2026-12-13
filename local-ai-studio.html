@@ -1306,13 +1306,13 @@ if(!cur&&have.length){const h=st.hw||{},b=have.filter(m=>m.gb<=(h.cap||1.5)).pop
 function setModel(m){S.model=m.id;if(chat)chat.model=m.id;save();drawModels();drawThink()}
 // 설치 안 된 대화 모델을 고르면 채팅이 아니라 팝업으로 허락을 묻고 진행 상황도 팝업에 보여 줌 (대화에 끼어들지 않음)
 function pickDl(m){return new Promise(res=>{const dl=document.createElement('dialog');let lock=false;dl.oncancel=e=>{if(lock)e.preventDefault()};
-dl.innerHTML=`<b>모델 다운로드</b><div style="font-weight:600;margin-top:10px"></div><div class="sub" style="margin:6px 0 12px">아직 받지 않은 모델이에요. 내 컴퓨터(브라우저)에 저장되고, 이후엔 인터넷 없이 써요.</div><div class="pg" hidden><div class="sub pt"></div><div class="bar" style="height:4px;margin:6px 0 0"><i></i></div></div><div class="row pb" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost dn">취소</button><button class="btn dy">다운로드</button></div>`;
+dl.innerHTML=`<b>모델 다운로드</b><div style="font-weight:600;margin-top:10px"></div><div class="sub" style="margin:6px 0 12px">아직 받지 않은 모델이에요. 내 컴퓨터(브라우저)에 저장되고, 이후엔 인터넷 없이 써요. 중간에 끊겨도 이미 받은 파일은 다시 받지 않아요.</div><div class="pg" hidden><div class="sub pt"></div><div class="bar" style="height:4px;margin:6px 0 0"><i></i></div></div><div class="row pb" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost dn">취소</button><button class="btn dy">다운로드</button></div>`;
 dl.children[1].textContent=m.name+' · '+fmt(m.gb);document.body.append(dl);const q=x=>dl.querySelector(x),fin=v=>{dl.close();dl.remove();res(v)};
 q('.dn').onclick=()=>fin(false);dl.onclose=()=>{if(dl.isConnected)fin(false)};
 q('.dy').onclick=async()=>{if(isMobile&&!confirm(`모바일 환경으로 보여요. 약 ${fmt(m.gb)}를 받습니다. 데이터 요금에 주의하세요. 계속할까요?`))return;
 lock=true;q('.pb').hidden=true;q('.pg').hidden=false;const bar=q('.bar'),pt=q('.pt');bar.classList.add('ind');
 try{await getW(m,(t,p)=>{pt.textContent=t;if(p!=null){bar.classList.remove('ind');bar.firstChild.style.width=p+'%'}else bar.classList.add('ind')});lock=false;setModel(m);fin(true)}
-catch(e){lock=false;bar.classList.remove('ind');pt.textContent='오류: '+errText(e.message);q('.pb').hidden=false;q('.dy').remove();q('.dn').textContent='닫기'}};
+catch(e){lock=false;bar.classList.remove('ind');pt.textContent='오류: '+errText(e.message);q('.pb').hidden=false;q('.dy').textContent='다시 시도';q('.dn').textContent='닫기'}};
 dl.showModal()})}
 cdd($('#ms'));$('#ms').onchange=async e=>{if(busy){drawModels();return}const m=MODELS.find(x=>x.id===e.target.value);if(!m){drawModels();return}
 if(await cached(m))setModel(m);else{await pickDl(m);drawModels()}};
@@ -1328,7 +1328,7 @@ for(const m of list){const f=fit(m);if(f==='ok'||(f==='low'&&st.hw.ok))ok.push({
 if(!ok.length){put('m a',`${label}에 쓸 수 있는 모델이 이 기기에서는 없어요. (WebGPU가 필요한 모델일 수 있어요)`);return null}
 const good=ok.filter(x=>x.f==='ok').map(x=>x.m),h=st.hw||{};
 const rec=pre&&ok.find(x=>x.m===pre)?pre:label==='대화'?([...good].filter(m=>m.gb<=(h.cap||1.5)).pop()||good[0]):(good.find(m=>m.best)||good[0]||ok[0].m);
-return new Promise(res=>{const d=put('m a card');d.innerHTML=`<b>🔓 모델 다운로드 허락이 필요해요</b><div class="sub" style="margin:4px 0 8px">${label} 모델을 쓰려고 하는데 받아 둔 모델이 없어요. 내 컴퓨터(브라우저)에 저장되고, 이후엔 인터넷 없이 써요.</div>
+return new Promise(res=>{const d=put('m a card');d.innerHTML=`<b>🔓 모델 다운로드 허락이 필요해요</b><div class="sub" style="margin:4px 0 8px">${label} 모델을 쓰려고 하는데 받아 둔 모델이 없어요. 내 컴퓨터(브라우저)에 저장되고, 이후엔 인터넷 없이 써요. 중간에 끊겨도 이미 받은 파일은 다시 받지 않아요.</div>
 <select class="dsel" style="width:100%">${ok.map(x=>`<option value="${x.m.id}" ${x.m===rec?'selected':''}>${x.m.name} · ${fmt(x.m.gb)}${x.m===rec?' (추천)':''}${x.f!=='ok'?' · 사양 부족 가능':''}${x.c?' · 저장됨':''}</option>`).join('')}</select>
 <div class="row" style="margin-top:8px"><button class="btn dy">다운로드</button><button class="btn ghost dn">거절</button></div>`;
 const fin=(v,t)=>{d.querySelector('.row').replaceWith(Object.assign(document.createElement('div'),{className:'sub',textContent:t}));d.querySelector('select').disabled=true;res(v)};
@@ -1342,10 +1342,10 @@ if(W[k]){W[k].terminate();W[k]=null;W[k+'m']=null}
 if(!m.cpu&&W[o]&&!W[o+'m'].cpu){W[o].terminate();W[o]=null;W[o+'m']=null} // GPU 메모리 확보
 if(!st.hw.ok&&!m.cpu)throw new Error('WebGPU를 사용할 수 없어 이 모델은 실행할 수 없어요');
 const c=await cached(m);say(c?`${m.name} 불러오는 중…`:`${m.name} 다운로드 중…`);wake(true);
-const files={},prev=st.model;st.model=m;
+const files={},spd={t:0},prev=st.model;st.model=m;
 try{const w=await new Promise((res,rej)=>{let tried=0;const alt=m.kind==='chat'&&!m.cls;
 const go=lib=>{const w=spawn(1);act={w,rej};w.onerror=e=>{try{w.terminate()}catch(_){}rej(new Error('Worker 오류: '+(e.message||'불러오기 실패')))};
-w.onmessage=({data:d})=>{if(d.type==='prog'){const p=d.p;if(p.file&&p.total){files[p.file]={l:p.loaded,t:p.total};const v=Object.values(files),l=v.reduce((a,b)=>a+b.l,0),t=v.reduce((a,b)=>a+b.t,0);say(`${m.name} ${c?'불러오는 중':'다운로드 중'}… ${(l/2**20).toFixed(0)} / ${(t/2**20).toFixed(0)}MB`,l/t*100)}}
+w.onmessage=({data:d})=>{if(d.type==='prog'){const p=d.p;if(p.file&&p.total){files[p.file]={l:p.loaded,t:p.total};const v=Object.values(files),l=v.reduce((a,b)=>a+b.l,0),t=v.reduce((a,b)=>a+b.t,0);if(!spd.t)spd.t=Date.now();const el=(Date.now()-spd.t)/1000,sp=l/Math.max(el,.001),eta=sp>0?(t-l)/sp:0,ex=!c&&el>=3&&l>0&&l<t?` · ${(sp/2**20).toFixed(1)}MB/s · ${eta<60?'약 '+Math.max(1,Math.round(eta))+'초':'약 '+Math.ceil(eta/60)+'분'} 남음`:'';say(`${m.name} ${c?'불러오는 중':'다운로드 중'}… ${(l/2**20).toFixed(0)} / ${(t/2**20).toFixed(0)}MB (${Math.round(l/t*100)}%)${ex}`,l/t*100)}}
 else if(d.type==='ready')res(w);
 else if(d.type==='err'){if(alt&&!tried){tried=1;w.terminate();go(3)}else{w.terminate();rej(new Error(errText(d.msg)))}}};
 w.postMessage({type:'load',eng:m.engine||m.kind,repo:m.repo,dtype:m.dtype,cls:m.cls,f16:st.hw&&st.hw.f16,safe:st.safe,thr:cpuThr(),lib,dev:st.hw&&st.hw.ok?'webgpu':'wasm'})};
