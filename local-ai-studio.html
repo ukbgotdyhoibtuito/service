@@ -507,6 +507,18 @@ dialog{border-radius:18px}dialog.mdl,.mdl{border-radius:22px}
 dialog.lbd::backdrop{background:rgba(0,0,0,.5)}.lbd .mh .btn{padding:4px 12px;min-height:0;font-size:13px;white-space:nowrap}.lbd .mh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lbd .mh .bad:hover{color:var(--bad)}
 .lbdb{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--sf)}.lbdb img{max-width:100%;max-height:100%;object-fit:contain}.lbdb iframe{width:100%;height:100%;border:0;background:#fff}.lbdb pre{margin:0;padding:16px 18px;width:100%;height:100%;overflow:auto;box-sizing:border-box;font:13px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word;align-self:stretch;background:none;border:0}
 @media(max-width:700px){.lb{padding:10px 14px 0}.lb #lmb{display:inline-flex}.lbh{flex-wrap:wrap}#lq{order:5;width:100%;max-width:none}.lbg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.lbd .mh button[data-a=go]{display:none}}
+
+.mdp{display:none;flex:1;min-width:0;height:100dvh;box-sizing:border-box;padding:12px 26px 0}.ag.mmv .mdp{display:block}.ag.mmv .am,.ag.mmv .artp{display:none!important}
+.mdp #mmb{display:none;height:38px;min-height:0;box-sizing:border-box;padding:0 14px}#mms{color:var(--sub);font-size:13px}
+.mdp .lbt{overflow-x:auto;scrollbar-width:none}.mdp .lbt button{flex:none;white-space:nowrap}
+#mml{flex:1;min-height:0;overflow:auto;padding:2px 2px 28px}.mdh{font-size:12.5px;font-weight:600;color:var(--sub);margin:6px 2px 10px}
+.mdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:22px}
+.mdc{display:flex;flex-direction:column;gap:6px;background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--ln);padding:16px;min-width:0}
+.mdct{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mdct b{font-size:15px;font-weight:600;margin-right:2px}
+.mdt{font-style:normal;font-size:11.5px;font-weight:500;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--sub)}.mdt.ok{background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx)}.mdt.ac{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}.mdt.bad{color:var(--bad)}
+.mdcm{color:var(--sub);font-size:12.5px}.mdcd{margin:0;font-size:13.5px;line-height:1.5;flex:1}
+.mdca{display:flex;justify-content:flex-end;gap:8px;padding-top:8px;min-height:34px}.mdca .btn{height:34px;min-height:0;padding:0 16px;box-sizing:border-box;font-size:13px}.mdca .bad:hover{color:var(--bad)}
+@media(max-width:700px){.mdp{padding:10px 14px 0}.mdp #mmb{display:inline-flex}.mdg{grid-template-columns:1fr}}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
@@ -1045,7 +1057,7 @@ const savePf=()=>{try{localStorage.setItem('lais_agent_prefs',JSON.stringify(PF)
 const PHK='lais_agent_photo';
 const fitApp=()=>{app.style.maxWidth='none';app.style.padding='0';app.style.setProperty('--cw',PF.wide?'980px':'760px')};fitApp();applyLook(PF);
 // ---------- 화면 ----------
-app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳</i> Local AI Studio <small class="xp">Beta</small><button class="btn ghost" id="ho" title="처음으로" aria-label="처음으로"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div><button class="btn" id="nc">＋ 새 채팅</button><div class="cl" id="cl"></div><div class="sn2"><button class="ni" id="nl">라이브러리</button><button class="ni" id="nmm" aria-disabled="true" title="곧 만들어요">모델 관리<i class="soon">준비 중</i></button><div class="nsep"></div><button class="ni" id="me">설정</button></div></aside>
+app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳</i> Local AI Studio <small class="xp">Beta</small><button class="btn ghost" id="ho" title="처음으로" aria-label="처음으로"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div><button class="btn" id="nc">＋ 새 채팅</button><div class="cl" id="cl"></div><div class="sn2"><button class="ni" id="nl">라이브러리</button><button class="ni" id="nmm">모델 관리</button><div class="nsep"></div><button class="ni" id="me">설정</button></div></aside>
 <section class="am"><div class="top" style="margin-bottom:2px"><button class="btn ghost" id="mb" aria-label="채팅 목록">☰</button><select id="ms" title="대화 모델 바꾸기"></select><b id="ct" hidden></b><span class="grow"></span><button class="btn ghost" id="ic" title="시크릿 채팅"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11a7 7 0 0114 0v10l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/></svg></button></div>
 <div id="msgs"></div><div class="sj"><button id="sj" hidden title="맨 아래로" aria-label="맨 아래로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div><div id="pe" class="row" style="flex-wrap:wrap;gap:6px"></div>
 <div class="comp"><button class="circ" id="pa" title="파일 첨부 (이미지·오디오·영상·텍스트·PDF)" style="background:var(--bg);color:var(--tx);border:1px solid var(--ln)">＋</button><textarea id="in" rows="1" placeholder="메시지를 입력하세요"></textarea><button class="thk" id="tk2" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div>
@@ -1372,10 +1384,46 @@ function viewLib(i){const d=document.createElement('dialog'),urls=[];d.className
   else if(k==='rm'){if(!confirm('이 파일을 삭제할까요?\n이 파일이 들어 있던 채팅에서도 열 수 없게 돼요.'))return;dbx('readwrite',o=>{o.delete(i.id)});const t=ATT[i.id];if(t){try{URL.revokeObjectURL(t.url)}catch(_){}delete ATT[i.id]}LB=LB.filter(x=>x!==i);d.close();drawLib()}};
  d.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));d.remove()});document.body.append(d);d.showModal()}
 function gotoChat(cid,code){const c=S.chats.find(x=>x.id===cid);if(!c||busy)return;closeLib();chat=c;S.cur=c.id;save();renderChat();$('#as').classList.remove('on');restore(c).then(n=>{if(n&&chat===c&&!busy)renderChat()});if(code)setTimeout(()=>openCode(code),60)}
-function closeLib(){$('.ag').classList.remove('lbv');$('#nl').classList.remove('on')}
-async function showLib(){$('.ag').classList.add('lbv');$('#nl').classList.add('on');$('#as').classList.remove('on');lbq='';$('#lq').value='';$('#lbg').innerHTML='<div class="lbe">불러오는 중…</div>';await loadLib();drawLib()}
+function closeLib(){$('.ag').classList.remove('lbv');$('#nl').classList.remove('on');closeMM()}
+async function showLib(){closeMM();$('.ag').classList.add('lbv');$('#nl').classList.add('on');$('#as').classList.remove('on');lbq='';$('#lq').value='';$('#lbg').innerHTML='<div class="lbe">불러오는 중…</div>';await loadLib();drawLib()}
 $('#nl').onclick=()=>$('.ag').classList.contains('lbv')?closeLib():showLib();$('#lmb').onclick=()=>$('#as').classList.toggle('on');$('#lq').oninput=e=>{lbq=e.target.value;drawLib()};
 lb.querySelectorAll('.lbv2 button').forEach(b=>b.onclick=()=>{lbv=b.dataset.v;lb.querySelectorAll('.lbv2 button').forEach(x=>x.classList.toggle('on',x===b));drawLib()});
+
+// ---------- 모델 관리: 받은 모델 보기 · 받기 · 삭제 · 대화 모델 바꾸기 ----------
+const mm=document.createElement('section');mm.className='mdp';mm.id='mm';
+mm.innerHTML='<div class="lbi"><div class="lbh"><button class="btn ghost" id="mmb" aria-label="채팅 목록">☰</button><h2>모델 관리</h2><span class="grow"></span><span class="mms" id="mms"></span></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div>';
+$('.ag').append(mm);
+let mmk='all',mmn=0;
+const MMT=[['all','모두'],['have','설치됨'],['chat','대화'],['image','이미지 생성'],['tool','이미지 처리'],['sub','자막 추출']];
+async function drawMM(){const n=++mmn,urls=await cacheUrls(),cur=chatModel(),rows=[];
+ for(const m of MODELS)rows.push({m,c:await cached(m,urls),f:fit(m)});
+ if(n!==mmn)return;
+ const have=rows.filter(x=>x.c),sum=have.reduce((a,x)=>a+x.m.gb,0);
+ $('#mms').textContent=have.length?`설치된 모델 ${have.length}개 · 약 ${fmt(sum)}`:'설치된 모델 없음';
+ $('#mmt').innerHTML=MMT.map(([k,t])=>`<button data-k="${k}" class="${k===mmk?'on':''}">${t}</button>`).join('');
+ const card=x=>{const m=x.m,can=x.f==='ok'||(x.f==='low'&&st.hw.ok),use=cur&&cur.id===m.id;
+  const tags=(x.c?'<i class="mdt ok">설치됨</i>':x.f==='no'?'<i class="mdt bad">이 기기에선 어려움</i>':x.f==='low'?'<i class="mdt">사양 부족할 수 있음</i>':'')+(use?'<i class="mdt ac">사용 중</i>':'')+(m.best&&!x.c&&can?'<i class="mdt">추천</i>':'');
+  const act=x.c?(m.kind==='chat'&&!use?`<button class="btn ghost" data-a="use" data-id="${m.id}">사용</button>`:'')+`<button class="btn ghost bad" data-a="rm" data-id="${m.id}">삭제</button>`:can?`<button class="btn" data-a="dl" data-id="${m.id}">받기</button>`:'';
+  return `<div class="mdc"><div class="mdct"><b>${m.name}</b>${tags}</div><div class="mdcm">${m.grp?m.grp+' · ':''}${fmt(m.gb)}${m.lang?' · '+m.lang:''}</div><p class="mdcd">${m.desc||''}</p><div class="mdca">${act}</div></div>`};
+ const sort=a=>a.slice().sort((p,q)=>(p.m.pri||0)-(q.m.pri||0));
+ let h='';
+ if(mmk==='all'||mmk==='have'){for(const k of ['chat','image','tool','sub']){const a=sort(rows.filter(x=>x.m.kind===k&&(mmk==='all'||x.c)));if(a.length)h+=`<div class="mdh">${TITLES[k]}</div><div class="mdg">${a.map(card).join('')}</div>`}
+  if(!h)h='<div class="lbe">설치된 모델이 없어요<small>모두 탭에서 필요한 모델을 받아 보세요</small></div>'}
+ else h=`<div class="mdg">${sort(rows.filter(x=>x.m.kind===mmk)).map(card).join('')}</div>`;
+ $('#mml').innerHTML=h}
+function closeMM(){$('.ag').classList.remove('mmv');$('#nmm').classList.remove('on')}
+function showMM(){$('.ag').classList.remove('lbv');$('#nl').classList.remove('on');$('.ag').classList.add('mmv');$('#nmm').classList.add('on');$('#as').classList.remove('on');$('#mml').innerHTML='<div class="lbe">불러오는 중…</div>';drawMM()}
+$('#nmm').onclick=()=>$('.ag').classList.contains('mmv')?closeMM():showMM();$('#mmb').onclick=()=>$('#as').classList.toggle('on');
+$('#mmt').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;mmk=b.dataset.k;drawMM()};
+$('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!m)return;
+ const k=m.kind==='chat'?'c':'x';
+ if(a==='use'){setModel(m);drawMM();return}
+ if(busy){alert('답변하는 중에는 모델을 받거나 지울 수 없어요. 끝난 뒤에 다시 눌러 주세요.');return}
+ if(a==='dl'){const was=W[k+'m']===m;await pickDl(m,true);if(!was&&W[k+'m']===m){try{W[k].terminate()}catch(_){}W[k]=null;W[k+'m']=null} // 받기만 하고 메모리에는 올려 두지 않음
+  drawModels();drawMM();return}
+ if(a==='rm'){if(!confirm(`${m.name}을(를) 삭제할까요?\n약 ${fmt(m.gb)}가 비워지고, 다시 쓰려면 다시 받아야 해요.`))return;
+  if(W[k+'m']===m){try{W[k].terminate()}catch(_){}W[k]=null;W[k+'m']=null}
+  await removeModel(m);if(S.model===m.id){S.model=null;save()}drawModels();drawMM()}};
 
 // ---------- 모델 ----------
 let think=false;const canThink=m=>!!m&&/^qwen/.test(m.id);
@@ -1400,13 +1448,13 @@ const have=rows.filter(r=>r.c).map(r=>r.m);
 if(!cur&&have.length){const h=st.hw||{},b=have.filter(m=>m.gb<=(h.cap||1.5)).pop()||have[0];setModel(b)}}
 function setModel(m){S.model=m.id;if(chat)chat.model=m.id;save();drawModels();drawThink()}
 // 설치 안 된 대화 모델을 고르면 채팅이 아니라 팝업으로 허락을 묻고 진행 상황도 팝업에 보여 줌 (대화에 끼어들지 않음)
-function pickDl(m){return new Promise(res=>{const dl=document.createElement('dialog');let lock=false;dl.oncancel=e=>{if(lock)e.preventDefault()};
+function pickDl(m,keep){return new Promise(res=>{const dl=document.createElement('dialog');let lock=false;dl.oncancel=e=>{if(lock)e.preventDefault()};
 dl.innerHTML=`<b>모델 다운로드</b><div style="font-weight:600;margin-top:10px"></div><div class="sub" style="margin:6px 0 12px">아직 받지 않은 모델이에요. 내 컴퓨터(브라우저)에 저장되고, 이후엔 인터넷 없이 써요. 중간에 끊겨도 이미 받은 파일은 다시 받지 않아요.</div><div class="pg" hidden><div class="sub pt"></div><div class="bar" style="height:4px;margin:6px 0 0"><i></i></div></div><div class="row pb" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost dn">취소</button><button class="btn dy">다운로드</button></div>`;
 dl.children[1].textContent=m.name+' · '+fmt(m.gb);document.body.append(dl);const q=x=>dl.querySelector(x),fin=v=>{dl.close();dl.remove();res(v)};
 q('.dn').onclick=()=>fin(false);dl.onclose=()=>{if(dl.isConnected)fin(false)};
 q('.dy').onclick=async()=>{if(isMobile&&!confirm(`모바일 환경으로 보여요. 약 ${fmt(m.gb)}를 받습니다. 데이터 요금에 주의하세요. 계속할까요?`))return;
 lock=true;q('.pb').hidden=true;q('.pg').hidden=false;const bar=q('.bar'),pt=q('.pt');bar.classList.add('ind');
-try{await getW(m,(t,p)=>{pt.textContent=t;if(p!=null){bar.classList.remove('ind');bar.firstChild.style.width=p+'%'}else bar.classList.add('ind')});lock=false;setModel(m);fin(true)}
+try{await getW(m,(t,p)=>{pt.textContent=t;if(p!=null){bar.classList.remove('ind');bar.firstChild.style.width=p+'%'}else bar.classList.add('ind')});lock=false;if(!keep)setModel(m);fin(true)}
 catch(e){lock=false;bar.classList.remove('ind');pt.textContent='오류: '+errText(e.message);q('.pb').hidden=false;q('.dy').textContent='다시 시도';q('.dn').textContent='닫기'}};
 dl.showModal()})}
 cdd($('#ms'));$('#ms').onchange=async e=>{if(busy){drawModels();return}const m=MODELS.find(x=>x.id===e.target.value);if(!m){drawModels();return}
