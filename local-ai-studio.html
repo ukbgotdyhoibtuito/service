@@ -1201,7 +1201,10 @@ else{const t=v.replace(RE_REM,' ').replace(RE_JUNK,' ').replace(/\s+/g,' ').repl
 q('#mm').textContent=msg;i.value='';draw()};
 q('#sq').oninput=()=>draw();q('#sq').onkeydown=e=>{if(e.key==='Enter'){const t=tabsFor()[0];if(t){tab=t[0];cur=null;q('#sq').value='';draw()}}};q('#ma').onclick=go;q('#mi').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();go()}};q('#mk').onclick=()=>{if(cur)cur=null;else memView=false;draw()};
 q('#md').onclick=()=>{const f=M.files.find(x=>x.id===cur);if(f&&confirm(`"${f.name}" 파일을 삭제할까요?`)){M.files=M.files.filter(x=>x!==f);cur=null;mSave();draw()}};
-draw();q('#mx').onclick=()=>dl.close();dl.onclose=()=>dl.remove();dl.showModal()};
+draw();q('#mx').onclick=()=>dl.close();dl.onclose=()=>dl.remove();
+// 바깥(어두운 배경) 클릭하면 닫기 — 창 안에서 누른 채 바깥에서 놓는 드래그(글 선택 등)는 제외
+let dn=false;dl.onmousedown=e=>{dn=e.target===dl};dl.onclick=e=>{if(e.target===dl&&dn)dl.close()};
+dl.showModal()};
 // ---------- 첨부 ----------
 const imgOf=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 읽을 수 없어요'))};i.src=u});
 const typeOf=f=>(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))?'doc':f.type.startsWith('image/')?'image':f.type.startsWith('audio/')?'audio':f.type.startsWith('video/')?'video':(f.type.startsWith('text/')||/json|xml|javascript/.test(f.type)||/\.(txt|md|markdown|csv|tsv|json|srt|vtt|log|js|ts|py|html|css|xml|ya?ml|ini|toml|java|c|cpp|h|cs|go|rs|sh|sql|kt|swift|php|rb)$/i.test(f.name||''))?'text':null;
