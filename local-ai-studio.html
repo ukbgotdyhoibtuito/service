@@ -1632,8 +1632,8 @@ const norm=h=>{const o=[];for(const m of h){const l=o[o.length-1];if(l&&l.role==
 let MLS={at:0,t:''};
 async function modelNote(){if(MLS.t&&Date.now()-MLS.at<3e5)return MLS.t;const urls=await cacheUrls(),ls=[];
 for(const [k,pr] of [['image_generate',x=>x.kind==='image'],['remove_background',x=>x.kind==='tool'&&x.engine!=='sr'],['upscale_image',x=>x.kind==='tool'&&x.engine==='sr'],['transcribe',x=>x.kind==='sub']]){
-const t=[];for(const m of MODELS.filter(pr))t.push(`${m.id}(${fmt(m.gb)}${await cached(m,urls)?', 설치됨':''})`);ls.push(`- ${k}: ${t.join(' / ')}`)}
-MLS={at:Date.now(),t:'\n도구의 model 인자(선택)로 고를 수 있는 모델입니다. 사용자가 특정 모델이나 "더 좋은/더 빠른 모델"을 요청할 때만 지정하고, 아니면 생략하세요. 보통 용량이 클수록 좋지만 느려요. 설치 안 된 모델은 사용자에게 다운로드 허락을 물어봐요.\n'+ls.join('\n')};return MLS.t}
+const t=[];for(const m of MODELS.filter(pr))t.push(`${m.id}(${fmt(m.gb)}${await cached(m,urls)?', 설치됨':''}${m.best?', 기본':''}) ${String(m.desc||'').split(/[.,(]/)[0].trim().slice(0,22)}`);ls.push(`- ${k}: ${t.join(' / ')}`)}
+MLS={at:Date.now(),t:'\n도구의 model 인자(선택)로 고를 수 있는 모델입니다. model을 생략하면 "기본" 표시 모델이 쓰여요. 사용자가 특정 모델이나 "가장 좋은/정확한/빠른 모델"을 원하면 아래 설명을 보고 맞는 모델을 직접 지정하세요(보통 용량이 클수록 좋지만 느려요). 설치 안 된 모델은 사용자에게 다운로드 허락을 물어봐요.\n'+ls.join('\n')};return MLS.t}
 async function sysNow(){return sysBase()+await modelNote()+prefBlock()+skBlock()+memBlock()}
 // 모델의 생각(<think>)은 버리지 않고 답변 위 접이식 '생각' 블록으로 보여 주고 대화에도 남김 (클로드처럼: 생각하는 동안 펼쳐지고 끝나면 접힘)
 const thOf=t=>{const m=t.match(/<think>([\s\S]*?)(?:<\/think>|$)/);if(m)return m[1].replace(/<think>/g,'').trim();const i=t.indexOf('</think>');return i>=0?t.slice(0,i).trim():''};
