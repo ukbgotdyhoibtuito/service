@@ -519,8 +519,8 @@ dialog.lbd::backdrop{background:rgba(0,0,0,.5)}.lbd .mh .btn{padding:0 12px;heig
 .mdcm{color:var(--sub);font-size:12.5px}.mdcd{margin:0;font-size:13.5px;line-height:1.5;flex:1}
 .mdca{display:flex;justify-content:flex-end;gap:8px;padding-top:8px}.mdca .btn{height:32px;min-height:0;padding:0 16px;box-sizing:border-box;font-size:13px}.mdca .bad:hover{color:var(--bad)}
 @media(max-width:700px){.mdp{padding:10px 14px 0}.mdp #mmb{display:inline-flex}.mdg{grid-template-columns:1fr}}
-.empty .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;max-width:660px}.empty .chip{text-align:center;padding:9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:700px){.empty .chips{grid-template-columns:repeat(2,minmax(0,1fr));max-width:340px}}
+.empty .chips{max-width:min(100%,720px)}
+@media(max-width:940px){.empty .chips{max-width:360px}}
 </style></head><body><div id="app"></div>
 <!-- 모델 실행 Worker (Blob으로 생성). 라이브러리를 프로젝트에 포함하려면 LIB 경로를 로컬 파일로 바꾸면 됨 -->
 <script type="text/plain" id="wk">
