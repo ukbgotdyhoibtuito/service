@@ -702,7 +702,7 @@ const MODELS=[
 {id:'qwen3-06',kind:'chat',name:'Qwen3 0.6B',repo:'onnx-community/Qwen3-0.6B-ONNX',dtype:'q4f16',gb:0.5,minBuf:1,lang:'다국어(한국어 보통)',desc:'저사양·모바일용. 가볍고 빠른 기본 모델 (사고 모드 끔)',noThink:true,pri:1},
 {id:'qwen35-08',kind:'chat',cls:'Qwen3_5ForConditionalGeneration',name:'Qwen3.5 0.8B',repo:'onnx-community/Qwen3.5-0.8B-ONNX-OPT',dtype:{embed_tokens:'q4',vision_encoder:'fp16',decoder_model_merged:'q4'},gb:0.9,minBuf:1,lang:'다국어(한국어 양호)',desc:'저사양용 최신 세대. 0.6B급 크기에 더 나은 품질',noThink:true,pri:2},
 {id:'qwen35-2',kind:'chat',cls:'Qwen3_5ForConditionalGeneration',name:'Qwen3.5 2B',repo:'onnx-community/Qwen3.5-2B-ONNX-OPT',dtype:{embed_tokens:'q4',vision_encoder:'fp16',decoder_model_merged:'q4'},gb:1.8,minBuf:2,lang:'다국어(한국어 양호)',desc:'중간 사양용 최신 세대. 0.8B보다 똑똑하고 4B보다 가볍고 빠름',noThink:true,pri:4},
-{id:'gemma3-1',kind:'chat',name:'Gemma 3 1B IT',repo:'onnx-community/gemma-3-1b-it-ONNX',dtype:'q4',hist:5000,gb:0.8,minBuf:1,lang:'다국어(한국어 양호)',desc:'구글 소형 모델. 일반 사양의 한국어 대화용',pri:3},
+{id:'gemma3-1',kind:'chat',name:'Gemma 3 1B IT',repo:'onnx-community/gemma-3-1b-it-ONNX',dtype:'q4',gb:0.8,minBuf:1,lang:'다국어(한국어 양호)',desc:'구글 소형 모델. 일반 사양의 한국어 대화용',pri:3},
 {id:'qwen3-17',kind:'chat',name:'Qwen3 1.7B',repo:'onnx-community/Qwen3-1.7B-ONNX',dtype:'q4f16',gb:1.3,minBuf:2,lang:'다국어(한국어 보통)',desc:'중간 사양용. 속도와 품질의 균형 (사고 모드 끔)',noThink:true,pri:4},
 {id:'qwen3-4',kind:'chat',name:'Qwen3 4B',repo:'onnx-community/Qwen3-4B-ONNX',dtype:'q4f16',gb:2.8,minBuf:2,lang:'다국어(한국어 양호)',desc:'고성능 GPU용. 검증된 큰 모델',noThink:true,pri:5},
 {id:'qwen35-4',kind:'chat',cls:'Qwen3_5ForConditionalGeneration',name:'Qwen3.5 4B',repo:'onnx-community/Qwen3.5-4B-ONNX-OPT',dtype:{embed_tokens:'q4',vision_encoder:'fp16',decoder_model_merged:'q4'},gb:3,minBuf:2,lang:'다국어(한국어 양호)',desc:'가장 큰 대화 모델. 고성능 GPU 권장 ',noThink:true,pri:6},
@@ -1614,9 +1614,7 @@ const js=jsonAt(b.replace(/```(?:json)?/g,''));let j=null;try{j=js&&JSON.parse(j
 if(!j||typeof j!=='object')return m?{bad}:null;const nm=j.name||j.tool;
 if(!nm||!TOOLS[nm])return m?{bad:`없는 도구예요: ${nm}. 쓸 수 있는 도구: ${Object.keys(TOOLS).join(', ')}`}:null;
 const ar=j.args||j.arguments||j.parameters||{};return{name:nm,args:typeof ar==='object'?ar:{}}};
-const history=()=>{const h=[],lu=chat.msgs.map(x=>x.r).lastIndexOf('u');chat.msgs.forEach((m,i)=>{if(m.r==='u')h.push({role:'user',content:(i<lu&&m.lq)||m.llm||m.t});else if(m.r==='a')h.push({role:'assistant',content:m.t});else if(m.r==='tool'){let r=String(m.res||'');if(i<lu&&r.length>600)r=r.slice(0,600)+'…(이전 결과라 줄였어요)';h.push({role:'user',content:'[도구 결과] '+r})}});return norm(fitH(h.slice(-24)))};
-// 프롬프트가 너무 길면 GPU 메모리를 넘기므로(특히 어휘가 큰 Gemma) 오래된 메시지부터 덜어냄. 모델별 hist(글자 수)로 조절
-const fitH=h=>{const m=chatModel(),b=(m&&m.hist)||16000;let n=0,i=h.length;while(i>0){const l=String(h[i-1].content||'').length;if(i<h.length&&n+l>b)break;n+=l;i--}return h.slice(i)};
+const history=()=>{const h=[],lu=chat.msgs.map(x=>x.r).lastIndexOf('u');chat.msgs.forEach((m,i)=>{if(m.r==='u')h.push({role:'user',content:(i<lu&&m.lq)||m.llm||m.t});else if(m.r==='a')h.push({role:'assistant',content:m.t});else if(m.r==='tool'){let r=String(m.res||'');if(i<lu&&r.length>600)r=r.slice(0,600)+'…(이전 결과라 줄였어요)';h.push({role:'user',content:'[도구 결과] '+r})}});return norm(h.slice(-24))};
 // 일부 모델(Gemma 등)의 채팅 템플릿은 user/assistant가 번갈아야 하고 user로 시작해야 함 (오류·중단 뒤에 user가 연달아 쌓일 수 있음)
 const norm=h=>{const o=[];for(const m of h){const l=o[o.length-1];if(l&&l.role===m.role)l.content+='\n'+m.content;else o.push({...m})}while(o.length&&o[0].role!=='user')o.shift();return o};
 let MLS={at:0,t:''};
