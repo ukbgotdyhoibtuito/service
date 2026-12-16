@@ -1630,10 +1630,11 @@ const history=()=>{const h=[],lu=chat.msgs.map(x=>x.r).lastIndexOf('u');chat.msg
 // 일부 모델(Gemma 등)의 채팅 템플릿은 user/assistant가 번갈아야 하고 user로 시작해야 함 (오류·중단 뒤에 user가 연달아 쌓일 수 있음)
 const norm=h=>{const o=[];for(const m of h){const l=o[o.length-1];if(l&&l.role===m.role)l.content+='\n'+m.content;else o.push({...m})}while(o.length&&o[0].role!=='user')o.shift();return o};
 let MLS={at:0,t:''};
+const MTIP={'janus-pro':'균형','janus-13':'구버전·품질 낮음','z-image':'최고 품질·느림','sd-turbo':'빠름','rmbg':'범용','modnet':'인물 전용','swin-x2':'2배','swin-x4':'4배·실사','whisper-tiny':'가장 빠름·부정확','whisper-base':'빠름','whisper-small':'균형','whisper-large-v3-turbo':'가장 정확'};
 async function modelNote(){if(MLS.t&&Date.now()-MLS.at<3e5)return MLS.t;const urls=await cacheUrls(),ls=[];
 for(const [k,pr] of [['image_generate',x=>x.kind==='image'],['remove_background',x=>x.kind==='tool'&&x.engine!=='sr'],['upscale_image',x=>x.kind==='tool'&&x.engine==='sr'],['transcribe',x=>x.kind==='sub']]){
-const t=[];for(const m of MODELS.filter(pr))if(fit(m)==='ok'&&await cached(m,urls))t.push(`${m.id}(${fmt(m.gb)}) ${String(m.desc||'').split(/[.,(]/)[0].trim().slice(0,22)}`);if(t.length)ls.push(`- ${k}: ${t.join(' / ')}`)}
-MLS={at:Date.now(),t:ls.length?'\n설치된 모델입니다. 도구의 model 인자는 생략하면 알아서 고르니, 사용자가 특정 모델이나 "가장 좋은/정확한/빠른 모델"을 원할 때만 아래 설명을 보고 직접 지정하세요(보통 용량이 클수록 좋지만 느려요).\n'+ls.join('\n'):''};return MLS.t}
+const t=[];for(const m of MODELS.filter(pr))if(fit(m)==='ok'&&await cached(m,urls))t.push(`${m.id}(${fmt(m.gb)}) ${MTIP[m.id]||''}`.trim());if(t.length>1)ls.push(`- ${k}: ${t.join(' / ')}`)}
+MLS={at:Date.now(),t:ls.length?'\nmodel 인자는 생략하면 알아서 고릅니다. "가장 좋은/빠른 모델" 등 요청이 있을 때만 아래에서 골라 지정하세요.\n'+ls.join('\n'):''};return MLS.t}
 async function sysNow(){return sysBase()+await modelNote()+prefBlock()+skBlock()+memBlock()}
 // 모델의 생각(<think>)은 버리지 않고 답변 위 접이식 '생각' 블록으로 보여 주고 대화에도 남김 (클로드처럼: 생각하는 동안 펼쳐지고 끝나면 접힘)
 const thOf=t=>{const m=t.match(/<think>([\s\S]*?)(?:<\/think>|$)/);if(m)return m[1].replace(/<think>/g,'').trim();const i=t.indexOf('</think>');return i>=0?t.slice(0,i).trim():''};
