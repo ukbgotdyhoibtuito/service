@@ -138,6 +138,12 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .tc.image-result .ia img{max-width:100%;max-height:560px;border:0;border-radius:16px;box-shadow:0 0 0 1px color-mix(in srgb,var(--tx) 10%,transparent),0 8px 24px rgba(0,0,0,.10)}
 .tc.image-result .cap{display:none}
 .tc.image-result .ab{opacity:1;right:12px;bottom:12px}
+.tc.image-result .irm{margin-top:8px;font-size:12px;color:var(--sub)}
+.tc.image-result .irm summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;line-height:1.4;user-select:none}
+.tc.image-result .irm summary::-webkit-details-marker{display:none}
+.tc.image-result .irm summary::after{content:'›';display:inline-block;transition:transform .15s;opacity:.7}
+.tc.image-result .irm[open] summary::after{transform:rotate(90deg)}
+.tc.image-result .irm pre{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--ln);white-space:pre-wrap;word-break:break-word;font-size:12px;line-height:1.5;color:var(--tx)}
 .tc .th2{font-size:13px;font-weight:600}.tc .th2 i{font-style:normal;color:var(--ok)}
 .ia{position:relative;display:inline-block;align-self:flex-start;max-width:100%;line-height:0}
 .ia img{max-width:100%;max-height:420px;border-radius:10px;border:1px solid var(--ln);display:block;cursor:zoom-in}
@@ -1323,7 +1329,8 @@ function drawMem(m){const d=document.createElement('div');d.className='mc';const
 s.textContent=m.k==='upd'?'🧠 메모리를 고쳤어요: '+m.items.map(x=>x.o+' → '+x.d.t).join(' / '):(m.k==='add'?'🧠 메모리에 저장했어요: ':'🧠 메모리에서 지웠어요: ')+m.items.map(x=>x.d?x.d.t:x.t).join(' / ');d.append(s);return d}
 function drawMsg(m){if(m.r==='u')return drawUser(m);if(m.r==='tool'&&m.items&&m.items.length)return drawMem(m);if(m.r==='mem')return drawMem(m);let d=document.createElement('div');
 if(m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||'')){
-if(m.nm==='image_generate'){d.className='tc image-result';for(const n of m.att)drawAtt(d,ATT[chat.id+':'+n]);return d}
+if(m.nm==='image_generate'){d.className='tc image-result';let sz='';for(const n of m.att){const a=ATT[chat.id+':'+n];if(a&&a.w&&!sz)sz=a.w+'×'+a.h;drawAtt(d,a)}
+const dt=document.createElement('details');dt.className='irm';dt.innerHTML='<summary></summary><pre></pre>';dt.firstChild.textContent=[m.mdl,sz].filter(Boolean).join(' · ')||'세부 정보';dt.lastChild.textContent=m.t;d.append(dt);return d}
 d.className='tc';const LAB={image_generate:'🎨 이미지 생성',remove_background:'✂️ 배경 제거',upscale_image:'🔍 업스케일',transcribe:'📝 자막 추출'};
 const h=document.createElement('div');h.className='th2';h.innerHTML='<i>✓</i> ';h.append((LAB[m.nm]||m.nm)+(m.mdl?' · '+m.mdl:''));d.append(h);
 for(const n of m.att)drawAtt(d,ATT[chat.id+':'+n]);
