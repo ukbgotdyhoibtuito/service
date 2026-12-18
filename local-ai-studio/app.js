@@ -237,12 +237,12 @@ $('#bk').onclick=()=>pick('chat');$('#gr').onclick=gSet;
 $('#nw').onclick=()=>{if(st.busy)stop();st.gen=(st.gen||0)+1;st.hist=[];$('#msgs').innerHTML='';count()};
 const send=()=>{if(st.busy)return stop();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';
 add('u',t);st.hist.push({role:'user',content:t});const el=mkA(),g=st.gen||0;let acc=gt()?'<think>':'',nn=0,rq=0;st.busy=true;$('#sd').textContent='■';
-const flush=()=>{rq=0;paint(el,acc);if(nn)tk(nn)},sched=()=>{if(!rq)rq=requestAnimationFrame(flush)}; // 토큰마다 화면을 그리지 않고 프레임당 한 번만 갱신
+let lp=0;const flush=()=>{const nw=performance.now();if(nw-lp<70){rq=requestAnimationFrame(flush);return}lp=nw;rq=0;paint(el,acc);if(nn)tk(nn)},sched=()=>{if(!rq)rq=requestAnimationFrame(flush)}; // 토큰마다 화면을 그리지 않고 프레임당 한 번만 갱신
 const w=st.worker;
 w.onmessage=({data:d})=>{
 if(d.type==='n'){nn=d.n;sched()}
 else if(d.type==='tok'){acc+=d.t;sched()}
-else if(d.type==='done'){cancelAnimationFrame(rq);flush();fin(el);if(d.cut)el.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:6px">※ 최대 답변 길이에 도달해 잘렸습니다. \'계속\'이라고 보내거나 설정에서 길이를 늘려 주세요.</div>');if(g===(st.gen||0))st.hist.push({role:'assistant',content:parse(acc).an}); // 생성 중 '새 대화'를 눌렀다면 이전 답변을 새 대화에 넣지 않음
+else if(d.type==='done'){cancelAnimationFrame(rq);lp=0;flush();fin(el);if(d.cut)el.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:6px">※ 최대 답변 길이에 도달해 잘렸습니다. \'계속\'이라고 보내거나 설정에서 길이를 늘려 주세요.</div>');if(g===(st.gen||0))st.hist.push({role:'assistant',content:parse(acc).an}); // 생성 중 '새 대화'를 눌렀다면 이전 답변을 새 대화에 넣지 않음
 end()}
 else if(d.type==='err'){cancelAnimationFrame(rq);el.querySelector('.ans').textContent='오류: '+errText(d.msg);if(/GPU 연결이 끊겼/.test(errText(d.msg))){st.hist.pop();$('#msgs').insertAdjacentHTML('beforeend','<div class="sub" style="text-align:center">GPU가 끊겨 이 모델은 다시 불러와야 합니다. 위의 \'← 모델 변경\'을 눌러 주세요.</div>')}end()}};
 w.postMessage({type:'chat',noThink:nt(),max:gt()?Math.min(Math.round(st.max*1.5),3072):st.max,gap:st.safe?gapMs(st.model):0,messages:[...sysM(),...st.hist]})};
@@ -945,7 +945,7 @@ const thOf=t=>{const m=t.match(/<think>([\s\S]*?)(?:<\/think>|$)/);if(m)return m
 function drawTk(th,sec,open){const d=document.createElement('details');d.className='tk';d.open=!!open;d.innerHTML='<summary></summary><div class="tkb"></div>';d.firstChild.textContent=open?'생각 중…':'생각'+(sec?' '+sec+'초':'');d.lastChild.textContent=th;return d}
 let lastTh={th:'',sec:0};
 const waitEl=(el,t)=>{if(el._w===t)return;el._w=t;el.innerHTML='<span class="dots"><i></i><i></i><i></i></span><span class="wl"></span>';el.lastChild.textContent=t};
-const llm=(w,m,el,sys)=>new Promise((res0,rej0)=>{const ts=Date.now(),tick=setInterval(()=>{const l=el.querySelector('.wl');if(l&&el._w){const s=Math.floor((Date.now()-ts)/1000);l.textContent=el._w+(s>=3?` · ${s}초`:'')}},1000),res=v=>{clearInterval(tick);res0(v)},rej=e=>{clearInterval(tick);rej0(e)};const tm=think&&canThink(m);let acc=tm?'<think>':'',rq=0,tk=null,t0=0;const paint=()=>{rq=0;const c=clean(acc),th=thOf(acc);
+const llm=(w,m,el,sys)=>new Promise((res0,rej0)=>{const ts=Date.now(),tick=setInterval(()=>{const l=el.querySelector('.wl');if(l&&el._w){const s=Math.floor((Date.now()-ts)/1000);l.textContent=el._w+(s>=3?` · ${s}초`:'')}},1000),res=v=>{clearInterval(tick);res0(v)},rej=e=>{clearInterval(tick);rej0(e)};const tm=think&&canThink(m);let acc=tm?'<think>':'',rq=0,tk=null,t0=0,lp=0;const paint=()=>{const nw=performance.now();if(nw-lp<70){rq=requestAnimationFrame(paint);return}lp=nw;rq=0;const c=clean(acc),th=thOf(acc);
 if(th){if(!tk){tk=drawTk(th,0,1);el.before(tk)}else tk.lastChild.textContent=th;tk.lastChild.scrollTop=1e9}el.style.display=th&&!c?'none':'';
 if(c.includes('<tool>'))waitEl(el,'도구를 고르는 중');else if(c){el._w=null;el.innerHTML=md(c)}else waitEl(el,tm?'생각하는 중':'답변 준비 중');sb()};
 w.onmessage=({data:d})=>{if(d.type==='tok'){if(!t0)t0=Date.now();acc+=d.t;if(!rq)rq=requestAnimationFrame(paint)}else if(d.type==='done'){cancelAnimationFrame(rq);if(tm&&!acc.includes('</think>')&&!m.cls&&acc.indexOf('<think>',7)<0){acc=acc.slice(7);if(tk){tk.remove();tk=null}}const th=thOf(acc),sec=t0?Math.max(1,Math.round((Date.now()-t0)/1000)):0;lastTh={th:th.slice(0,4000),sec};if(th){if(!tk){tk=drawTk(th,sec);el.before(tk)}tk.open=false;tk.firstChild.textContent='생각 '+sec+'초'}el.style.display='';const c0=clean(acc);if(tm&&!c0){const N='생각이 길어져서 답을 쓰기 전에 멈췄어요. Think를 끄거나 질문을 나눠서 다시 시도해 보세요.';el.textContent=N;res(N)}else res(c0)}else if(d.type==='err'){cancelAnimationFrame(rq);rej(new Error(errText(d.msg)))}};
