@@ -520,3 +520,11 @@ body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe
 .as #nmm{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 8l-9-5-9 5v8l9 5 9-5z%22/%3E%3Cpath d=%22M3.3 7.5L12 12.5l8.7-5M12 22V12.5%22/%3E%3C/svg%3E")}
 .as #ncl{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 2v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 8V2M8.5 2h7M7 15h10%22/%3E%3C/svg%3E")}
 .as #me{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 7h10M18 7h2M4 17h2M10 17h10%22/%3E%3Ccircle cx=%2216%22 cy=%227%22 r=%222%22/%3E%3Ccircle cx=%228%22 cy=%2217%22 r=%222%22/%3E%3C/svg%3E")}
+
+.pg{display:flex;flex-direction:column;min-height:100dvh;box-sizing:border-box;padding:12px 26px 18px;max-width:1180px;margin:0 auto;width:100%}
+.pg .lbh h2{margin:0}.pgb{height:32px;padding:0 14px;border:0;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--tx);font:inherit;font-size:13px;font-weight:500;cursor:pointer}.pgb:hover{background:color-mix(in srgb,var(--tx) 12%,transparent)}
+.pgs{color:var(--sub);font-size:13px;margin:0 2px 14px}
+.pg .pgw{background:var(--card);border-radius:16px;box-shadow:0 0 0 1px var(--ln);border:0;margin:0 0 14px}
+.pgg{margin-top:4px}.pgc{text-align:left;font:inherit;color:var(--tx);cursor:pointer;border:0;gap:4px;transition:box-shadow .15s}.pgc:hover{box-shadow:0 0 0 1px var(--ac)}.pgc b{font-size:15px}.pgi{display:inline-flex;width:36px;height:36px;border-radius:10px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--tx);margin-bottom:6px}.pgc .mdcd{color:var(--sub);flex:0}
+@media(max-width:700px){.pg{padding:10px 14px 14px}}
+.pg .pgw{background:var(--card)!important}.pg .pgc{min-height:0!important;height:auto!important;gap:2px}.pg .pgc b{margin:0}
