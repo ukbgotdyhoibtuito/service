@@ -533,3 +533,5 @@ body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe
 .pg .pgw{margin:0 0 20px!important}.pg button.mdc{text-align:left;font:inherit;color:var(--tx);border:0;cursor:pointer;align-items:stretch}.pg button.mdc:hover{box-shadow:0 0 0 1px var(--ac)}
 @media(max-width:700px){.pg{padding:10px 14px 14px!important}}
 #app:has(.pg){max-width:none!important;padding:0!important}
+.pg{max-width:1000px!important;margin:0 auto!important}
+.pg .mdg{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
