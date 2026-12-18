@@ -510,3 +510,4 @@ dialog.lbd::backdrop{background:rgba(0,0,0,.5)}.lbd .mh .btn{padding:0 12px;heig
 @media(max-width:700px){.mdp{padding:10px 14px 0}.mdp #mmb{display:inline-flex}.mdg{grid-template-columns:1fr}}
 .empty .chips{max-width:min(100%,720px)}
 @media(max-width:940px){.empty .chips{max-width:360px}}
+.hm2{grid-template-columns:repeat(2,1fr)!important}@media(max-width:560px){.hm2{grid-template-columns:1fr!important}}

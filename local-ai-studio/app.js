@@ -115,18 +115,16 @@ return new Worker(u,{type:'module'})}
 async function home(){
 killWorker();st.kind=st.model=null;
 if(!st.hw)await detect();const h=st.hw;
-app.innerHTML=`<div class="row"><h1 class="grow"><span style="color:var(--ac)">✳</span> Local AI Studio</h1><button class="btn ghost" id="gs" title="설정" style="padding:5px 12px;font-size:13px;min-height:0;white-space:nowrap">⚙ 설정</button></div><div class="sub">모든 AI 처리는 이 컴퓨터 안에서 실행됩니다. 모델 다운로드 외에는 외부로 전송하지 않습니다.</div>
-<div class="card hw"><div class="row"><span class="dot ${h.ok?'':'bad'}"></span><b class="grow">${h.ok?'WebGPU 사용 가능':'WebGPU 사용 불가'}</b><button class="hwt" id="hwt" aria-expanded="false" aria-label="상세 보기" title="상세 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
-<div class="sub hwn">${h.name}</div>
+app.innerHTML=`<div class="top"><button class="btn ghost" id="ag" title="에이전트 모드로 돌아가기">← 에이전트</button><h2>일반 모드</h2><button class="btn ghost" id="gs" title="설정" style="margin-left:auto">⚙ 설정</button></div>
+<div class="sub">모델을 하나 골라 받아서 바로 써 보세요. 모든 처리는 이 컴퓨터 안에서 실행되고, 모델 다운로드 외에는 외부로 전송하지 않아요.</div>
+<div class="card hw"><div class="row"><span class="dot ${h.ok?'':'bad'}"></span><b>${h.ok?'WebGPU 사용 가능':'WebGPU 사용 불가'}</b><span class="sub grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.name}</span><button class="hwt" id="hwt" aria-expanded="false" aria-label="상세 보기" title="상세 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
 <div class="hwx" id="hwx"><div>${h.ok||h.mem?`<div class="hws">${h.ok?`<div><span class="sub">최대 버퍼</span><b>${h.buf.toFixed(1)}GB</b></div>`:''}${h.mem?`<div><span class="sub">메모리</span><b>약 ${h.mem}GB</b></div>`:''}${h.gf?`<div><span class="sub lb">연산 성능<span class="mt t${{low:1,mid:2,high:3}[h.tier]}" title="성능 ${{low:'낮음',mid:'보통',high:'높음'}[h.tier]}"><i></i><i></i><i></i></span></span><b>${h.gf>=1000?(h.gf/1000).toFixed(1)+' TFLOPS':Math.round(h.gf)+' GFLOPS'}</b></div>`:''}</div>`:''}
 ${h.ok?'':'<div class="sub" style="margin-top:8px">최신 Chrome/Edge 데스크톱에서 열어 주세요. (이미지 처리는 WebGPU 없이도 가능)</div>'}</div></div></div>
-<h3 class="sec">모델 테스트</h3><div class="sub">모델을 직접 받아 대화·이미지 생성·이미지 처리를 시험해 보세요.</div>
-<div class="grid"><button class="card big" data-k="chat">💬<b>대화</b><span class="sub">로컬 언어 모델과 채팅</span></button>
-<button class="card big" data-k="image">🎨<b>이미지 생성</b><span class="sub">텍스트로 이미지 만들기</span></button>
-<button class="card big" data-k="tool">🪄<b>이미지 처리</b><span class="sub">배경 제거 · 업스케일</span></button></div>
-<h3 class="sec">AI 도구</h3><div class="sub">목적에 맞는 모델을 도구 안에서 따로 받아, 내 컴퓨터에서 바로 작업해요.</div>
-<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"><button class="card big" data-k="sub">📝<b>자막 추출</b><span class="sub">음성·영상에서 타임테이블과 자막 만들기</span></button></div>
-<div style="margin-top:auto;padding-top:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><button class="lnk" id="ag" title="도구를 쓰는 실험 기능">에이전트 모드 (🧪 Beta)</button><span style="font-size:11px;color:var(--sub);opacity:.7">© 2026 Dutkyobot. All rights reserved.</span></div>`;
+<div class="grid hm2"><button class="card big" data-k="chat">💬<b>대화</b><span class="sub">모델과 바로 채팅</span></button>
+<button class="card big" data-k="image">🎨<b>이미지 생성</b><span class="sub">글로 이미지 만들기</span></button>
+<button class="card big" data-k="tool">🪄<b>이미지 처리</b><span class="sub">배경 제거 · 업스케일</span></button>
+<button class="card big" data-k="sub">📝<b>자막 추출</b><span class="sub">음성·영상에서 자막 만들기</span></button></div>
+<div style="margin-top:auto;padding-top:28px;text-align:right;font-size:11px;color:var(--sub);opacity:.7">© 2026 Dutkyobot. All rights reserved.</div>`;
 app.querySelectorAll('.big').forEach(b=>b.onclick=()=>pick(b.dataset.k));
 $('#gs').onclick=settings;$('#hwt').onclick=()=>{const o=$('#hwx').classList.toggle('on');$('#hwt').setAttribute('aria-expanded',o)};
 $('#ag').onclick=()=>{location.href='./'};
