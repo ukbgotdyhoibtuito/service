@@ -7,7 +7,7 @@
 ## 1. 한눈에 보기
 
 - **무엇:** 브라우저에서 로컬 모델로 대화·이미지 생성·이미지 처리(배경 제거·업스케일)·자막 추출을 하는 페이지. 모델 파일을 내려받는 것 외에는 전부 기기 안에서 동작하며 외부로 나가는 데이터가 없는 것이 기본 원칙입니다.
-- **파일:** `local-ai-studio.html` 한 파일 (`service` 레포, 사이트 `https://dutkyobot.r-e.kr/service/`). 서비스 이름·파일명은 확정되어 바꾸지 않기로 한 상태입니다.
+- **파일:** `local-ai-studio/index.html` 한 파일 (`service` 레포, 옛 주소 `local-ai-studio.html`은 이동 페이지, 사이트 `https://dutkyobot.r-e.kr/service/`). 서비스 이름·파일명은 확정되어 바꾸지 않기로 한 상태입니다.
 - **두 가지 화면:** 일반 모드(체험용 홈·설정·대화·이미지 화면)와 **에이전트 모드**(`function agent()`, ChatGPT/Claude 스타일 채팅). 지금까지의 개발은 대부분 에이전트 모드에 집중되어 있습니다.
 - **관련 저장소:** 데스크톱 버전 `las-desktop`(PySide6, 별도 앱. 그쪽 `PROJECT-CONTEXT.md` 참고), 이 사이트의 다른 서비스들(같은 `service` 레포).
 
