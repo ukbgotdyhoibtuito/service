@@ -115,7 +115,7 @@ return new Worker(u,{type:'module'})}
 async function home(){
 killWorker();st.kind=st.model=null;
 if(!st.hw)await detect();const h=st.hw;
-app.innerHTML=`<div class="top"><button class="btn ghost" id="ag" title="에이전트 모드로 돌아가기">← 에이전트</button><h2>일반 모드</h2><button class="btn ghost" id="gs" title="설정" style="margin-left:auto">⚙ 설정</button></div>
+app.innerHTML=`<div class="top"><button class="btn ghost" id="ag" title="에이전트 모드로 돌아가기">← 에이전트</button><h2>모델 체험</h2><button class="btn ghost" id="gs" title="설정" style="margin-left:auto">⚙ 설정</button></div>
 <div class="sub">모델을 하나 골라 받아서 바로 써 보세요. 모든 처리는 이 컴퓨터 안에서 실행되고, 모델 다운로드 외에는 외부로 전송하지 않아요.</div>
 <div class="card hw"><div class="row"><span class="dot ${h.ok?'':'bad'}"></span><b>${h.ok?'WebGPU 사용 가능':'WebGPU 사용 불가'}</b><span class="sub grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.name}</span><button class="hwt" id="hwt" aria-expanded="false" aria-label="상세 보기" title="상세 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
 <div class="hwx" id="hwx"><div>${h.ok||h.mem?`<div class="hws">${h.ok?`<div><span class="sub">최대 버퍼</span><b>${h.buf.toFixed(1)}GB</b></div>`:''}${h.mem?`<div><span class="sub">메모리</span><b>약 ${h.mem}GB</b></div>`:''}${h.gf?`<div><span class="sub lb">연산 성능<span class="mt t${{low:1,mid:2,high:3}[h.tier]}" title="성능 ${{low:'낮음',mid:'보통',high:'높음'}[h.tier]}"><i></i><i></i><i></i></span></span><b>${h.gf>=1000?(h.gf/1000).toFixed(1)+' TFLOPS':Math.round(h.gf)+' GFLOPS'}</b></div>`:''}</div>`:''}
@@ -130,7 +130,7 @@ $('#gs').onclick=settings;$('#hwt').onclick=()=>{const o=$('#hwx').classList.tog
 $('#ag').onclick=()=>{location.href='./'};
 }
 function settings(){ // 설정 화면
-app.innerHTML=`<div class="top"><button class="btn ghost" id="bk">← 처음으로</button><h2>설정</h2></div><div class="card" id="pmh"></div>`;
+app.innerHTML=`<div class="top"><button class="btn ghost" id="bk">← 모델 체험</button><h2>설정</h2></div><div class="card" id="pmh"></div>`;
 $('#bk').onclick=home;pmUI($('#pmh'))}
 async function pick(kind){
 killWorker(); // 모델 선택 화면에 들어오면 실행 중인 모델을 바로 종료해 GPU 메모리 해제
@@ -157,7 +157,7 @@ const mkBody=()=>{const sel=kind==='chat'?[...st.flt]:[],vis=states.filter(s=>se
 if(!vis.length)return '<div class="sub" style="margin-top:12px">조건에 맞는 모델이 없습니다.</div>';
 return groups.map(g=>{const a=vis.filter(s=>(s.m.grp||'')===g);return a.length?(g?`<h3 class="gh">${g}</h3>`:'')+`<div class="grid">${a.map(cardH).join('')}</div>`:''}).join('')};
 const fbar=kind==='chat'?`<div class="fwrap"><button class="fbtn" id="fb"></button><span id="fc" style="display:contents"></span><div class="fpop" id="fp" style="display:none"><label><input type="checkbox" id="fall">전체</label><hr>${TAGS.map(([k,l])=>`<label><input type="checkbox" data-t="${k}">${l}</label>`).join('')}</div></div>`:'';
-app.innerHTML=`<div class="top"><button class="btn ghost" id="bk">← 처음으로</button><h2>${TITLES[kind]} 모델 선택</h2></div>${fbar}<div id="mg">${mkBody()}</div>`;
+app.innerHTML=`<div class="top"><button class="btn ghost" id="bk">← 모델 체험</button><h2>${TITLES[kind]} 모델 선택</h2></div>${fbar}<div id="mg">${mkBody()}</div>`;
 $('#bk').onclick=home;
 const bind=()=>{$('#mg').querySelectorAll('.del').forEach(b=>b.onclick=async e=>{e.stopPropagation();const m=MODELS.find(x=>x.id===b.dataset.id);
 if(!confirm(`'${m.name}' 모델을 삭제할까요?\n저장된 파일(약 ${fmt(m.gb)})이 이 브라우저에서 지워지며, 다시 사용하려면 재다운로드해야 합니다.`))return;
@@ -360,14 +360,14 @@ const savePf=()=>{try{localStorage.setItem('lais_agent_prefs',JSON.stringify(PF)
 const PHK='lais_agent_photo';
 const fitApp=()=>{app.style.maxWidth='none';app.style.padding='0';app.style.setProperty('--cw',PF.wide?'980px':'760px')};fitApp();applyLook(PF);
 // ---------- 화면 ----------
-app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳</i> Local AI Studio <small class="xp">Beta</small><button class="btn ghost" id="ho" title="처음으로" aria-label="처음으로"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button></div><button class="btn" id="nc">＋ 새 채팅</button><div class="cl" id="cl"></div><div class="sn2"><button class="ni" id="nl">라이브러리</button><button class="ni" id="nmm">모델 관리</button><div class="nsep"></div><button class="ni" id="me">설정</button></div></aside>
+app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳</i> Local AI Studio <small class="xp">Beta</small></div><button class="btn" id="nc">＋ 새 채팅</button><div class="cl" id="cl"></div><div class="sn2"><button class="ni" id="nl">라이브러리</button><button class="ni" id="nmm">모델 관리</button><button class="ni" id="ncl">모델 체험</button><div class="nsep"></div><button class="ni" id="me">설정</button></div></aside>
 <section class="am"><div class="top" style="margin-bottom:2px"><button class="btn ghost" id="mb" aria-label="채팅 목록">☰</button><select id="ms" title="대화 모델 바꾸기"></select><b id="ct" hidden></b><span class="grow"></span><button class="btn ghost" id="ic" title="시크릿 채팅"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11a7 7 0 0114 0v10l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/></svg></button></div>
 <div id="msgs"></div><div class="sj"><button id="sj" hidden title="맨 아래로" aria-label="맨 아래로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div><div id="pe" class="row" style="flex-wrap:wrap;gap:6px"></div>
 <div class="comp"><button class="circ" id="pa" title="파일 첨부 (이미지·오디오·영상·텍스트·PDF)" style="background:var(--bg);color:var(--tx);border:1px solid var(--ln)">＋</button><textarea id="in" rows="1" placeholder="메시지를 입력하세요"></textarea><button class="thk" id="tk2" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div>
 <div class="disc">Local AI Studio의 AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.<br><span class="d2">모델 다운로드 외에는 모든 처리가 내 컴퓨터 안에서 이뤄져요.</span></div>
 <input type="file" id="fi" accept="image/*,audio/*,video/*,application/pdf,.pdf,text/*,.txt,.md,.csv,.tsv,.json,.srt,.vtt,.log,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.ini,.toml,.java,.c,.cpp,.h,.cs,.go,.rs,.sh,.sql,.kt,.swift,.php,.rb" multiple hidden></section></div>`;
 const box=$('#msgs'),sb=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<90)box.scrollTop=1e9},put=(c,t)=>{const d=document.createElement('div');d.className=c;if(t!=null)d.textContent=t;box.append(d);sb();return d};
-$('#ho').onclick=()=>{location.href='classic.html'};$('#mb').onclick=()=>$('#as').classList.toggle('on');
+$('#ncl').onclick=()=>{location.href='classic.html'};$('#mb').onclick=()=>$('#as').classList.toggle('on');
 const sj=$('#sj'),sju=()=>{sj.hidden=box.scrollHeight-box.scrollTop-box.clientHeight<160};box.addEventListener('scroll',sju,{passive:true});new MutationObserver(sju).observe(box,{childList:true,subtree:true,characterData:true});sj.onclick=()=>box.scrollTo({top:box.scrollHeight,behavior:'smooth'});
 const bk=document.createElement('div');bk.className='bk';$('.ag').append(bk);new MutationObserver(()=>bk.classList.toggle('on',$('#as').classList.contains('on'))).observe($('#as'),{attributes:true,attributeFilter:['class']});bk.onclick=()=>$('#as').classList.remove('on');
 const avHtml=sz=>{const ph=localStorage.getItem(PHK);return ph?`<img class="av" style="width:${sz}px;height:${sz}px" src="${ph}" alt="">`:`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px">${(((PF.name||'D').trim()[0]||'D').toUpperCase()).replace(/[^\p{L}\p{N}]/gu,'')||'D'}</span>`};
