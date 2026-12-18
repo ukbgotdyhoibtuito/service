@@ -7,14 +7,15 @@
 <meta property="og:site_name" content="Dutkyobot">
 <meta property="og:title" content="Local AI Studio | Dutkyobot">
 <meta property="og:description" content="모든 AI 처리가 내 컴퓨터 안에서 실행돼요">
-<meta property="og:url" content="https://dutkyobot.r-e.kr/service/local-ai-studio/">
+<meta property="og:url" content="https://dutkyobot.r-e.kr/service/local-ai-studio/classic.html">
 <meta property="og:image" content="https://dutkyobot.r-e.kr/service/og/local-ai-studio.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://dutkyobot.r-e.kr/service/og/local-ai-studio.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23fff'/%3E%3Ctext x='50' y='76' font-size='80' text-anchor='middle' fill='%232f5bea'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
-<meta http-equiv="refresh" content="0;url=./local-ai-studio/">
-<link rel="canonical" href="https://dutkyobot.r-e.kr/service/local-ai-studio/">
-<script>location.replace('./local-ai-studio/'+location.search+location.hash)</script>
-</head><body><p><a href="./local-ai-studio/">Local AI Studio</a>로 이동 중…</p></body></html>
+<link rel="stylesheet" href="style.css">
+</head><body><div id="app"></div>
+<!-- 공통 파일: style.css(디자인) · worker.js(모델 실행) · app.js(앱 전체). 이 페이지는 LAIS_START로 시작 화면만 고름 -->
+<script>window.LAIS_START='home';fetch('worker.js').then(r=>r.text()).then(t=>{window.LAIS_WK=t;const e=document.createElement('script');e.src='app.js';document.body.append(e)})</script>
+</body></html>
