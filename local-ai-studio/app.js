@@ -116,15 +116,16 @@ async function home(){
 killWorker();st.kind=st.model=null;
 if(!st.hw)await detect();const h=st.hw;
 const urls=await cacheUrls(),rows=[];for(const m of MODELS)rows.push({m,c:await cached(m,urls),f:fit(m)});
-let pk='all';const MMT=[['all','모두'],['chat','대화'],['image','이미지 생성'],['tool','이미지 처리'],['sub','자막 추출']];
-app.innerHTML=`<div class="ag mmv pgx"><section class="mdp"><div class="lbi"><div class="lbh"><h2>모델 체험</h2><span class="grow"></span><span id="mms">${h.ok?'WebGPU 사용 가능':'WebGPU 사용 불가'}${h.name&&h.name!=='WebGPU 미지원'?' · '+h.name:''}</span><button class="btn ghost" id="ag">← 에이전트</button><button class="btn ghost" id="gs">설정</button></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div></section></div>`;
+let pk='all';const MMT=[['all','모두'],['have','설치됨'],['chat','대화'],['image','이미지 생성'],['tool','이미지 처리'],['sub','자막 추출']];
+app.innerHTML=`<div class="ag mmv pgx"><section class="mdp"><div class="lbi"><div class="lbh"><h2>모델 체험</h2><span class="grow"></span><span id="mms"></span><button class="btn ghost" id="ag">← 에이전트</button><button class="btn ghost" id="gs">설정</button></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div></section></div>`;
 const draw=()=>{
+ const have=rows.filter(x=>x.c),sum=have.reduce((a,x)=>a+x.m.gb,0);$('#mms').textContent=have.length?`설치된 모델 ${have.length}개 · 약 ${fmt(sum)}`:'설치된 모델 없음';
  $('#mmt').innerHTML=MMT.map(([k,t])=>`<button data-k="${k}" class="${k===pk?'on':''}">${t}</button>`).join('');
  const card=x=>{const m=x.m,can=x.f==='ok'||(x.f==='low'&&h.ok);
   const tags=(x.c?'<i class="mdt ok">설치됨</i>':x.f==='no'?'<i class="mdt">이 기기에선 어려움</i>':x.f==='low'?'<i class="mdt">사양 부족할 수 있음</i>':'')+(m.best&&!x.c&&can?'<i class="mdt">추천</i>':'');
   return `<div class="mdc"><div class="mdct"><b>${m.name}</b>${tags}</div><div class="mdcm">${m.grp?m.grp+' · ':''}${fmt(m.gb)}${m.lang?' · '+m.lang:''}</div><p class="mdcd">${m.desc||''}</p>${can?`<div class="mdca"><button class="btn ghost ac" data-k="${m.kind}">체험</button></div>`:''}</div>`};
  const sort=a=>a.slice().sort((p,q)=>(p.m.pri||0)-(q.m.pri||0));let t='';
- if(pk==='all'){for(const k of ['chat','image','tool','sub']){const a=sort(rows.filter(x=>x.m.kind===k));if(a.length)t+=`<div class="mdh">${TITLES[k]}</div><div class="mdg">${a.map(card).join('')}</div>`}}
+ if(pk==='all'||pk==='have'){for(const k of ['chat','image','tool','sub']){const a=sort(rows.filter(x=>x.m.kind===k&&(pk==='all'||x.c)));if(a.length)t+=`<div class="mdh">${TITLES[k]}</div><div class="mdg">${a.map(card).join('')}</div>`}if(!t)t='<div class="lbe">설치된 모델이 없어요<small>모두 탭에서 필요한 모델을 받아 보세요</small></div>'}
  else t=`<div class="mdg">${sort(rows.filter(x=>x.m.kind===pk)).map(card).join('')}</div>`;
  $('#mml').innerHTML=t};
 draw();
