@@ -272,7 +272,7 @@ dialog.mdl{width:min(94vw,900px);height:min(86vh,720px);border-radius:16px}
 .uf,.ui{border:0;background:var(--sf)}
 /* 스크롤바는 화면 오른쪽 끝에, 대화는 가운데 한 줄로 */
 .am #msgs{max-width:none;width:100%;margin:0;padding:18px max(0px,calc((100% - var(--cw,760px))/2)) 10px}
-.as .lgo{align-items:center}.as .lgo #ho{margin-left:auto;padding:6px;min-height:0;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex:none}
+.as .lgo{align-items:center}
 .sj{position:relative;height:0;z-index:5;display:flex;justify-content:center}.sj button{position:absolute;bottom:10px;width:38px;height:38px;border-radius:50%;border:0;background:var(--card);color:var(--tx);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.18),0 0 0 1px color-mix(in srgb,var(--tx) 8%,transparent)}.sj button[hidden]{display:none}.sj button:hover{background:color-mix(in srgb,var(--tx) 8%,var(--card))}
 /* 모바일: 사이드바 뒤 어두운 배경, 바깥을 누르면 닫힘 */
 .bk{display:none}
