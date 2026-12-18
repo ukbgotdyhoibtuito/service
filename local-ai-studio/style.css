@@ -535,3 +535,7 @@ body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe
 #app:has(.pg){max-width:none!important;padding:0!important}
 .pg{max-width:1000px!important;margin:0 auto!important}
 .pg .mdg{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+
+.ag.pgx{display:block!important;height:auto!important;min-height:100dvh}.pgx .mdp{display:block!important;height:auto!important;min-height:100dvh;max-width:1000px;margin:0 auto}.pgx .mml{padding:2px 2px 28px}
+#app:has(.pgx){max-width:none!important;padding:0!important}
+.pgx .lbh .btn{height:32px;min-height:0;padding:0 14px;font-size:13px}

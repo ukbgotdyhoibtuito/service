@@ -115,15 +115,22 @@ return new Worker(u,{type:'module'})}
 async function home(){
 killWorker();st.kind=st.model=null;
 if(!st.hw)await detect();const h=st.hw;
-app.innerHTML=`<div class="pg"><div class="lbh"><h2>모델 체험</h2><span class="grow"></span><span class="mms">${h.ok?'WebGPU 사용 가능':'WebGPU 사용 불가'}</span></div>
-<div class="lbt"><button id="ag">← 에이전트</button><button id="gs">설정</button></div>
-<div class="pgm"><div class="mdh">내 기기</div><div class="card hw pgw"><div class="row"><span class="dot ${h.ok?'':'bad'}"></span><b>${h.ok?'WebGPU 사용 가능':'WebGPU 사용 불가'}</b><span class="sub grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.name}</span><button class="hwt" id="hwt" aria-expanded="false" aria-label="상세 보기" title="상세 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
-<div class="hwx" id="hwx"><div>${h.ok||h.mem?`<div class="hws">${h.ok?`<div><span class="sub">최대 버퍼</span><b>${h.buf.toFixed(1)}GB</b></div>`:''}${h.mem?`<div><span class="sub">메모리</span><b>약 ${h.mem}GB</b></div>`:''}${h.gf?`<div><span class="sub lb">연산 성능<span class="mt t${{low:1,mid:2,high:3}[h.tier]}" title="성능 ${{low:'낮음',mid:'보통',high:'높음'}[h.tier]}"><i></i><i></i><i></i></span></span><b>${h.gf>=1000?(h.gf/1000).toFixed(1)+' TFLOPS':Math.round(h.gf)+' GFLOPS'}</b></div>`:''}</div>`:''}
-${h.ok?'':'<div class="sub" style="margin-top:8px">최신 Chrome/Edge 데스크톱에서 열어 주세요. (이미지 처리는 WebGPU 없이도 가능)</div>'}</div></div></div>
-<div class="mdh" style="margin-top:6px">기능</div><div class="mdg"><button class="mdc big" data-k="chat"><div class="mdct"><b>대화</b></div><div class="mdcm">${MODELS.filter(m=>m.kind==='chat').length}개 모델</div><p class="mdcd">모델과 바로 채팅</p></button><button class="mdc big" data-k="image"><div class="mdct"><b>이미지 생성</b></div><div class="mdcm">${MODELS.filter(m=>m.kind==='image').length}개 모델</div><p class="mdcd">글로 이미지 만들기</p></button><button class="mdc big" data-k="tool"><div class="mdct"><b>이미지 처리</b></div><div class="mdcm">${MODELS.filter(m=>m.kind==='tool').length}개 모델</div><p class="mdcd">배경 제거 · 업스케일</p></button><button class="mdc big" data-k="sub"><div class="mdct"><b>자막 추출</b></div><div class="mdcm">${MODELS.filter(m=>m.kind==='sub').length}개 모델</div><p class="mdcd">음성·영상에서 자막 만들기</p></button></div></div>
-<div style="margin-top:auto;padding-top:28px;text-align:right;font-size:11px;color:var(--sub);opacity:.7">© 2026 Dutkyobot. All rights reserved.</div></div>`;
-app.querySelectorAll('.big').forEach(b=>b.onclick=()=>pick(b.dataset.k));
-$('#gs').onclick=settings;$('#hwt').onclick=()=>{const o=$('#hwx').classList.toggle('on');$('#hwt').setAttribute('aria-expanded',o)};
+const urls=await cacheUrls(),rows=[];for(const m of MODELS)rows.push({m,c:await cached(m,urls),f:fit(m)});
+let pk='all';const MMT=[['all','모두'],['chat','대화'],['image','이미지 생성'],['tool','이미지 처리'],['sub','자막 추출']];
+app.innerHTML=`<div class="ag mmv pgx"><section class="mdp"><div class="lbi"><div class="lbh"><h2>모델 체험</h2><span class="grow"></span><span id="mms">${h.ok?'WebGPU 사용 가능':'WebGPU 사용 불가'}${h.name&&h.name!=='WebGPU 미지원'?' · '+h.name:''}</span><button class="btn ghost" id="ag">← 에이전트</button><button class="btn ghost" id="gs">설정</button></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div></section></div>`;
+const draw=()=>{
+ $('#mmt').innerHTML=MMT.map(([k,t])=>`<button data-k="${k}" class="${k===pk?'on':''}">${t}</button>`).join('');
+ const card=x=>{const m=x.m,can=x.f==='ok'||(x.f==='low'&&h.ok);
+  const tags=(x.c?'<i class="mdt ok">설치됨</i>':x.f==='no'?'<i class="mdt">이 기기에선 어려움</i>':x.f==='low'?'<i class="mdt">사양 부족할 수 있음</i>':'')+(m.best&&!x.c&&can?'<i class="mdt">추천</i>':'');
+  return `<div class="mdc"><div class="mdct"><b>${m.name}</b>${tags}</div><div class="mdcm">${m.grp?m.grp+' · ':''}${fmt(m.gb)}${m.lang?' · '+m.lang:''}</div><p class="mdcd">${m.desc||''}</p>${can?`<div class="mdca"><button class="btn ghost ac" data-k="${m.kind}">체험</button></div>`:''}</div>`};
+ const sort=a=>a.slice().sort((p,q)=>(p.m.pri||0)-(q.m.pri||0));let t='';
+ if(pk==='all'){for(const k of ['chat','image','tool','sub']){const a=sort(rows.filter(x=>x.m.kind===k));if(a.length)t+=`<div class="mdh">${TITLES[k]}</div><div class="mdg">${a.map(card).join('')}</div>`}}
+ else t=`<div class="mdg">${sort(rows.filter(x=>x.m.kind===pk)).map(card).join('')}</div>`;
+ $('#mml').innerHTML=t};
+draw();
+$('#mmt').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;pk=b.dataset.k;draw()};
+$('#mml').onclick=e=>{const b=e.target.closest('button[data-k]');if(b)pick(b.dataset.k)};
+$('#gs').onclick=settings;
 $('#ag').onclick=()=>{location.href='./'};
 }
 function settings(){ // 설정 화면
