@@ -528,3 +528,8 @@ body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe
 .pgg{margin-top:4px}.pgc{text-align:left;font:inherit;color:var(--tx);cursor:pointer;border:0;gap:4px;transition:box-shadow .15s}.pgc:hover{box-shadow:0 0 0 1px var(--ac)}.pgc b{font-size:15px}.pgi{display:inline-flex;width:36px;height:36px;border-radius:10px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--tx);margin-bottom:6px}.pgc .mdcd{color:var(--sub);flex:0}
 @media(max-width:700px){.pg{padding:10px 14px 14px}}
 .pg .pgw{background:var(--card)!important}.pg .pgc{min-height:0!important;height:auto!important;gap:2px}.pg .pgc b{margin:0}
+
+.pg{max-width:none!important;margin:0!important;padding:12px 26px 18px!important}.pg .mms{color:var(--sub);font-size:13px}.pg .lbt{display:flex}
+.pg .pgw{margin:0 0 20px!important}.pg button.mdc{text-align:left;font:inherit;color:var(--tx);border:0;cursor:pointer;align-items:stretch}.pg button.mdc:hover{box-shadow:0 0 0 1px var(--ac)}
+@media(max-width:700px){.pg{padding:10px 14px 14px!important}}
+#app:has(.pg){max-width:none!important;padding:0!important}
