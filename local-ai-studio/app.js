@@ -123,14 +123,16 @@ const draw=()=>{
  $('#mmt').innerHTML=MMT.map(([k,t])=>`<button data-k="${k}" class="${k===pk?'on':''}">${t}</button>`).join('');
  const card=x=>{const m=x.m,can=x.f==='ok'||(x.f==='low'&&h.ok);
   const tags=(x.c?'<i class="mdt ok">설치됨</i>':x.f==='no'?'<i class="mdt">이 기기에선 어려움</i>':x.f==='low'?'<i class="mdt">사양 부족할 수 있음</i>':'')+(m.best&&!x.c&&can?'<i class="mdt">추천</i>':'');
-  return `<div class="mdc"><div class="mdct"><b>${m.name}</b>${tags}</div><div class="mdcm">${m.grp?m.grp+' · ':''}${fmt(m.gb)}${m.lang?' · '+m.lang:''}</div><p class="mdcd">${m.desc||''}</p>${can?`<div class="mdca"><button class="btn ghost ac" data-k="${m.kind}">체험</button></div>`:''}</div>`};
+  return `<div class="mdc"><div class="mdct"><b>${m.name}</b>${tags}</div><div class="mdcm">${m.grp?m.grp+' · ':''}${fmt(m.gb)}${m.lang?' · '+m.lang:''}</div><p class="mdcd">${m.desc||''}</p>${can?`<div class="mdca"><button class="btn ghost ac" data-id="${m.id}">체험</button></div>`:''}</div>`};
  const sort=a=>a.slice().sort((p,q)=>(p.m.pri||0)-(q.m.pri||0));let t='';
  if(pk==='all'||pk==='have'){for(const k of ['chat','image','tool','sub']){const a=sort(rows.filter(x=>x.m.kind===k&&(pk==='all'||x.c)));if(a.length)t+=`<div class="mdh">${TITLES[k]}</div><div class="mdg">${a.map(card).join('')}</div>`}if(!t)t='<div class="lbe">설치된 모델이 없어요<small>모두 탭에서 필요한 모델을 받아 보세요</small></div>'}
  else t=`<div class="mdg">${sort(rows.filter(x=>x.m.kind===pk)).map(card).join('')}</div>`;
  $('#mml').innerHTML=t};
 draw();
 $('#mmt').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;pk=b.dataset.k;draw()};
-$('#mml').onclick=e=>{const b=e.target.closest('button[data-k]');if(b)pick(b.dataset.k)};
+$('#mml').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id);
+if(!h.ok&&!m.cpu)return alert('WebGPU를 사용할 수 없어 실행할 수 없습니다.');
+if(fit(m)!=='ok'&&!confirm('이 컴퓨터에서는 실행이 어려울 수 있습니다. 계속할까요?'))return;st.kind=m.kind;load(m)};
 $('#gs').onclick=settings;
 $('#ag').onclick=()=>{location.href='./'};
 }
