@@ -27,6 +27,11 @@ const MODELS=[
 {id:'whisper-small',kind:'sub',engine:'asr',name:'Whisper Small',repo:'onnx-community/whisper-small',cpu:true,gb:0.25,minBuf:0,lang:'다국어(한국어 양호)',desc:'속도와 정확도의 균형. 한국어는 이 모델부터 권장',best:true,pri:22},
 {id:'whisper-large-v3-turbo',kind:'sub',engine:'asr',name:'Whisper Large v3 Turbo',repo:'onnx-community/whisper-large-v3-turbo',gb:1,minBuf:2,lang:'다국어(한국어 우수)',desc:'가장 정확. WebGPU 필요, 첫 다운로드가 큼',pri:23}
 ];
+const CUK='lais_custom_models';
+const customList=()=>{try{return JSON.parse(localStorage.getItem(CUK))||[]}catch(e){return[]}};
+const saveCustom=()=>{try{localStorage.setItem(CUK,JSON.stringify(MODELS.filter(m=>m.custom)))}catch(e){}};
+for(const m of customList())if(!MODELS.some(x=>x.id===m.id))MODELS.push(m);
+
 const $=(s,r=document)=>r.querySelector(s);const app=$('#app');
 const st={hw:null,kind:null,model:null,worker:null,tw:null,flt:new Set(),files:{},rows:{},hist:[],gal:[],tgal:[],busy:false,sys:'',max:1024,maxUser:false};
 st.pm=(()=>{try{const v=localStorage.getItem('lais_safe');return v==='0'?0:v==='2'?2:1}catch(e){return 1}})(); // 과부하 방지 단계: 0 끔 / 1 자동(기본) / 2 안전
@@ -683,7 +688,7 @@ lb.querySelectorAll('.lbv2 button').forEach(b=>b.onclick=()=>{lbv=b.dataset.v;lb
 
 // ---------- 모델 관리: 받은 모델 보기 · 받기 · 삭제 · 대화 모델 바꾸기 ----------
 const mm=document.createElement('section');mm.className='mdp';mm.id='mm';
-mm.innerHTML='<div class="lbi"><div class="lbh"><button class="btn ghost" id="mmb" aria-label="채팅 목록">☰</button><h2>모델 관리</h2><span class="grow"></span><span class="mms" id="mms"></span></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div>';
+mm.innerHTML='<div class="lbi"><div class="lbh"><button class="btn ghost" id="mmb" aria-label="채팅 목록">☰</button><h2>모델 관리</h2><span class="grow"></span><span class="mms" id="mms"></span><button class="btn ghost" id="mma">＋ 모델 추가</button></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div>';
 $('.ag').append(mm);
 let mmk='all',mmn=0;
 const MMT=[['all','모두'],['have','설치됨'],['chat','대화'],['image','이미지 생성'],['tool','이미지 처리'],['sub','자막 추출']];
@@ -696,7 +701,8 @@ async function drawMM(){const n=++mmn,urls=await cacheUrls(),cur=chatModel(),row
  const card=x=>{const m=x.m,can=x.f==='ok'||(x.f==='low'&&st.hw.ok),use=cur&&cur.id===m.id;
   const tags=(x.c?'<i class="mdt ok">설치됨</i>':x.f==='no'?'<i class="mdt">이 기기에선 어려움</i>':x.f==='low'?'<i class="mdt">사양 부족할 수 있음</i>':'')+(use?'<i class="mdt ac">사용 중</i>':'')+(m.best&&!x.c&&can?'<i class="mdt">추천</i>':'');
   const act=x.c?(m.kind==='chat'&&!use?`<button class="btn ghost" data-a="use" data-id="${m.id}">사용</button>`:'')+`<button class="btn ghost bad" data-a="rm" data-id="${m.id}">삭제</button>`:can?`<button class="btn ghost ac" data-a="dl" data-id="${m.id}">받기</button>`:'';
-  return `<div class="mdc"><div class="mdct"><b>${m.name}</b>${tags}</div><div class="mdcm">${m.grp?m.grp+' · ':''}${fmt(m.gb)}${m.lang?' · '+m.lang:''}</div><p class="mdcd">${m.desc||''}</p>${act?`<div class="mdca">${act}</div>`:''}</div>`};
+  const act2=act+(m.custom&&!x.c?`<button class="btn ghost bad" data-a="fg" data-id="${m.id}">목록에서 제거</button>`:'');
+  return `<div class="mdc"><div class="mdct"><b>${m.name}</b>${tags}</div><div class="mdcm">${m.grp?m.grp+' · ':''}${fmt(m.gb)}${m.lang?' · '+m.lang:''}</div><p class="mdcd">${m.desc||''}</p>${act2?`<div class="mdca">${act2}</div>`:''}</div>`};
  const sort=a=>a.slice().sort((p,q)=>(p.m.pri||0)-(q.m.pri||0));
  let h='';
  if(mmk==='all'||mmk==='have'){for(const k of ['chat','image','tool','sub']){const a=sort(rows.filter(x=>x.m.kind===k&&(mmk==='all'||x.c)));if(a.length)h+=`<div class="mdh">${TITLES[k]}</div><div class="mdg">${a.map(card).join('')}</div>`}
@@ -705,11 +711,29 @@ async function drawMM(){const n=++mmn,urls=await cacheUrls(),cur=chatModel(),row
  $('#mml').innerHTML=h}
 function closeMM(){$('.ag').classList.remove('mmv');$('#nmm').classList.remove('on')}
 function showMM(){$('.ag').classList.remove('lbv');$('#nl').classList.remove('on');$('.ag').classList.add('mmv');$('#nmm').classList.add('on');$('#as').classList.remove('on');$('#mml').innerHTML='<div class="lbe">불러오는 중…</div>';drawMM()}
+
+$('#mma').onclick=()=>{const d=document.createElement('dialog');d.className='mdl';d.style.cssText+=';max-width:520px;height:auto;min-height:0';
+d.innerHTML='<div class="mh sh"><b class="grow">모델 직접 추가</b><button class="xb" aria-label="닫기">✕</button></div><div class="mbody" style="padding:4px 22px 22px"><div class="sub" style="margin:6px 0 12px">Hugging Face의 대화용 ONNX 모델 주소를 넣으세요. transformers.js로 돌아가는 모델만 쓸 수 있어요.<br>예) onnx-community/Qwen3-1.7B-ONNX</div><input id="cmr" type="text" placeholder="사용자/저장소 이름" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box"><div class="sub" id="cms" style="margin-top:10px;min-height:20px"></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="cmg">확인하고 추가</button></div></div>';
+document.body.append(d);d.querySelector('.xb').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();const msg=t=>d.querySelector('#cms').textContent=t;
+d.querySelector('#cmg').onclick=async()=>{const repo=d.querySelector('#cmr').value.trim().replace(/^https?:\/\/huggingface\.co\//,'').replace(/\/+$/,'');if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return msg('주소 형식이 맞지 않아요 (사용자/저장소)');
+if(MODELS.some(x=>x.repo===repo))return msg('이미 목록에 있는 모델이에요');
+const bt=d.querySelector('#cmg');bt.disabled=true;msg('확인하는 중…');
+try{const r=await fetch(`https://huggingface.co/api/models/${repo}?blobs=true`);if(!r.ok)throw new Error(r.status===404?'저장소를 찾을 수 없어요':'불러오지 못했어요 ('+r.status+')');
+const j=await r.json(),fs=j.siblings||[],has=n=>fs.some(f=>f.rfilename===n);
+if(!has('config.json')||!has('tokenizer.json'))throw new Error('config.json / tokenizer.json이 없어요. 대화용 ONNX 모델이 아닌 것 같아요');
+const dt=['q4f16','q4','fp16'].find(t=>fs.some(f=>f.rfilename.startsWith('onnx/model_'+t+'.onnx')));
+if(!dt)throw new Error('onnx 폴더에 q4f16 · q4 · fp16 모델 파일이 없어요');
+const sz=fs.filter(f=>f.rfilename.startsWith('onnx/model_'+dt+'.onnx')).reduce((a,f)=>a+(f.size||0),0)/2**30,gb=Math.max(.1,Math.round(sz*10)/10);
+const nm=repo.split('/')[1].replace(/-?ONNX(-OPT)?$/i,'').replace(/[-_]+/g,' ').trim()||repo;
+const m={id:'u-'+repo.toLowerCase().replace(/[^a-z0-9]+/g,'-'),kind:'chat',custom:true,name:nm,repo,dtype:dt,gb,minBuf:gb>2?2:1,lang:'직접 추가',desc:'직접 추가한 모델 · '+repo,pri:90};
+MODELS.push(m);saveCustom();d.close();mmk='chat';drawMM()}catch(e){msg(String(e.message||e));bt.disabled=false}};
+d.querySelector('#cmr').onkeydown=e=>{if(e.key==='Enter')d.querySelector('#cmg').click()}};
 $('#nmm').onclick=()=>$('.ag').classList.contains('mmv')?closeMM():showMM();$('#mmb').onclick=()=>$('#as').classList.toggle('on');
 $('#mmt').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;mmk=b.dataset.k;drawMM()};
 $('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!m)return;
  const k=m.kind==='chat'?'c':'x';
  if(a==='use'){setModel(m);drawMM();return}
+ if(a==='fg'){if(!confirm(`'${m.name}'을(를) 목록에서 제거할까요?`))return;MODELS.splice(MODELS.indexOf(m),1);saveCustom();drawMM();return}
  if(busy){alert('답변하는 중에는 모델을 받거나 지울 수 없어요. 끝난 뒤에 다시 눌러 주세요.');return}
  if(a==='dl'){const was=W[k+'m']===m;await pickDl(m,true);if(!was&&W[k+'m']===m){try{W[k].terminate()}catch(_){}W[k]=null;W[k+'m']=null} // 받기만 하고 메모리에는 올려 두지 않음
   drawModels();drawMM();return}
