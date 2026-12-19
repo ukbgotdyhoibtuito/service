@@ -514,3 +514,10 @@ body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe
 /* 떠 있는 카드형 사이드바 → 고정(플랫) 사이드바 */
 @media(min-width:701px){.as{margin:0!important;border-radius:0!important;box-shadow:none!important;border-right:1px solid var(--ln);background:color-mix(in srgb,var(--tx) 3%,var(--bg))!important;width:268px}}
 #mma{height:32px;min-height:0;padding:0 14px;font-size:13px;font-weight:500;border-radius:8px;white-space:nowrap}
+
+dialog.mda{width:min(92vw,440px)!important;height:fit-content!important;max-height:none!important;padding:24px!important;border:0;border-radius:20px!important;background:var(--bg);color:var(--tx);box-shadow:0 20px 60px rgba(0,0,0,.28)}
+dialog.mda::backdrop{background:rgba(0,0,0,.4)}
+.mda h3{margin:0 0 6px;font-size:18px;font-weight:700}.mda p{margin:0 0 16px;font-size:13.5px;color:var(--sub)}
+.mda input{width:100%;box-sizing:border-box;height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;outline:0}.mda input:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.mda .cms{min-height:20px;margin-top:10px;font-size:13px;color:var(--sub)}
+.mda .mdb{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.mda .mdb .btn{height:38px;min-height:0;padding:0 18px;border-radius:10px;font-size:14px}

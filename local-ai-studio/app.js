@@ -717,9 +717,9 @@ async function drawMM(){const n=++mmn,urls=await cacheUrls(),cur=chatModel(),row
 function closeMM(){$('.ag').classList.remove('mmv');$('#nmm').classList.remove('on')}
 function showMM(){$('.ag').classList.remove('lbv');$('#nl').classList.remove('on');$('.ag').classList.add('mmv');$('#nmm').classList.add('on');$('#as').classList.remove('on');$('#mml').innerHTML='<div class="lbe">불러오는 중…</div>';drawMM()}
 
-$('#mma').onclick=()=>{const d=document.createElement('dialog');d.className='mdl';d.style.cssText+=';max-width:520px;height:auto;min-height:0';
-d.innerHTML='<div class="mh sh"><b class="grow">모델 직접 추가</b><button class="xb" aria-label="닫기">✕</button></div><div class="mbody" style="padding:4px 22px 22px"><div class="sub" style="margin:6px 0 12px">Hugging Face의 대화용 ONNX 모델 주소 (예: onnx-community/Qwen3-1.7B-ONNX)</div><input id="cmr" type="text" placeholder="사용자/저장소 이름" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box"><div class="sub" id="cms" style="margin-top:10px;min-height:20px"></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="cmg">확인하고 추가</button></div></div>';
-document.body.append(d);d.querySelector('.xb').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();const msg=t=>d.querySelector('#cms').textContent=t;
+$('#mma').onclick=()=>{const d=document.createElement('dialog');d.className='mda';
+d.innerHTML='<h3>모델 직접 추가</h3><p>Hugging Face의 대화용 ONNX 모델 주소를 입력하세요.</p><input id="cmr" type="text" placeholder="onnx-community/Qwen3-1.7B-ONNX" autocomplete="off" spellcheck="false"><div class="cms" id="cms"></div><div class="mdb"><button class="btn ghost" id="cmx">취소</button><button class="btn" id="cmg">추가</button></div>';
+document.body.append(d);d.querySelector('#cmx').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();const msg=t=>d.querySelector('#cms').textContent=t;
 d.querySelector('#cmg').onclick=async()=>{const repo=d.querySelector('#cmr').value.trim().replace(/^https?:\/\/huggingface\.co\//,'').replace(/\/+$/,'');if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return msg('주소 형식이 맞지 않아요 (사용자/저장소)');
 if(MODELS.some(x=>x.repo===repo))return msg('이미 목록에 있는 모델이에요');
 const bt=d.querySelector('#cmg');bt.disabled=true;msg('확인하는 중…');
