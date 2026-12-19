@@ -247,7 +247,7 @@ else{secH(body,'대화');
 const sd=document.createElement('div');sd.className='sub';sd.textContent='비워 두면 모델이 아무 지침 없이 그대로 답해요.';body.append(sd);
 const ta=document.createElement('textarea');ta.className='cta';ta.rows=5;ta.placeholder='시스템 프롬프트';ta.value=st.sys;ta.oninput=()=>{st.sys=ta.value;clearTimeout(ct);ct=setTimeout(count,150)};body.append(ta);
 const n=document.createElement('input');n.type='number';n.min=64;n.max=8192;n.step=64;n.value=st.max;n.onchange=()=>{st.maxUser=true;st.max=Math.min(8192,Math.max(64,+n.value||1024))};
-body.append(fld('최대 답변 길이','토큰 수 · 기기에 맞춰 자동 설정돼요',n))}};
+body.append(fld('최대 답변 길이','',n))}};
 draw();dl.querySelector('.xb').onclick=()=>dl.close();dl.onclose=()=>dl.remove();dl.showModal()}
 function idle({data:d}){if(d.type==='cnt')tk(d.n)}
 function tk(n){const c=st.model.ctx||4096,r=n/c;$('#tkn').textContent=`현재 사용 중 ${n.toLocaleString()} 토큰 / 기준 ${c.toLocaleString()}`;const b=$('#tkb');b.style.width=Math.min(100,r*100)+'%';b.style.background=r>.95?'var(--bad)':r>.8?'var(--warn)':'var(--ac)'}
@@ -333,7 +333,7 @@ app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳
 <section class="am"><div class="top" style="margin-bottom:2px"><button class="btn ghost" id="mb" aria-label="채팅 목록">☰</button><select id="ms" title="대화 모델 바꾸기"></select><b id="ct" hidden></b><span class="grow"></span><button class="btn ghost" id="ic" title="시크릿 채팅"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11a7 7 0 0114 0v10l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/></svg></button></div>
 <div id="msgs"></div><div class="sj"><button id="sj" hidden title="맨 아래로" aria-label="맨 아래로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div><div id="pe" class="row" style="flex-wrap:wrap;gap:6px"></div>
 <div class="comp"><button class="circ" id="pa" title="파일 첨부 (이미지·오디오·영상·텍스트·PDF)" style="background:var(--bg);color:var(--tx);border:1px solid var(--ln)">＋</button><textarea id="in" rows="1" placeholder="메시지를 입력하세요"></textarea><button class="thk" id="tk2" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div>
-<div class="disc">Local AI Studio의 AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.<br><span class="d2">모델 다운로드 외에는 모든 처리가 내 컴퓨터 안에서 이뤄져요.</span></div>
+<div class="disc">AI는 실수할 수 있어요. 모든 처리는 내 컴퓨터 안에서 이뤄져요.</div>
 <input type="file" id="fi" accept="image/*,audio/*,video/*,application/pdf,.pdf,text/*,.txt,.md,.csv,.tsv,.json,.srt,.vtt,.log,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.ini,.toml,.java,.c,.cpp,.h,.cs,.go,.rs,.sh,.sql,.kt,.swift,.php,.rb" multiple hidden></section></div>`;
 const box=$('#msgs'),sb=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<90)box.scrollTop=1e9},put=(c,t)=>{const d=document.createElement('div');d.className=c;if(t!=null)d.textContent=t;box.append(d);sb();return d};
 $('#ncl').onclick=()=>{location.href='playground.html'};$('#mb').onclick=()=>$('#as').classList.toggle('on');
@@ -375,18 +375,18 @@ function tgRow(lab,sub,on,fn,dis){const l=document.createElement('label');l.clas
 const pickPhoto=()=>{const fi=document.createElement('input');fi.type='file';fi.accept='image/png,image/jpeg,image/webp';fi.onchange=async()=>{const f0=fi.files[0];if(!f0)return;if(f0.size>1e7){q('#mm').textContent='사진은 10MB 이하만 가능해요';return}
 try{const im=await imgOf(f0),c=document.createElement('canvas');c.width=c.height=128;const sz=Math.min(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,(im.naturalWidth-sz)/2,(im.naturalHeight-sz)/2,sz,sz,0,0,128,128);try{localStorage.setItem(PHK,c.toDataURL('image/jpeg',.85))}catch(e){}drawMe();draw()}catch(e){q('#mm').textContent='사진을 읽을 수 없어요'}};fi.click()};
 function tabGen(b){secH(b,'프로필');b.lastChild.style.marginTop='4px';
-const av=document.createElement('button');av.className='avb';av.innerHTML=avHtml(40);av.title='눌러서 사진 바꾸기';av.onclick=pickPhoto;b.append(fld('사진','눌러서 바꿔요. 정사각형으로 잘라 이 브라우저에만 저장해요',av));
-const nm=document.createElement('input');nm.type='text';nm.maxLength=20;nm.placeholder='예) 민수';nm.value=PF.name||'';nm.oninput=()=>{PF.name=nm.value;savePf();drawMe()};b.append(fld('호칭','대화에서 AI가 나를 부를 이름',nm));
-b.append(fld('하는 일','설명의 눈높이와 예시를 맞추는 데 참고해요',sel([['','선택 안 함'],...JOBS.map(x=>[x,x])],PF.job||'',v=>{PF.job=v;savePf()})));
+const av=document.createElement('button');av.className='avb';av.innerHTML=avHtml(40);av.title='눌러서 사진 바꾸기';av.onclick=pickPhoto;b.append(fld('사진','',av));
+const nm=document.createElement('input');nm.type='text';nm.maxLength=20;nm.placeholder='예) 민수';nm.value=PF.name||'';nm.oninput=()=>{PF.name=nm.value;savePf();drawMe()};b.append(fld('호칭','AI가 나를 부를 이름',nm));
+b.append(fld('하는 일','',sel([['','선택 안 함'],...JOBS.map(x=>[x,x])],PF.job||'',v=>{PF.job=v;savePf()})));
 }
 function tabGset(b){secH(b,'생성 설정');b.lastChild.style.marginTop='4px';
 const rg=(lab,sub,key,def,min,max,step)=>{const w=document.createElement('div');w.className='rgw';const v=document.createElement('span');v.className='rgv';const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=PF[key]??def;v.textContent=(+i.value).toFixed(2);
 i.oninput=()=>{PF[key]=+i.value;v.textContent=(+i.value).toFixed(2);savePf()};w.append(i,v);b.append(fld(lab,sub,w))};
-rg('Temperature','낮을수록 차분하고 일정해요 · 높을수록 창의적이고 들쭉날쭉해요','temp',.7,0,1.5,.05);
-rg('Top P','다음 단어 후보를 얼마나 넓게 볼지 정해요 · 낮추면 더 안전한 단어만 써요','topp',.9,.1,1,.05);
+rg('Temperature','낮을수록 차분하게, 높을수록 창의적으로','temp',.7,0,1.5,.05);
+rg('Top P','낮추면 더 안전한 단어만 써요','topp',.9,.1,1,.05);
 const n=document.createElement('input');n.type='number';n.min=64;n.max=8192;n.step=64;n.placeholder='자동';n.value=PF.max||'';
 n.onchange=()=>{const x=+n.value;if(!x){delete PF.max;st.maxUser=false}else{PF.max=Math.min(8192,Math.max(64,x));n.value=PF.max;st.maxUser=true;st.max=PF.max}savePf()};
-b.append(fld('최대 답변 길이','토큰 수 · 비워 두면 기기에 맞춰 자동으로 정해요',n));
+b.append(fld('최대 답변 길이','',n));
 const r=document.createElement('button');r.className='btn ghost';r.textContent='기본값으로 되돌리기';r.style.cssText='margin-top:14px;min-height:0;padding:6px 14px;font-size:13px';
 r.onclick=()=>{delete PF.temp;delete PF.topp;delete PF.max;st.maxUser=false;savePf();draw()};b.append(r)}
 function tabLook(b){secH(b,'화면');b.lastChild.style.marginTop='4px';
@@ -398,10 +398,10 @@ b.append(fld('화면 글꼴','',sel(FN,PF.fnt||'',v=>{PF.fnt=v;savePf();applyLoo
 b.append(fld('답변 글꼴','',sel([['','화면 글꼴과 같게'],['serif','명조·세리프'],['mono','고정폭']],PF.rfnt||'',v=>{PF.rfnt=v;savePf();applyLook(PF)})));
 b.append(fld('채팅 너비','',sel([['','좁게'],['1','넓게']],PF.wide?'1':'',v=>{PF.wide=!!v;savePf();fitApp()})))}
 function tabFn(b){secH(b,'기능');b.lastChild.style.marginTop='4px';
-b.append(tgRow('답변 옆 패널 자동 열기','웹 페이지·그림 코드가 나오면 오른쪽 패널을 바로 열어요',!PF.noart,v=>{PF.noart=!v;savePf()}));
+b.append(tgRow('답변 옆 패널 자동 열기','',!PF.noart,v=>{PF.noart=!v;savePf()}));
 let row;row=fld('과부하 방지',PM_SUB[st.pm],sel(PM_NAME.map((n,i)=>[String(i),n]),String(st.pm),v=>{setPm(+v);row.querySelector('.sub').textContent=PM_SUB[+v]}));b.append(row)}
 function tabSk(b){secH(b,'스킬');b.lastChild.style.marginTop='4px';
-const sd=document.createElement('div');sd.className='sub';sd.textContent='클로드와 같은 SKILL.md 형식(맨 위 --- 사이에 name·description, 아래는 마크다운 지침)이에요. AI는 이름·설명만 항상 보고, 맞는 요청일 때만 지침 전체를 읽어요. 이 브라우저에만 저장돼요.';b.append(sd);
+const sd=document.createElement('div');sd.className='sub';sd.textContent='SKILL.md 형식으로 지침을 추가해요.';b.append(sd);
 const dl=(k)=>{const u=URL.createObjectURL(new Blob([skMd(k)],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='SKILL.md';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 if(skEd){const k=skEd==='new'?{name:'',desc:'',ins:'',on:true}:SK.find(x=>x.id===skEd)||{name:'',desc:'',ins:'',on:true};
 const ta=document.createElement('textarea');ta.className='cta';ta.rows=16;ta.maxLength=6000;ta.spellcheck=false;ta.style.cssText+=';font:13px/1.6 ui-monospace,Menlo,Consolas,monospace';
@@ -419,24 +419,24 @@ function tabNoti(b){secH(b,'알림');b.lastChild.style.marginTop='4px';
 b.append(tgRow('작업 완료 알림','다른 탭을 보는 중에 답변·이미지·자막 작업이 끝나면 알려 줘요',PF.noti,async(v,c)=>{if(!v){PF.noti=false;savePf();return}
 if(!window.Notification){c.checked=false;return}const r=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(r==='granted'){PF.noti=true;savePf()}else c.checked=false}))}
 function tabDat(b){secH(b,'내 데이터');b.lastChild.style.marginTop='4px';
-b.append(fld('채팅 내보내기','저장된 채팅을 JSON 파일로 받아요 (시크릿 채팅 제외)',pbtn('내보내기',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S.chats.filter(c=>!c.inc),null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='chats.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)})));
+b.append(fld('채팅 내보내기','',pbtn('내보내기',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(S.chats.filter(c=>!c.inc),null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='chats.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)})));
 const fb=pbtn('확인 중…',async()=>{if(!confirm('도구가 만든 이미지·자막과 올린 문서 파일을 모두 지울까요? 채팅 글은 남아요.'))return;await dbx('readwrite',o=>{o.clear()});for(const k in ATT)delete ATT[k];renderChat();draw()});fb.disabled=true;
-b.append(fld('저장된 파일','생성한 이미지·자막과 올린 문서가 이 브라우저에 보관돼요',fb));
+b.append(fld('저장된 파일','생성한 이미지·자막, 올린 문서',fb));
 dbx('readonly',o=>o.getAll()).then(rows=>{rows=rows||[];const n=rows.reduce((a,r)=>a+((r.blob&&r.blob.size)||0),0);fb.textContent=rows.length?`지우기 (${rows.length}개 · ${kb(n)})`:'없음';fb.disabled=!rows.length});
-b.append(fld('메모리','저장된 메모리를 관리해요',pbtn('관리',()=>{tab='ins';memView=true;draw()})));
-b.append(fld('모든 채팅 삭제','저장된 채팅과 파일을 모두 지워요. 되돌릴 수 없어요',pbtn('삭제',async()=>{if(!confirm('모든 채팅을 삭제할까요? 되돌릴 수 없어요.'))return;S.chats=[];S.cur=null;chat=null;await dbx('readwrite',o=>{o.clear()});for(const k in ATT)delete ATT[k];save();renderChat();drawList();draw()},'del')))}
+b.append(fld('메모리','',pbtn('관리',()=>{tab='ins';memView=true;draw()})));
+b.append(fld('모든 채팅 삭제','되돌릴 수 없어요',pbtn('삭제',async()=>{if(!confirm('모든 채팅을 삭제할까요? 되돌릴 수 없어요.'))return;S.chats=[];S.cur=null;chat=null;await dbx('readwrite',o=>{o.clear()});for(const k in ATT)delete ATT[k];save();renderChat();drawList();draw()},'del')))}
 function tabIns(b){secH(b,'지침');b.lastChild.style.marginTop='4px';
 const sd=document.createElement('div');sd.className='sub';sd.textContent='모든 채팅에서 AI가 따르는 응답 방식이에요. 이 브라우저에만 저장돼요.';b.append(sd);
 const ta=document.createElement('textarea');ta.className='cta';ta.rows=5;ta.maxLength=800;ta.placeholder='예) 설명은 간단명료하게. 항상 존댓말로 답하고, 코드엔 한국어 주석을 달아줘.';ta.value=PF.ins||'';ta.oninput=()=>{PF.ins=ta.value;savePf()};b.append(ta);
-b.append(fld('말투','기본 말투와 분량을 골라요',sel(Object.entries(STY).map(([k,v])=>[k,v[0]]),PF.st||'',v=>{PF.st=v;savePf()})));
+b.append(fld('말투','',sel(Object.entries(STY).map(([k,v])=>[k,v[0]]),PF.st||'',v=>{PF.st=v;savePf()})));
 secH(b,'메모리');
 b.append(tgRow('메모리 사용','대화에서 알게 된 나에 대한 정보를 파일로 정리해 두고 써요',M.on,v=>{M.on=v;mSave();draw()}));
 b.append(tgRow('대화 정보 자동 저장','AI가 대화하다 알게 된 내용을 스스로 저장해요. 끄면 "기억해 줘"라고 직접 말할 때만 저장돼요',M.auto!==false,v=>{M.auto=v;mSave()},!M.on));
 b.append(tgRow('민감한 정보도 메모리에 저장','건강·종교·정치 같은 내용도 AI가 저장하도록 허용해요 (기본 꺼짐)',!!M.sens,v=>{M.sens=v;mSave()},!M.on));
 b.append(fld('저장된 메모리',M.files.length?`${M.files.length}개 파일 · 세부 ${mTotal()}개`:'아직 없어요',pbtn('열기',()=>{memView=true;draw()})));
-b.append(fld('다른 AI에서 가져오기','쓰던 AI가 알려 준 나에 대한 정보를 옮겨 와요',pbtn('가져오기 시작',()=>impPanel(b))));
+b.append(fld('다른 AI에서 가져오기','',pbtn('가져오기 시작',()=>impPanel(b))));
 const ex=pbtn('내보내기',()=>{const u=URL.createObjectURL(memZip()),a=document.createElement('a');a.href=u;a.download='memory.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)});ex.disabled=!M.files.length;
-b.append(fld('메모리 내보내기','마크다운 파일이 담긴 .zip으로 받아요',ex))}
+b.append(fld('메모리 내보내기','',ex))}
 const draw=()=>{const f=cur&&M.files.find(x=>x.id===cur);if(cur&&!f)cur=null;
 q('#mk').style.display=(f||(tab==='ins'&&memView))?'':'none';q('#md').style.display=f?'':'none';q('#mt').textContent=f?'메모리 상세':(tab==='ins'&&memView)?'메모리 관리':'설정';
 q('#mi').placeholder=f?'이 파일에 추가하거나 지울 내용을 알려 주세요':'추가하거나 지울 내용을 알려 주세요 (예: 존댓말로 답해 줘)';body.innerHTML='';
@@ -713,7 +713,7 @@ function closeMM(){$('.ag').classList.remove('mmv');$('#nmm').classList.remove('
 function showMM(){$('.ag').classList.remove('lbv');$('#nl').classList.remove('on');$('.ag').classList.add('mmv');$('#nmm').classList.add('on');$('#as').classList.remove('on');$('#mml').innerHTML='<div class="lbe">불러오는 중…</div>';drawMM()}
 
 $('#mma').onclick=()=>{const d=document.createElement('dialog');d.className='mdl';d.style.cssText+=';max-width:520px;height:auto;min-height:0';
-d.innerHTML='<div class="mh sh"><b class="grow">모델 직접 추가</b><button class="xb" aria-label="닫기">✕</button></div><div class="mbody" style="padding:4px 22px 22px"><div class="sub" style="margin:6px 0 12px">Hugging Face의 대화용 ONNX 모델 주소를 넣으세요. transformers.js로 돌아가는 모델만 쓸 수 있어요.<br>예) onnx-community/Qwen3-1.7B-ONNX</div><input id="cmr" type="text" placeholder="사용자/저장소 이름" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box"><div class="sub" id="cms" style="margin-top:10px;min-height:20px"></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="cmg">확인하고 추가</button></div></div>';
+d.innerHTML='<div class="mh sh"><b class="grow">모델 직접 추가</b><button class="xb" aria-label="닫기">✕</button></div><div class="mbody" style="padding:4px 22px 22px"><div class="sub" style="margin:6px 0 12px">Hugging Face의 대화용 ONNX 모델 주소 (예: onnx-community/Qwen3-1.7B-ONNX)</div><input id="cmr" type="text" placeholder="사용자/저장소 이름" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box"><div class="sub" id="cms" style="margin-top:10px;min-height:20px"></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn" id="cmg">확인하고 추가</button></div></div>';
 document.body.append(d);d.querySelector('.xb').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal();const msg=t=>d.querySelector('#cms').textContent=t;
 d.querySelector('#cmg').onclick=async()=>{const repo=d.querySelector('#cmr').value.trim().replace(/^https?:\/\/huggingface\.co\//,'').replace(/\/+$/,'');if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return msg('주소 형식이 맞지 않아요 (사용자/저장소)');
 if(MODELS.some(x=>x.repo===repo))return msg('이미 목록에 있는 모델이에요');
