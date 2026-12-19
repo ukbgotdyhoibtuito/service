@@ -185,12 +185,10 @@ const PM_NAME=['최고 속도','균형','안정 우선'],PM_SUB=['제한 없이 
 const PM_DESC=['쉬는 시간 없이 최대 속도로 돌려요. 큰 모델이나 긴 작업에서는 기기가 버벅이거나 멈출 수 있어요.',
 '기기 성능과 모델 크기에 맞춰 GPU에 쉬는 틈을 자동으로 줘요. 가벼운 모델은 거의 그대로, 큰 모델만 조금 느려져요.',
 '쉬는 시간을 2배 이상 늘려 가장 안정적으로 돌려요. 발열이 걱정되거나 자꾸 멈출 때 쓰세요. 눈에 띄게 느려져요.'];
-const pmNow=()=>{const h=st.hw||{},g=gapMs(st.model),tn={low:'낮음',mid:'보통',high:'높음'}[h.tier];
-return `이 기기${tn?`(성능 ${tn})`:''}${st.model?` · ${st.model.name}`:''} → ${st.pm===0?'제한 없음':g?`토큰·단계마다 약 ${g}ms 쉬어요`:'쉬는 시간이 거의 필요 없어요'}`};
 function pmUI(box){if(!box)return;
-box.innerHTML=`<div class="row"><b class="grow">🛡️ 과부하 방지</b><span class="sub">속도 ↔ 안정성</span></div>
+box.innerHTML=`<div class="row"><b class="grow">🛡️ 과부하 방지</b></div>
 <div class="pm" role="group" aria-label="과부하 방지 단계">${PM_NAME.map((n,i)=>`<button data-v="${i}" aria-pressed="${st.pm===i}" class="${st.pm===i?'on':''}"><span class="pn">${n}${i===1?'<i>추천</i>':''}</span><span class="sub">${PM_SUB[i]}</span></button>`).join('')}</div>
-<div class="sub" style="margin-top:10px">${PM_DESC[st.pm]}</div><div class="sub" style="margin-top:4px;opacity:.8">${pmNow()}</div>
+<div class="sub" style="margin-top:10px">${PM_DESC[st.pm]}</div>
 <details class="sub" style="margin-top:6px"><summary style="cursor:pointer">자세히 보기</summary><ul style="margin:6px 0 0;padding-left:18px;line-height:1.7"><li>대화와 이미지 생성에서 GPU 연산 사이에 쉬는 시간을 넣어요 (토큰·단계마다).</li><li>쉬는 시간은 기기 성능 등급과 모델 크기로 자동 계산돼요. 모델이 이 기기 권장 크기보다 클수록 길어져요.</li><li>배경 제거·자막 추출 같은 CPU 작업은 스레드 ${cpuThr()}개만 써요 (모델을 불러올 때 적용).</li><li>바꾼 설정은 다음 요청부터 적용돼요.</li></ul></details>`;
 box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{setPm(+b.dataset.v);pmUI(box);const t=$('#pmt');if(t)t.outerHTML=pmTag()})}
 const pmTag=()=>st.safe?`<span class="tag" id="pmt" title="${PM_DESC[st.pm]}">🛡️ ${PM_NAME[st.pm]}</span>`:'<span id="pmt"></span>';
@@ -198,7 +196,7 @@ function head(t,x='',np){return `<div class="top"><button class="btn ghost" id="
 function chat(){
 st.hist=[];if(!st.maxUser)st.max=autoMax(st.model);
 app.innerHTML=head('대화','<button class="btn ghost" id="nw">새 대화</button><button class="btn ghost" id="gr">설정</button>',1)+`<div class="tkw"><div class="sub" id="tkn">토큰 계산 중…</div><div class="bar" style="height:5px;margin:4px 0 8px"><i id="tkb"></i></div></div>
-<div id="msgs" data-rdy="${(st.model.name+' 모델이 준비되었어요.\n아래 입력창에 메시지를 보내 대화해 보세요.').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></div><div class="comp"><textarea id="in" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)"></textarea><button class="thk" id="gtk" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div><div class="disc">AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.</div>`;
+<div id="msgs" data-rdy="${(st.model.name+' 모델이 준비되었어요.\n아래 입력창에 메시지를 보내 대화해 보세요.').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></div><div class="comp"><textarea id="in" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)"></textarea><button class="thk" id="gtk" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div><div class="disc">AI는 실수할 수 있어요.</div>`;
 st.gk=false;st.tc=/^qwen/.test(st.model.id);const gt=()=>st.tc&&st.gk,nt=()=>st.tc?!st.gk:st.model.noThink; // Think 버튼: 에이전트 모드와 같은 방식(Qwen 계열만, 기본 꺼짐)
 $('#gtk').hidden=!st.tc;$('#gtk').onclick=()=>{st.gk=!st.gk;$('#gtk').classList.toggle('on',st.gk);count()};
 $('#bk').onclick=()=>home();$('#gr').onclick=gSet;
@@ -211,7 +209,7 @@ const w=st.worker;
 w.onmessage=({data:d})=>{
 if(d.type==='n'){nn=d.n;sched()}
 else if(d.type==='tok'){acc+=d.t;sched()}
-else if(d.type==='done'){cancelAnimationFrame(rq);lp=0;flush();fin(el);if(d.cut)el.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:6px">※ 최대 답변 길이에 도달해 잘렸습니다. \'계속\'이라고 보내거나 설정에서 길이를 늘려 주세요.</div>');if(g===(st.gen||0))st.hist.push({role:'assistant',content:parse(acc).an}); // 생성 중 '새 대화'를 눌렀다면 이전 답변을 새 대화에 넣지 않음
+else if(d.type==='done'){cancelAnimationFrame(rq);lp=0;flush();fin(el);if(d.cut)el.insertAdjacentHTML('beforeend','<div class="sub" style="margin-top:6px">※ 최대 길이에서 잘렸어요. \'계속\'을 보내 보세요.</div>');if(g===(st.gen||0))st.hist.push({role:'assistant',content:parse(acc).an}); // 생성 중 '새 대화'를 눌렀다면 이전 답변을 새 대화에 넣지 않음
 end()}
 else if(d.type==='err'){cancelAnimationFrame(rq);el.querySelector('.ans').textContent='오류: '+errText(d.msg);if(/GPU 연결이 끊겼/.test(errText(d.msg))){st.hist.pop();$('#msgs').insertAdjacentHTML('beforeend','<div class="sub" style="text-align:center">GPU가 끊겨 이 모델은 다시 불러와야 합니다. 위의 \'← 모델 변경\'을 눌러 주세요.</div>')}end()}};
 w.postMessage({type:'chat',noThink:nt(),max:gt()?Math.min(Math.round(st.max*1.5),3072):st.max,gap:st.safe?gapMs(st.model):0,messages:[...sysM(),...st.hist]})};
@@ -244,7 +242,7 @@ if(tab==='pm'){secH(body,'과부하 방지');
 let row;row=fld('과부하 방지 단계',PM_SUB[st.pm],sel(PM_NAME.map((n,i)=>[String(i),n]),String(st.pm),v=>{setPm(+v);row.querySelector('.sub').textContent=PM_SUB[+v];pd.textContent=PM_DESC[+v];count()}));body.append(row);
 const pd=document.createElement('div');pd.className='sub';pd.style.marginTop='12px';pd.textContent=PM_DESC[st.pm];body.append(pd)}
 else{secH(body,'대화');
-const sd=document.createElement('div');sd.className='sub';sd.textContent='비워 두면 모델이 아무 지침 없이 그대로 답해요.';body.append(sd);
+
 const ta=document.createElement('textarea');ta.className='cta';ta.rows=5;ta.placeholder='시스템 프롬프트';ta.value=st.sys;ta.oninput=()=>{st.sys=ta.value;clearTimeout(ct);ct=setTimeout(count,150)};body.append(ta);
 const n=document.createElement('input');n.type='number';n.min=64;n.max=8192;n.step=64;n.value=st.max;n.onchange=()=>{st.maxUser=true;st.max=Math.min(8192,Math.max(64,+n.value||1024))};
 body.append(fld('최대 답변 길이','',n))}};
@@ -333,7 +331,7 @@ app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳
 <section class="am"><div class="top" style="margin-bottom:2px"><button class="btn ghost" id="mb" aria-label="채팅 목록">☰</button><select id="ms" title="대화 모델 바꾸기"></select><b id="ct" hidden></b><span class="grow"></span><button class="btn ghost" id="ic" title="시크릿 채팅"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11a7 7 0 0114 0v10l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/></svg></button></div>
 <div id="msgs"></div><div class="sj"><button id="sj" hidden title="맨 아래로" aria-label="맨 아래로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div><div id="pe" class="row" style="flex-wrap:wrap;gap:6px"></div>
 <div class="comp"><button class="circ" id="pa" title="파일 첨부 (이미지·오디오·영상·텍스트·PDF)" style="background:var(--bg);color:var(--tx);border:1px solid var(--ln)">＋</button><textarea id="in" rows="1" placeholder="메시지를 입력하세요"></textarea><button class="thk" id="tk2" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div>
-<div class="disc">AI는 실수할 수 있어요. 모든 처리는 내 컴퓨터 안에서 이뤄져요.</div>
+<div class="disc">AI는 실수할 수 있어요.</div>
 <input type="file" id="fi" accept="image/*,audio/*,video/*,application/pdf,.pdf,text/*,.txt,.md,.csv,.tsv,.json,.srt,.vtt,.log,.js,.ts,.py,.html,.css,.xml,.yaml,.yml,.ini,.toml,.java,.c,.cpp,.h,.cs,.go,.rs,.sh,.sql,.kt,.swift,.php,.rb" multiple hidden></section></div>`;
 const box=$('#msgs'),sb=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<90)box.scrollTop=1e9},put=(c,t)=>{const d=document.createElement('div');d.className=c;if(t!=null)d.textContent=t;box.append(d);sb();return d};
 $('#ncl').onclick=()=>{location.href='playground.html'};$('#mb').onclick=()=>$('#as').classList.toggle('on');
@@ -346,7 +344,7 @@ dl.innerHTML=`<div class="mh sh"><button class="btn ghost" id="mk" style="paddin
 document.body.append(dl);const q=s=>dl.querySelector(s),body=q('#mbody');
 const IMP_PROMPT='지금까지 나와의 대화에서 알게 된 나에 대한 정보를 아래 형식 그대로만 출력해 주세요. 인사말·설명 없이 형식만, 한 줄에 한 문장씩, 비밀번호·카드번호·주민번호 같은 민감한 정보는 빼 주세요.\n\n[나] 프로필\n- (이름·직업·사는 곳 등 나에 대한 사실)\n[나] 응답 선호\n- (내가 원하는 말투·답변 방식)\n[영역] 주제 이름\n- (내가 진행 중인 일·공부·관심사. 주제마다 이 블록을 반복)';
 function impPanel(b){if(b.querySelector('.imp'))return;const d=document.createElement('div');d.className='imp';d.style.cssText='margin-top:12px;border:1px solid var(--ln);border-radius:12px;padding:12px;background:var(--sf)';
-d.innerHTML='<b>다른 AI에서 메모리 가져오기</b><div class="sub" style="margin:6px 0">① 아래 프롬프트를 ChatGPT·Gemini 등 기존에 쓰던 AI에게 보내세요. ② 나온 답을 아래 칸에 붙여 넣고 가져오기를 누르세요.</div><textarea readonly rows="5" style="width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--sub);padding:8px;font:12px/1.5 inherit"></textarea><div class="row" style="margin:6px 0 10px;justify-content:flex-end"><button class="btn ghost c1" style="padding:4px 12px;min-height:0;font-size:13px">프롬프트 복사</button></div><textarea class="pa" rows="5" placeholder="[나] 프로필&#10;- ..." style="width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--tx);padding:8px;font:inherit"></textarea><div class="row" style="margin-top:8px;justify-content:flex-end;gap:6px"><button class="btn ghost x1" style="padding:4px 12px;min-height:0;font-size:13px">닫기</button><button class="btn go1" style="padding:4px 14px;min-height:0;font-size:13px">가져오기</button></div><div class="sub res" style="margin-top:6px;text-align:right"></div>';
+d.innerHTML='<b>다른 AI에서 메모리 가져오기</b><div class="sub" style="margin:6px 0">① 프롬프트를 쓰던 AI에 보내고 ② 나온 답을 붙여 넣으세요.</div><textarea readonly rows="5" style="width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--sub);padding:8px;font:12px/1.5 inherit"></textarea><div class="row" style="margin:6px 0 10px;justify-content:flex-end"><button class="btn ghost c1" style="padding:4px 12px;min-height:0;font-size:13px">프롬프트 복사</button></div><textarea class="pa" rows="5" placeholder="[나] 프로필&#10;- ..." style="width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:8px;background:none;color:var(--tx);padding:8px;font:inherit"></textarea><div class="row" style="margin-top:8px;justify-content:flex-end;gap:6px"><button class="btn ghost x1" style="padding:4px 12px;min-height:0;font-size:13px">닫기</button><button class="btn go1" style="padding:4px 14px;min-height:0;font-size:13px">가져오기</button></div><div class="sub res" style="margin-top:6px;text-align:right"></div>';
 d.querySelector('textarea').value=IMP_PROMPT;const c1=d.querySelector('.c1');c1.onclick=async()=>{try{await navigator.clipboard.writeText(IMP_PROMPT);c1.textContent='복사됨'}catch(e){c1.textContent='실패'}setTimeout(()=>{c1.textContent='프롬프트 복사'},1200)};
 d.querySelector('.x1').onclick=()=>d.remove();d.querySelector('.go1').onclick=()=>{const n=mImport(d.querySelector('.pa').value);d.querySelector('.res').textContent=n?`${n}개를 가져왔어요`:'가져올 수 있는 내용이 없었어요 (형식을 확인해 주세요)'};b.append(d);d.scrollIntoView({block:'nearest'})}
 const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -426,7 +424,7 @@ dbx('readonly',o=>o.getAll()).then(rows=>{rows=rows||[];const n=rows.reduce((a,r
 b.append(fld('메모리','',pbtn('관리',()=>{tab='ins';memView=true;draw()})));
 b.append(fld('모든 채팅 삭제','되돌릴 수 없어요',pbtn('삭제',async()=>{if(!confirm('모든 채팅을 삭제할까요? 되돌릴 수 없어요.'))return;S.chats=[];S.cur=null;chat=null;await dbx('readwrite',o=>{o.clear()});for(const k in ATT)delete ATT[k];save();renderChat();drawList();draw()},'del')))}
 function tabIns(b){secH(b,'지침');b.lastChild.style.marginTop='4px';
-const sd=document.createElement('div');sd.className='sub';sd.textContent='모든 채팅에서 AI가 따르는 응답 방식이에요. 이 브라우저에만 저장돼요.';b.append(sd);
+const sd=document.createElement('div');sd.className='sub';sd.textContent='모든 채팅에 적용돼요.';b.append(sd);
 const ta=document.createElement('textarea');ta.className='cta';ta.rows=5;ta.maxLength=800;ta.placeholder='예) 설명은 간단명료하게. 항상 존댓말로 답하고, 코드엔 한국어 주석을 달아줘.';ta.value=PF.ins||'';ta.oninput=()=>{PF.ins=ta.value;savePf()};b.append(ta);
 b.append(fld('말투','',sel(Object.entries(STY).map(([k,v])=>[k,v[0]]),PF.st||'',v=>{PF.st=v;savePf()})));
 secH(b,'메모리');
@@ -620,7 +618,7 @@ ta.querySelector('.tb').append(drawMsg(m));ta.ns=ta.ns||[];const nn=KLN[m.nm];if
 const EXS=[['🎨 이미지 그리기','귀여운 아기 여우가 숲에 있는 그림을 그려줘'],['🌐 웹페이지 만들기','간단한 계산기 웹페이지를 만들어줘'],['💻 내 기기 확인','내 기기 사양을 알려줘'],['✍️ 글 다듬기','내가 쓴 글을 자연스럽게 다듬어줘:\n']];
 function renderChat(){box.innerHTML='';$('#ct').textContent=chat?chat.title:'새 채팅';
 if(chat){ap.hidden=true;for(const m of chat.msgs){if(m.th)box.append(drawTk(m.th,m.ths));if(!m.h)addMsg(m)}addActs()}
-else{box.innerHTML='<div class="empty"><div class="lgo"><i>✳</i> Local AI Studio</div><h2>무엇을 도와드릴까요?</h2>'+(inc()?'<div class="sub" style="margin:-8px 0 14px">👻 시크릿 채팅 — 메모리를 쓰지 않고, 새로고침하면 대화가 사라져요</div>':'')+'<div class="chips">'+EXS.map(x=>'<button class="chip" data-t="'+x[1]+'">'+x[0]+'</button>').join('')+'</div></div>';
+else{box.innerHTML='<div class="empty"><div class="lgo"><i>✳</i> Local AI Studio</div><h2>무엇을 도와드릴까요?</h2>'+(inc()?'<div class="sub" style="margin:-8px 0 14px">👻 시크릿 채팅 · 기록과 메모리를 남기지 않아요</div>':'')+'<div class="chips">'+EXS.map(x=>'<button class="chip" data-t="'+x[1]+'">'+x[0]+'</button>').join('')+'</div></div>';
 box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#in').value=b.dataset.t||b.textContent.replace(/ \(.*\)$/,'');$('#in').focus();$('#in').oninput({target:$('#in')})})}
 box.scrollTop=1e9;drawList();drawModels();drawInc();drawThink()}
 function drawInc(){const b=$('#ic');b.classList.toggle('on',inc());b.style.opacity=inc()?1:.5;b.disabled=!!(chat&&chat.msgs.length);b.title=inc()?'시크릿 채팅 — 메모리를 쓰지 않고, 새로고침하면 대화가 사라져요':'시크릿 채팅으로 시작 (새 채팅에서만 켤 수 있어요)'}
@@ -664,7 +662,7 @@ function lbCard(i){const b=document.createElement('button');b.className='lc '+i.
 function drawLib(){lbo.disconnect();const q=lbq.trim().toLowerCase(),L=LB.filter(i=>(lbk==='all'||i.kind===lbk)&&(!q||(i.name+' '+i.ct).toLowerCase().includes(q))),t=$('#lbt'),g=$('#lbg');
  t.innerHTML='';for(const [k,n] of LBT){const b=document.createElement('button');b.className=k===lbk?'on':'';b.textContent=n;b.onclick=()=>{lbk=k;drawLib()};t.append(b)}
  g.className='lbg '+lbv;g.innerHTML='';
- if(!L.length){g.innerHTML='<div class="lbe">'+(LB.length?'검색 결과가 없어요':'아직 파일이 없어요<small>대화에서 올린 파일과 AI가 만든 이미지·웹페이지가 여기에 모여요</small>')+'</div>';return}
+ if(!L.length){g.innerHTML='<div class="lbe">'+(LB.length?'검색 결과가 없어요':'아직 파일이 없어요<small>대화의 파일과 AI가 만든 결과가 모여요</small>')+'</div>';return}
  for(const i of L){const c=lbCard(i);c._i=i;g.append(c);if(lbv==='grid')lbo.observe(c)}}
 function viewLib(i){const d=document.createElement('dialog'),urls=[];d.className='mdl lbd';
  d.innerHTML='<div class="mh sh"><b class="grow"></b><button class="btn ghost" data-a="dl">다운로드</button>'+(i.kind==='image'||i.type==='doc'?'<button class="btn ghost" data-a="op">새 탭</button>':'')+'<button class="btn ghost" data-a="go">채팅으로</button>'+(i.db?'<button class="btn ghost bad" data-a="rm">삭제</button>':'')+'<button class="btn ghost" data-a="x" aria-label="닫기">✕</button></div><div class="lbdb"></div>';
@@ -765,7 +763,7 @@ if(!cur&&have.length){const h=st.hw||{},b=have.filter(m=>m.gb<=(h.cap||1.5)).pop
 function setModel(m){S.model=m.id;if(chat)chat.model=m.id;save();drawModels();drawThink()}
 // 설치 안 된 대화 모델을 고르면 채팅이 아니라 팝업으로 허락을 묻고 진행 상황도 팝업에 보여 줌 (대화에 끼어들지 않음)
 function pickDl(m,keep){return new Promise(res=>{const dl=document.createElement('dialog');let lock=false;dl.oncancel=e=>{if(lock)e.preventDefault()};
-dl.innerHTML=`<b>모델 다운로드</b><div style="font-weight:600;margin-top:10px"></div><div class="sub" style="margin:6px 0 12px">아직 받지 않은 모델이에요. 내 컴퓨터(브라우저)에 저장되고, 이후엔 인터넷 없이 써요. 중간에 끊겨도 이미 받은 파일은 다시 받지 않아요.</div><div class="pg" hidden><div class="sub pt"></div><div class="bar" style="height:4px;margin:6px 0 0"><i></i></div></div><div class="row pb" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost dn">취소</button><button class="btn dy">다운로드</button></div>`;
+dl.innerHTML=`<b>모델 다운로드</b><div style="font-weight:600;margin-top:10px"></div><div class="sub" style="margin:6px 0 12px">내 컴퓨터에 저장되고, 이후엔 인터넷 없이 써요.</div><div class="pg" hidden><div class="sub pt"></div><div class="bar" style="height:4px;margin:6px 0 0"><i></i></div></div><div class="row pb" style="margin-top:14px;justify-content:flex-end"><button class="btn ghost dn">취소</button><button class="btn dy">다운로드</button></div>`;
 dl.children[1].textContent=m.name+' · '+fmt(m.gb);document.body.append(dl);const q=x=>dl.querySelector(x),fin=v=>{dl.close();dl.remove();res(v)};
 q('.dn').onclick=()=>fin(false);dl.onclose=()=>{if(dl.isConnected)fin(false)};
 q('.dy').onclick=async()=>{if(isMobile&&!confirm(`모바일 환경으로 보여요. 약 ${fmt(m.gb)}를 받습니다. 데이터 요금에 주의하세요. 계속할까요?`))return;
@@ -787,7 +785,7 @@ for(const m of list){const f=fit(m);if(f==='ok'||(f==='low'&&st.hw.ok))ok.push({
 if(!ok.length){put('m a',`${label}에 쓸 수 있는 모델이 이 기기에서는 없어요. (WebGPU가 필요한 모델일 수 있어요)`);return null}
 const good=ok.filter(x=>x.f==='ok').map(x=>x.m),h=st.hw||{};
 const rec=pre&&ok.find(x=>x.m===pre)?pre:label==='대화'?([...good].filter(m=>m.gb<=(h.cap||1.5)).pop()||good[0]):(good.find(m=>m.best)||good[0]||ok[0].m);
-return new Promise(res=>{const d=put('m a card');d.innerHTML=`<b>🔓 모델 다운로드 허락이 필요해요</b><div class="sub" style="margin:4px 0 8px">${label} 모델을 쓰려고 하는데 받아 둔 모델이 없어요. 내 컴퓨터(브라우저)에 저장되고, 이후엔 인터넷 없이 써요. 중간에 끊겨도 이미 받은 파일은 다시 받지 않아요.</div>
+return new Promise(res=>{const d=put('m a card');d.innerHTML=`<b>🔓 모델 다운로드 허락이 필요해요</b><div class="sub" style="margin:4px 0 8px">${label} 모델이 필요해요. 내 컴퓨터에 저장되고, 이후엔 인터넷 없이 써요.</div>
 <select class="dsel" style="width:100%">${ok.map(x=>`<option value="${x.m.id}" ${x.m===rec?'selected':''}>${x.m.name} · ${fmt(x.m.gb)}${x.m===rec?' (추천)':''}${x.f!=='ok'?' · 사양 부족 가능':''}${x.c?' · 저장됨':''}</option>`).join('')}</select>
 <div class="row" style="margin-top:8px"><button class="btn dy">다운로드</button><button class="btn ghost dn">거절</button></div>`;
 const fin=(v,t)=>{d.querySelector('.row').replaceWith(Object.assign(document.createElement('div'),{className:'sub',textContent:t}));d.querySelector('select').disabled=true;res(v)};
@@ -1094,7 +1092,7 @@ else if(d.type==='err'){$('#tm').textContent='오류: '+d.msg;done()}};
 st.worker.postMessage({type:'image',prompt:p,gap:st.safe?gapMs(st.model):0,duty:st.safe?imgDuty(st.model):0})};
 }
 function subView(){
-app.innerHTML=head('자막 추출')+`<div class="card"><b>음성 / 영상 파일</b><div class="sub">mp3 · wav · m4a · mp4 · webm 등. 파일은 이 컴퓨터 밖으로 나가지 않습니다.</div>
+app.innerHTML=head('자막 추출')+`<div class="card"><b>음성 / 영상 파일</b><div class="sub">mp3 · wav · mp4 · webm 등</div>
 <label class="ph drop" id="dz" for="fi" style="margin-top:8px;aspect-ratio:auto;padding:26px 12px">클릭하거나 파일을 끌어다 놓으세요</label>
 <input type="file" id="fi" accept="audio/*,video/*" hidden><div id="pw"></div>
 <div class="row" style="margin-top:10px;flex-wrap:wrap"><select id="lg"><option value="korean">한국어</option><option value="english">영어</option><option value="japanese">일본어</option><option value="chinese">중국어</option><option value="spanish">스페인어</option><option value="french">프랑스어</option><option value="">자동 감지</option></select>
