@@ -216,6 +216,7 @@
 <footer>© 2026 Dutkyobot. All rights reserved.</footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="./device-inspector-core.js"></script>
 <script>
 (function(){
   var AI = {
@@ -327,7 +328,21 @@
       var m = el('button'); m.type = 'button'; m.setAttribute('role','menuitem');
       var dot = el('i'); dot.style.background = AI[k].color;
       m.appendChild(dot); m.appendChild(document.createTextNode(AI[k].name));
-      m.addEventListener('click', function(){ closeMenu(); copyText(p.versions[k], AI[k].name); });
+      m.addEventListener('click', async function(){
+        closeMenu();
+        if(p.id === 'device-inspector'){
+          m.disabled = true;
+          toast('기기 정보를 수집하고 있어요…');
+          try{
+            if(!window.DeviceInspectorCore) throw new Error('기기 정보 수집기를 불러오지 못했어요. 새로고침해 주세요.');
+            var deviceData = await window.DeviceInspectorCore.collect();
+            var target = deviceData.environment === 'Desktop/Workstation' ? 'Desktop PC' : 'Mobile';
+            var ready = p.versions[k].replace('{{DEVICE_DATA}}', JSON.stringify(deviceData)).replace('{{TARGET_ENVIRONMENT}}', target);
+            copyText(ready, AI[k].name);
+          }catch(err){ toast(err && err.message ? err.message : '기기 정보를 수집하지 못했어요.'); }
+          finally{ m.disabled = false; }
+        }else copyText(p.versions[k], AI[k].name);
+      });
       menu.appendChild(m);
     });
     btn.addEventListener('click', function(e){
