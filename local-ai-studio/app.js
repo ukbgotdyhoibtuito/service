@@ -189,7 +189,7 @@ st.model=m;st.files={};st.rows={};killWorker();wake(true);try{navigator.storage&
 
 app.innerHTML=`<div class="top"><h2>${m.name} 준비 중</h2></div><div class="card"><div id="ph">${c?'저장된 모델을 불러오는 중…':'다운로드 중…'}</div>
 <div class="bar" id="br"><i></i></div><div class="sub" id="pf">연결 중…</div><div class="fl" id="fl"></div><div class="row" style="margin-top:12px"><button class="btn ghost" id="cn">취소</button></div></div>`;
-$('#cn').onclick=()=>pick(m.kind);
+$('#cn').onclick=()=>home();
 let tried=0;const alt=m.kind==='chat'&&!m.cls; // 대화 모델은 v4 라이브러리로 먼저 시도하고, 실패하면 v3로 한 번 재시도 (v4 전용 신형 모델은 재시도 없이 원래 오류를 표시)
 const go=lib=>{const w=st.worker=spawn(1);
 w.onerror=e=>fail('Worker 오류: '+(e.message||'불러오기 실패'));
@@ -218,7 +218,7 @@ function errText(m){m=String(m||'');if(m.includes('(상세:'))return m;
 if(/device.*lost|OrtRun|mapAsync|out of memory|OOM|allocation|createBuffer|Failed to allocate/i.test(m))return 'GPU 메모리나 처리 한도를 넘어 GPU 연결이 끊겼습니다. 더 작은 모델을 고르거나, 다른 탭·프로그램을 닫은 뒤 모델을 다시 불러오세요.'+(window.lsThink?' Think를 끄면 줄어들 수 있어요.':'')+(st.pm===2?'':' ‘과부하 방지’를 ‘균형’ 또는 ‘안정 우선’으로 바꾸면 줄어들 수 있어요.')+'\n(상세: '+m.slice(0,160)+')';
 if(/WebGPU|adapter|navigator\.gpu/i.test(m))return 'WebGPU를 사용할 수 없습니다. 최신 Chrome/Edge 데스크톱에서 열어 주세요.\n(상세: '+m.slice(0,160)+')';
 return m}
-function fail(msg){msg=errText(msg);killWorker();app.innerHTML=`<div class="card"><b>오류</b><p class="sub">${msg.replace(/</g,'&lt;')}</p><button class="btn" id="bk">모델 선택으로</button></div>`;$('#bk').onclick=()=>pick(st.kind)}
+function fail(msg){msg=errText(msg);killWorker();app.innerHTML=`<div class="card"><b>오류</b><p class="sub">${msg.replace(/</g,'&lt;')}</p><button class="btn" id="bk">모델 체험으로</button></div>`;$('#bk').onclick=()=>home()}
 const PM_NAME=['최고 속도','균형','안정 우선'],PM_SUB=['제한 없이 최대 속도','기기에 맞춰 자동 조절','느리지만 가장 안정적'];
 const PM_DESC=['쉬는 시간 없이 최대 속도로 돌려요. 큰 모델이나 긴 작업에서는 기기가 버벅이거나 멈출 수 있어요.',
 '기기 성능과 모델 크기에 맞춰 GPU에 쉬는 틈을 자동으로 줘요. 가벼운 모델은 거의 그대로, 큰 모델만 조금 느려져요.',
@@ -239,7 +239,7 @@ app.innerHTML=head('대화','<button class="btn ghost" id="nw">새 대화</butto
 <div id="msgs" data-rdy="${(st.model.name+' 모델이 준비되었어요.\n아래 입력창에 메시지를 보내 대화해 보세요.').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"></div><div class="comp"><textarea id="in" rows="1" placeholder="메시지 입력 (Shift+Enter 줄바꿈)"></textarea><button class="thk" id="gtk" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div><div class="disc">AI도 실수할 수 있어요. 중요한 내용은 꼭 확인해 주세요.</div>`;
 st.gk=false;st.tc=/^qwen/.test(st.model.id);const gt=()=>st.tc&&st.gk,nt=()=>st.tc?!st.gk:st.model.noThink; // Think 버튼: 에이전트 모드와 같은 방식(Qwen 계열만, 기본 꺼짐)
 $('#gtk').hidden=!st.tc;$('#gtk').onclick=()=>{st.gk=!st.gk;$('#gtk').classList.toggle('on',st.gk);count()};
-$('#bk').onclick=()=>pick('chat');$('#gr').onclick=gSet;
+$('#bk').onclick=()=>home();$('#gr').onclick=gSet;
 
 $('#nw').onclick=()=>{if(st.busy)stop();st.gen=(st.gen||0)+1;st.hist=[];$('#msgs').innerHTML='';count()};
 const send=()=>{if(st.busy)return stop();const t=$('#in').value.trim();if(!t)return;$('#in').value='';$('#in').style.height='auto';
@@ -1063,7 +1063,7 @@ app.innerHTML=head('이미지 생성')+`<div class="two">
 <div class="row" style="margin-top:10px"><button class="btn" id="go">이미지 생성</button><button class="btn ghost" id="tr">영어로 번역</button><span class="sub" id="tm"></span></div></div>
 <div class="card ga"><b>이전 이미지</b><div class="gal" id="gl" style="margin-top:8px"></div><div class="sub" id="ge">아직 생성한 이미지가 없습니다</div></div>
 <div class="card ra"><b>생성 결과</b><div class="ph" id="ph">생성된 이미지가 여기에 표시됩니다</div><div class="bar ind" id="gb" style="display:none"><i></i></div><img id="out" alt="" style="display:none"><button class="btn" id="sv" disabled>PNG 저장</button></div></div>`;
-$('#bk').onclick=()=>pick('image');
+$('#bk').onclick=()=>home();
 const show=u=>{$('#out').src=u;$('#out').style.display='block';$('#ph').style.display='none';$('#sv').disabled=false};
 const gal=()=>{$('#gl').innerHTML='';$('#ge').style.display=st.gal.length?'none':'block';st.gal.forEach(u=>{const i=new Image();i.src=u;i.onclick=()=>show(u);$('#gl').append(i)})};gal();
 const rel=msg=>{st.busy=false;$('#go').disabled=$('#tr').disabled=false;$('#tm').textContent=msg};
@@ -1099,7 +1099,7 @@ app.innerHTML=head('자막 추출')+`<div class="card"><b>음성 / 영상 파일
 <button class="btn" id="go" disabled>자막 추출</button><span class="sub" id="tm"></span></div>
 <div class="bar" id="gb" style="display:none"><i></i></div></div>
 <div class="card" id="rs" style="margin-top:12px;display:none"><div class="row" style="flex-wrap:wrap"><button class="btn ghost" id="d1">SRT 저장</button><button class="btn ghost" id="d2">VTT 저장</button><button class="btn ghost" id="d3">타임테이블(TXT) 저장</button><button class="btn ghost" id="d4">타임테이블 복사</button></div><div id="sl" style="margin-top:8px"></div></div>`;
-$('#bk').onclick=()=>pick('sub');
+$('#bk').onclick=()=>home();
 let file=null,mel=null,segs=[],name='subtitle';
 const p2=n=>String(n).padStart(2,'0');
 const tcs=(t,sp)=>{t=Math.max(0,t);const h=Math.floor(t/3600),mi=Math.floor(t%3600/60),sc=Math.floor(t%60),ms=Math.min(999,Math.round((t-Math.floor(t))*1000));return p2(h)+':'+p2(mi)+':'+p2(sc)+sp+String(ms).padStart(3,'0')};
@@ -1155,7 +1155,7 @@ app.innerHTML=head(lab)+`<div class="two">
 <div class="row" style="margin-top:10px"><button class="btn" id="go" disabled>${lab}</button><span class="sub" id="tm"></span></div></div>
 <div class="card ga"><b>이전 결과</b><div class="gal" id="gl" style="margin-top:8px"></div><div class="sub" id="ge">아직 처리한 이미지가 없습니다</div></div>
 <div class="card ra"><b>처리 결과</b><div class="ph" id="rph">처리된 이미지가 여기에 표시됩니다</div><div class="bar ind" id="gb" style="display:none"><i></i></div><img id="out" alt="" style="display:none"><button class="btn" id="sv" disabled>PNG 저장</button></div></div>`;
-$('#bk').onclick=()=>pick('tool');
+$('#bk').onclick=()=>home();
 let src=null;
 const show=(u,b)=>{$('#out').classList.toggle('chk',b);$('#out').src=u;$('#out').style.display='block';$('#rph').style.display='none';$('#sv').disabled=false};
 const gal=()=>{$('#gl').innerHTML='';$('#ge').style.display=st.tgal.length?'none':'block';
