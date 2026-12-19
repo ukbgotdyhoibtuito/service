@@ -508,3 +508,5 @@ body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe
 #app:not(:has(.ag)) .tag.warn,#app:not(:has(.ag)) .tag.bad{color:var(--sub);background:color-mix(in srgb,var(--tx) 8%,transparent)}
 #app:not(:has(.ag)) .tag.rec{color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
 #app:not(:has(.ag)) .card.model.rec{background:var(--card);box-shadow:0 0 0 1px var(--ac)}
+
+.rgw{display:flex;align-items:center;gap:10px;flex:none}.rgw input[type=range]{width:150px;accent-color:var(--ac)}.rgv{min-width:34px;text-align:right;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}

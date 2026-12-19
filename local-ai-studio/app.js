@@ -320,7 +320,7 @@ const RE_FOR=/잊어\s?(?:줘|주세요|버려|라|봐)|잊어\s*[.!~]*$|잊으�
 const RE_JUNK=/(^|\s)(줘|주세요|둬|놔|좀|꼭|이거|이건|이것도|그거|그건)(?=\s|[.!?~]|$)/g;
 window.agClean=()=>{for(const k in ATT){try{URL.revokeObjectURL(ATT[k].url)}catch(e){}}for(const k of ['c','x']){if(W[k]){try{W[k].terminate()}catch(e){}W[k]=null;W[k+'m']=null}}busy=false;wake(false);app.style.maxWidth='';app.style.padding='';app.style.removeProperty('--cw');window.agClean=null};
 const PF=(()=>{try{return JSON.parse(localStorage.getItem('lais_agent_prefs'))||{}}catch(e){return{}}})();
-const savePf=()=>{try{localStorage.setItem('lais_agent_prefs',JSON.stringify(PF))}catch(e){}};
+const savePf=()=>{try{localStorage.setItem('lais_agent_prefs',JSON.stringify(PF))}catch(e){}};if(PF.max){st.maxUser=true;st.max=PF.max}
 const PHK='lais_agent_photo';
 const fitApp=()=>{app.style.maxWidth='none';app.style.padding='0';app.style.setProperty('--cw',PF.wide?'980px':'760px')};fitApp();applyLook(PF);
 // ---------- 화면 ----------
@@ -355,6 +355,7 @@ for(const f of M.files)fs.push({name:`memory/${f.sec==='me'?'me':'areas'}/${fn(f
 fs.unshift({name:'memory/MEMORY.md',data:enc.encode('# 메모리\n\n'+M.files.map(f=>`- [${f.name}](${f.sec==='me'?'me':'areas'}/${fn(f.name)}.md) — ${mSum(f)}`).join('\n')+'\n')});return zipOf(fs)}
 const TABS=[['gen','내 정보','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','프로필 사진 이름 호칭 직업'],
 ['look','화면','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>','테마 다크 라이트 글꼴 너비'],
+['gset','생성 설정','<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','temperature 창의성 다양성 top_p 답변 길이 최대 토큰 무작위'],
 ['ins','에이전트 설정','<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>','지침 말투 스타일 메모리 기억 가져오기 내보내기'],
 ['sk','스킬','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>','스킬 지침 재사용 능력 프리셋'],
 ['fn','기능','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/>','과부하 성능 아티팩트 패널 자동'],
@@ -373,6 +374,16 @@ const av=document.createElement('button');av.className='avb';av.innerHTML=avHtml
 const nm=document.createElement('input');nm.type='text';nm.maxLength=20;nm.placeholder='예) 민수';nm.value=PF.name||'';nm.oninput=()=>{PF.name=nm.value;savePf();drawMe()};b.append(fld('호칭','대화에서 AI가 나를 부를 이름',nm));
 b.append(fld('하는 일','설명의 눈높이와 예시를 맞추는 데 참고해요',sel([['','선택 안 함'],...JOBS.map(x=>[x,x])],PF.job||'',v=>{PF.job=v;savePf()})));
 }
+function tabGset(b){secH(b,'생성 설정');b.lastChild.style.marginTop='4px';
+const rg=(lab,sub,key,def,min,max,step)=>{const w=document.createElement('div');w.className='rgw';const v=document.createElement('span');v.className='rgv';const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=PF[key]??def;v.textContent=(+i.value).toFixed(2);
+i.oninput=()=>{PF[key]=+i.value;v.textContent=(+i.value).toFixed(2);savePf()};w.append(i,v);b.append(fld(lab,sub,w))};
+rg('Temperature','낮을수록 차분하고 일정해요 · 높을수록 창의적이고 들쭉날쭉해요','temp',.7,0,1.5,.05);
+rg('Top P','다음 단어 후보를 얼마나 넓게 볼지 정해요 · 낮추면 더 안전한 단어만 써요','topp',.9,.1,1,.05);
+const n=document.createElement('input');n.type='number';n.min=64;n.max=8192;n.step=64;n.placeholder='자동';n.value=PF.max||'';
+n.onchange=()=>{const x=+n.value;if(!x){delete PF.max;st.maxUser=false}else{PF.max=Math.min(8192,Math.max(64,x));n.value=PF.max;st.maxUser=true;st.max=PF.max}savePf()};
+b.append(fld('최대 답변 길이','토큰 수 · 비워 두면 기기에 맞춰 자동으로 정해요',n));
+const r=document.createElement('button');r.className='btn ghost';r.textContent='기본값으로 되돌리기';r.style.cssText='margin-top:14px;min-height:0;padding:6px 14px;font-size:13px';
+r.onclick=()=>{delete PF.temp;delete PF.topp;delete PF.max;st.maxUser=false;savePf();draw()};b.append(r)}
 function tabLook(b){secH(b,'화면');b.lastChild.style.marginTop='4px';
 const IC={'':'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',dark:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>'};
 const sg=document.createElement('div');sg.className='seg';sg.innerHTML=Object.entries(IC).map(([k,d])=>`<button data-k="${k}" title="${{'':'시스템',light:'라이트',dark:'다크'}[k]}" class="${(PF.th||'')===k?'on':''}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></button>`).join('');
@@ -439,7 +450,7 @@ if(!lines.length){q('#mm').textContent='"- 내용" 형식의 줄이 하나 이�
 if(f.sec==='area'&&nm){const v=nm.trim().replace(/^(["'])([\s\S]*)\1$/,'$2').replace(/\s+/g,' ').slice(0,20);if(v&&v!==f.name){if(M.files.some(x=>x!==f&&x.sec==='area'&&x.name===v)){q('#mm').textContent='같은 이름의 주제가 이미 있어요';return}f.name=v}}
 const old=new Map(f.det.map(d=>[d.t,d]));f.det=lines.map(l=>old.get(l)||{id:uid(),t:l,at:Date.now(),src:'user'});f.at=Date.now();mSave();draw()}));eb.append(r)};
 showBtn();body.append(eb);return}
-const TB={sk:tabSk,gen:tabGen,look:tabLook,fn:tabFn,noti:tabNoti,dat:tabDat,ins:tabIns};if(tab!=='ins'||!memView){TB[tab](body);return}
+const TB={sk:tabSk,gset:tabGset,gen:tabGen,look:tabLook,fn:tabFn,noti:tabNoti,dat:tabDat,ins:tabIns};if(tab!=='ins'||!memView){TB[tab](body);return}
 const o=document.createElement('div');o.className='sub';o.style.margin='4px 0 12px';o.textContent='AI가 메모리에 저장한 내용이에요. 항목을 눌러 보고 ✕로 지울 수 있어요. 아래 입력칸에 바꿀 내용을 말로 적으면 AI가 고쳐요. (대화 모델이 켜져 있을 때)';body.append(o);
 for(const [sec,lab] of [['me','나'],['area','영역']]){const fs=M.files.filter(x=>x.sec===sec).sort((a,b)=>(sec==='me'?(a.key==='profile'?-1:b.key==='profile'?1:0):0)||a.name.localeCompare(b.name));if(!fs.length)continue;
 const hd=document.createElement('div');hd.className='mh2';hd.textContent=lab;body.append(hd);
@@ -913,7 +924,7 @@ const llm=(w,m,el,sys)=>new Promise((res0,rej0)=>{const ts=Date.now(),tick=setIn
 if(th){if(!tk){tk=drawTk(th,0,1);el.before(tk)}else tk.lastChild.textContent=th;tk.lastChild.scrollTop=1e9}el.style.display=th&&!c?'none':'';
 if(c.includes('<tool>'))waitEl(el,'도구를 고르는 중');else if(c){el._w=null;el.innerHTML=md(c)}else waitEl(el,tm?'생각하는 중':'답변 준비 중');sb()};
 w.onmessage=({data:d})=>{if(d.type==='tok'){if(!t0)t0=Date.now();acc+=d.t;if(!rq)rq=requestAnimationFrame(paint)}else if(d.type==='done'){cancelAnimationFrame(rq);if(tm&&!acc.includes('</think>')&&!m.cls&&acc.indexOf('<think>',7)<0){acc=acc.slice(7);if(tk){tk.remove();tk=null}}const th=thOf(acc),sec=t0?Math.max(1,Math.round((Date.now()-t0)/1000)):0;lastTh={th:th.slice(0,4000),sec};if(th){if(!tk){tk=drawTk(th,sec);el.before(tk)}tk.open=false;tk.firstChild.textContent='생각 '+sec+'초'}el.style.display='';const c0=clean(acc);if(tm&&!c0){const N='생각이 길어져서 답을 쓰기 전에 멈췄어요. Think를 끄거나 질문을 나눠서 다시 시도해 보세요.';el.textContent=N;res(N)}else res(c0)}else if(d.type==='err'){cancelAnimationFrame(rq);rej(new Error(errText(d.msg)))}};
-w.postMessage({type:'chat',noThink:canThink(m)?!think:m.noThink,max:(()=>{const n=st.maxUser?st.max:autoMax(m);return think&&canThink(m)?Math.min(Math.round(n*1.5),3072):n})(),gap:st.safe?gapMs(m):0,vis:m.vis?1:0,images:VIS&&m.vis?VIS.imgs:undefined,messages:[{role:'system',content:sys||sysBase()},...shot(),...history()]})});
+w.postMessage({type:'chat',temp:PF.temp,topp:PF.topp,noThink:canThink(m)?!think:m.noThink,max:(()=>{const n=st.maxUser?st.max:autoMax(m);return think&&canThink(m)?Math.min(Math.round(n*1.5),3072):n})(),gap:st.safe?gapMs(m):0,vis:m.vis?1:0,images:VIS&&m.vis?VIS.imgs:undefined,messages:[{role:'system',content:sys||sysBase()},...shot(),...history()]})});
 // ---------- 대화 진행 ----------
 const toEn=(w,m,t)=>new Promise(res=>{let acc='';w.onmessage=({data:d})=>{if(d.type==='tok')acc+=d.t;else if(d.type==='done')res(clean(acc).replace(/^["'`]+|["'`]+$/g,'').trim());else if(d.type==='err')res('')};
 w.postMessage({type:'chat',noThink:true,max:100,gap:0,messages:[{role:'system',content:'Turn the user\'s request into one short English prompt for an image generator, describing only the picture to draw. Output only the prompt.'},{role:'user',content:t}]})});

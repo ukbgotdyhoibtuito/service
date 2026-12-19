@@ -136,7 +136,7 @@ inp=await proc(text,imgs);
 }else inp=tok.apply_chat_template(d.messages.map(mm=>typeof mm.content==='string'?{...mm,content:mm.content.split('\u2063\u2063').join('')}:mm),{add_generation_prompt:true,return_dict:true,...(d.noThink?{enable_thinking:false}:{})});
 const pl=inp.input_ids.dims.at(-1);let nn=0;postMessage({type:'n',n:pl});
 const st=new T.TextStreamer(tok,{skip_prompt:true,skip_special_tokens:true,callback_function:t=>postMessage({type:'tok',t}),token_callback_function:()=>{postMessage({type:'n',n:pl+(++nn)});if(d.gap)tokGap(d.gap)}});lt=0;
-await m.generate({...inp,max_new_tokens:d.max,do_sample:true,temperature:.7,top_p:.9,streamer:st,stopping_criteria:stopper});
+await m.generate({...inp,max_new_tokens:d.max,do_sample:(d.temp??.7)>0,temperature:Math.max(.01,d.temp??.7),top_p:d.topp??.9,streamer:st,stopping_criteria:stopper});
 postMessage({type:'done',cut:nn>=d.max});
 }else if(d.type==='count'){
 const ids=tok.apply_chat_template([...d.messages,...(d.draft?[{role:'user',content:d.draft}]:[])],{add_generation_prompt:!!d.draft,tokenize:true,return_tensor:false,...(d.noThink?{enable_thinking:false}:{})});
