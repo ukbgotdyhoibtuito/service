@@ -327,7 +327,7 @@ const savePf=()=>{try{localStorage.setItem('lais_agent_prefs',JSON.stringify(PF)
 const PHK='lais_agent_photo';
 const fitApp=()=>{app.style.maxWidth='none';app.style.padding='0';app.style.setProperty('--cw',PF.wide?'980px':'760px')};fitApp();applyLook(PF);
 // ---------- 화면 ----------
-app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳</i> Local AI Studio <small class="xp">Beta</small></div><button class="btn" id="nc">＋ 새 채팅</button><div class="cl" id="cl"></div><div class="sn2"><button class="ni" id="nl">라이브러리</button><button class="ni" id="nmm">모델 관리</button><button class="ni" id="ncl">모델 체험</button><div class="nsep"></div><button class="ni" id="me">설정</button></div></aside>
+app.innerHTML=`<div class="ag"><aside class="as" id="as"><div class="lgo"><i>✳</i> Local AI Studio <small class="xp">Beta</small></div><button class="btn" id="nc">＋ 새 채팅</button><div class="cl" id="cl"></div><div class="sn2"><button class="ni" id="nl">라이브러리</button><button class="ni" id="nmm">모델 관리</button><button class="ni" id="ncn">커넥터</button><button class="ni" id="ncl">모델 체험</button><div class="nsep"></div><button class="ni" id="me">설정</button></div></aside>
 <section class="am"><div class="top" style="margin-bottom:2px"><button class="btn ghost" id="mb" aria-label="채팅 목록">☰</button><select id="ms" title="대화 모델 바꾸기"></select><b id="ct" hidden></b><span class="grow"></span><button class="btn ghost" id="ic" title="시크릿 채팅"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V11a7 7 0 0114 0v10l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><circle cx="9.5" cy="11" r=".6" fill="currentColor"/><circle cx="14.5" cy="11" r=".6" fill="currentColor"/></svg></button></div>
 <div id="msgs"></div><div class="sj"><button id="sj" hidden title="맨 아래로" aria-label="맨 아래로"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div><div id="pe" class="row" style="flex-wrap:wrap;gap:6px"></div>
 <div class="comp"><button class="circ" id="pa" title="파일 첨부 (이미지·오디오·영상·텍스트·PDF)" style="background:var(--bg);color:var(--tx);border:1px solid var(--ln)">＋</button><textarea id="in" rows="1" placeholder="메시지를 입력하세요"></textarea><button class="thk" id="tk2" hidden title="생각하고 답하기 (켜면 더 정확하지만 느려요)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8c-3 0-4 2-4 4s1 4 4 4"/></svg>Think</button><button class="circ" id="sd" title="전송">↑</button></div>
@@ -714,8 +714,8 @@ async function drawMM(){const n=++mmn,urls=await cacheUrls(),cur=chatModel(),row
   if(!h)h='<div class="lbe">설치된 모델이 없어요<small>모두 탭에서 필요한 모델을 받아 보세요</small></div>'}
  else h=`<div class="mdg">${sort(rows.filter(x=>x.m.kind===mmk)).map(card).join('')}</div>`;
  $('#mml').innerHTML=h}
-function closeMM(){$('.ag').classList.remove('mmv');$('#nmm').classList.remove('on')}
-function showMM(){$('.ag').classList.remove('lbv');$('#nl').classList.remove('on');$('.ag').classList.add('mmv');$('#nmm').classList.add('on');$('#as').classList.remove('on');$('#mml').innerHTML='<div class="lbe">불러오는 중…</div>';drawMM()}
+function closeMM(){$('.ag').classList.remove('mmv');$('#nmm').classList.remove('on');closeCN()}
+function showMM(){closeCN();$('.ag').classList.remove('lbv');$('#nl').classList.remove('on');$('.ag').classList.add('mmv');$('#nmm').classList.add('on');$('#as').classList.remove('on');$('#mml').innerHTML='<div class="lbe">불러오는 중…</div>';drawMM()}
 
 $('#mma').onclick=()=>{const d=document.createElement('dialog');d.className='mda';
 d.innerHTML='<h3>모델 직접 추가</h3><p>Hugging Face의 대화용 ONNX 모델 주소를 입력하세요.</p><input id="cmr" type="text" placeholder="onnx-community/Qwen3-1.7B-ONNX" autocomplete="off" spellcheck="false"><div class="cms" id="cms"></div><div class="mdb"><button class="btn ghost" id="cmx">취소</button><button class="btn" id="cmg">추가</button></div>';
@@ -735,6 +735,40 @@ MODELS.push(m);saveCustom();d.close();mmk='chat';drawMM()}catch(e){msg(String(e.
 d.querySelector('#cmr').onkeydown=e=>{if(e.key==='Enter')d.querySelector('#cmg').click()}};
 $('#nmm').onclick=()=>$('.ag').classList.contains('mmv')?closeMM():showMM();$('#mmb').onclick=()=>$('#as').classList.toggle('on');
 $('#mmt').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;mmk=b.dataset.k;drawMM()};
+// ---------- 커넥터: 흩어진 서비스를 스튜디오 안으로 모으는 화면 (연결 상태는 이 브라우저에만 저장) ----------
+const CNS=[
+{id:'ai-composer',n:'AI 작곡기',e:'🎵',c:'만들기',d:'한 줄 설명만 쓰면 AI가 곡을 만들어 줘요',u:'../ai-composer.html'},
+{id:'ai-video-maker',n:'AI 영상 제작기',e:'🎬',c:'만들기',d:'AI가 준 JSON으로 영상을 미리보고 MP4로 저장해요',u:'../ai-video-maker.html'},
+{id:'font-maker',n:'나만의 글씨체 만들기',e:'✍️',c:'만들기',d:'손글씨를 그리거나 사진으로 올려 폰트 파일(.otf)을 만들어요',u:'../font-maker.html'},
+{id:'my-prompts',n:'마이프롬프트',e:'📝',c:'만들기',d:'직접 만든 AI 프롬프트를 모아둔 라이브러리예요',u:'../my-prompts.html'},
+{id:'file-compressor',n:'파일 압축기',e:'🗜️',c:'도구',d:'목표 용량을 고르면 브라우저에서 빠르게 압축해요',u:'../file-compressor.html'},
+{id:'device-inspector',n:'Device Inspector',e:'🔍',c:'도구',d:'배터리 · 저장공간 · 인터넷 연결을 한눈에 확인해요',u:'../device-inspector.html'},
+{id:'hotpack',n:'Pocket Warmer',e:'🔥',c:'도구',d:'화면 부하로 기기를 따뜻하게 만들어요',u:'../hotpack.html'},
+{id:'tracklist',n:'트랙리스트',e:'🎧',c:'도구',d:'영상 타임테이블을 곡 단위로 나눠 재생해요',u:'../tracklist.html'},
+{id:'todaycard',n:'오늘의 조각들',e:'🌤️',c:'생활',d:'날씨 · 일출몰 · 미세먼지를 카드로 모아봐요',u:'../todaycard.html'},
+{id:'nature-canvas',n:'Nature Canvas',e:'🌿',c:'생활',d:'자연 풍경 힐링 갤러리, 전체화면 슬라이드쇼예요',u:'../nature-canvas.html'}];
+let cnOn=[];try{cnOn=JSON.parse(localStorage.getItem('lais_connectors')||'[]')}catch(e){}
+const cnSave=()=>{try{localStorage.setItem('lais_connectors',JSON.stringify(cnOn))}catch(e){}},cnTog=id=>{cnOn=cnOn.includes(id)?cnOn.filter(x=>x!==id):[...cnOn,id];cnSave()};
+const cn=document.createElement('section');cn.className='cnp';cn.id='cn';
+cn.innerHTML='<div class="lbi"><div class="lbh"><button class="btn ghost" id="cnb" aria-label="채팅 목록">☰</button><h2>커넥터</h2><span class="grow"></span><input id="cnq" type="search" placeholder="커넥터 검색" autocomplete="off"></div><div id="cnl"></div></div>';
+$('.ag').append(cn);
+let cnQ='',cnV=null;
+function drawCN(){const L=$('#cnl'),ic=x=>`<span class="cni">${x.e}</span>`;
+ if(cnV){const x=CNS.find(y=>y.id===cnV),on=cnOn.includes(x.id);
+  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">커넥터 <span>›</span></button><div class="cnd"><span class="cni big">${x.e}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ${on?'ghost':''}" data-a="tg" data-id="${x.id}">${on?'연결됨 ✓':'＋ 연결'}</button></div>
+  <div class="cnh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${on?'연결됨':'연결 안 됨'}</b><span>원래 주소</span><b><a href="${x.u}" target="_blank" rel="noopener">${x.u.replace('../','')}</a></b></div>
+  <div class="cnh">사용</div><p class="cnx">지금은 기존 서비스 페이지를 그대로 열어요. 앞으로 이 커넥터를 스튜디오 안으로 옮기면 연결 후 에이전트가 바로 쓸 수 있게 돼요.</p><div class="cnbt"><a class="btn ghost" href="${x.u}" target="_blank" rel="noopener">서비스 열기</a></div></div>`;return}
+ const q=cnQ.trim().toLowerCase(),a=CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q));
+ if(!a.length){L.innerHTML='<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
+ const have=a.filter(x=>cnOn.includes(x.id));let h='';
+ const row=x=>`<div class="cnr" data-a="op" data-id="${x.id}">${ic(x)}<div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnOn.includes(x.id)?'on':''}" data-a="tg" data-id="${x.id}" title="${cnOn.includes(x.id)?'연결 해제':'연결'}">${cnOn.includes(x.id)?'✓':'＋'}</button></div>`;
+ if(have.length)h+=`<div class="cnh">연결됨</div><div class="cng">${have.map(row).join('')}</div>`;
+ for(const c of ['만들기','도구','생활']){const b=a.filter(x=>x.c===c&&!cnOn.includes(x.id));if(b.length)h+=`<div class="cnh">${c}</div><div class="cng">${b.map(row).join('')}</div>`}
+ L.innerHTML=h}
+function closeCN(){$('.ag').classList.remove('cnv');$('#ncn').classList.remove('on')}
+function showCN(){$('.ag').classList.remove('lbv','mmv');$('#nl').classList.remove('on');$('#nmm').classList.remove('on');$('.ag').classList.add('cnv');$('#ncn').classList.add('on');$('#as').classList.remove('on');cnV=null;cnQ='';$('#cnq').value='';drawCN()}
+$('#ncn').onclick=()=>$('.ag').classList.contains('cnv')?closeCN():showCN();$('#cnb').onclick=()=>$('#as').classList.toggle('on');$('#cnq').oninput=e=>{cnQ=e.target.value;drawCN()};
+$('#cnl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||e.target.closest('a'))return;const a=b.dataset.a;if(a==='bk')cnV=null;else if(a==='tg')cnTog(b.dataset.id);else if(a==='op')cnV=b.dataset.id;drawCN()};
 $('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!m)return;
  const k=m.kind==='chat'?'c':'x';
  if(a==='use'){setModel(m);drawMM();return}
