@@ -535,4 +535,4 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 .cnd{display:flex;align-items:center;gap:16px;margin:10px 0 6px}.cndt{flex:1;min-width:0}.cndt h3{margin:0 0 4px;font-size:22px}.cndt p{margin:0;color:var(--sub);font-size:13.5px;line-height:1.5}
 .cnt{display:grid;grid-template-columns:120px 1fr;gap:12px 16px;font-size:14px;padding:6px 2px}.cnt span{color:var(--sub)}.cnt b{font-weight:500}.cnt a,.cnx{color:var(--sub)}.cnx{font-size:13.5px;line-height:1.6;margin:0 2px 14px}.cnbt{display:flex}.cnbt .btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:700px){.cnp{padding:10px 14px 0}.cnp #cnb{display:inline-flex}.cng{grid-template-columns:1fr}.cnp .lbh{flex-wrap:wrap}#cnq{order:5;width:100%}.cnd{flex-wrap:wrap}}
-
+.cnr.off{cursor:default;opacity:.55}.cnr.off:hover{background:none}.cnr.off .mdt{flex:none}

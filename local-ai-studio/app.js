@@ -761,7 +761,7 @@ function drawCN(){const L=$('#cnl'),ic=x=>`<span class="cni">${x.e}</span>`;
  const q=cnQ.trim().toLowerCase(),a=CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q));
  if(!a.length){L.innerHTML='<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
  const have=a.filter(x=>cnOn.includes(x.id));let h='';
- const row=x=>`<div class="cnr" data-a="op" data-id="${x.id}">${ic(x)}<div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnOn.includes(x.id)?'on':''}" data-a="tg" data-id="${x.id}" title="${cnOn.includes(x.id)?'연결 해제':'연결'}">${cnOn.includes(x.id)?'✓':'＋'}</button></div>`;
+ const row=x=>x.t?`<div class="cnr" data-a="op" data-id="${x.id}">${ic(x)}<div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnOn.includes(x.id)?'on':''}" data-a="tg" data-id="${x.id}" title="${cnOn.includes(x.id)?'연결 해제':'연결'}">${cnOn.includes(x.id)?'✓':'＋'}</button></div>`:`<div class="cnr off" aria-disabled="true">${ic(x)}<div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><i class="mdt">준비 중</i></div>`;
  if(have.length)h+=`<div class="cnh">연결됨</div><div class="cng">${have.map(row).join('')}</div>`;
  for(const c of ['만들기','도구','생활']){const b=a.filter(x=>x.c===c&&!cnOn.includes(x.id));if(b.length)h+=`<div class="cnh">${c}</div><div class="cng">${b.map(row).join('')}</div>`}
  L.innerHTML=h}
