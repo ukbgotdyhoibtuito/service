@@ -355,8 +355,14 @@ const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUi
 const cs=cd.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
 window.zipOf=zipOf;
 function memZip(){const enc=new TextEncoder(),fn=x=>String(x).replace(/[\\/:*?"<>|]/g,'_'),fs=[];
-for(const f of M.files)fs.push({name:`memory/${f.sec==='me'?'me':'areas'}/${fn(f.name)}.md`,data:enc.encode(`---\nname: ${f.name}\ntype: ${f.sec==='me'?'me':'area'}\nupdated: ${new Date(f.at).toISOString()}\n---\n\n`+f.det.map(d=>'- '+d.t).join('\n')+'\n')});
-fs.unshift({name:'memory/MEMORY.md',data:enc.encode('# 메모리\n\n'+M.files.map(f=>`- [${f.name}](${f.sec==='me'?'me':'areas'}/${fn(f.name)}.md) — ${mSum(f)}`).join('\n')+'\n')});return zipOf(fs)}
+for(const f of M.files){const p=f.key==='profile'?'profile.md':f.key==='pref'?'preferences.md':`areas/${fn(f.name)}.md`,nm=p.replace(/^.*\//,'').replace(/\.md$/,'');
+fs.push({name:p,data:enc.encode(`---\nname: ${nm}\ndescription: ${mSum(f).replace(/\n/g,' ')||nm}\nsources: [local-ai-studio]\n---\n\n`+f.det.map(d=>'- [stated] '+d.t).join('\n')+'\n')})}
+return zipOf(fs)}
+// 클로드 메모리 파일(profile.md · preferences.md · areas·topics·people 아래 .md, 줄마다 '- [stated] …')을 가져옴
+async function memFromFiles(list){let n=0;for(const f of list){const t=f.text,pm=f.name.replace(/\\/g,'/');if(!/\.md$/i.test(pm)||/(^|\/)MEMORY\.md$/i.test(pm))continue;const m=t.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/),fm=m?m[1]:'',body=m?m[2]:t,stem=pm.replace(/^.*\//,'').replace(/\.md$/i,'');
+const nm=((fm.match(/^name:\s*(.+)$/m)||[])[1]||stem).trim(),k=/(^|\/)profile\.md$/i.test(pm)?'profile':/(^|\/)preferences\.md$/i.test(pm)?'pref':'area';
+for(let ln of body.split(/\r?\n/)){ln=ln.trim();if(!/^[-•*]\s/.test(ln))continue;ln=ln.replace(/^[-•*]\s*/,'').replace(/^\[(?:stated|observed|inferred)\]\s*/i,'').replace(/\s*\(for=\w+\)\s*$/,'').replace(/\s*\[s:[^\]]*\]\s*$/,'');if(ln.length<2)continue;const r=mAdd(ln,'user',k,nm);if(r&&r.it)n++}}
+return n}
 const TABS=[['gen','내 정보','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','프로필 사진 이름 호칭 직업'],
 ['look','화면','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>','테마 다크 라이트 글꼴 너비'],
 ['gset','생성 설정','<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','temperature 창의성 다양성 top_p 답변 길이 최대 토큰 무작위'],
@@ -434,8 +440,7 @@ b.append(tgRow('대화 정보 자동 저장','AI가 대화하다 알게 된 내�
 b.append(tgRow('민감한 정보도 메모리에 저장','건강·종교·정치 같은 내용도 AI가 저장하도록 허용해요 (기본 꺼짐)',!!M.sens,v=>{M.sens=v;mSave()},!M.on));
 b.append(fld('저장된 메모리',M.files.length?`${M.files.length}개 파일 · 세부 ${mTotal()}개`:'아직 없어요',pbtn('열기',()=>{memView=true;draw()})));
 b.append(fld('다른 AI에서 가져오기','',pbtn('가져오기 시작',()=>impPanel(b))));
-const ex=pbtn('내보내기',()=>{const u=URL.createObjectURL(memZip()),a=document.createElement('a');a.href=u;a.download='memory.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)});ex.disabled=!M.files.length;
-b.append(fld('메모리 내보내기','',ex))}
+}
 const draw=()=>{const f=cur&&M.files.find(x=>x.id===cur);if(cur&&!f)cur=null;
 q('#mk').style.display=(f||(tab==='ins'&&memView))?'':'none';q('#md').style.display=f?'':'none';q('#mt').textContent=f?'메모리 상세':(tab==='ins'&&memView)?'메모리 관리':'설정';
 q('#mi').placeholder=f?'이 파일에 추가하거나 지울 내용을 알려 주세요':'추가하거나 지울 내용을 알려 주세요 (예: 존댓말로 답해 줘)';body.innerHTML='';
@@ -461,7 +466,8 @@ const hd=document.createElement('div');hd.className='mh2';hd.textContent=lab;bod
 for(const f of fs){const b=document.createElement('button');b.className='mr';b.innerHTML='<span class="n"></span><span class="s"></span><span class="s t"></span>';b.children[0].textContent=f.name;b.children[1].textContent=mSum(f);b.children[2].textContent=ago(f.at)+' 업데이트됨';b.onclick=()=>{cur=f.id;draw()};body.append(b)}}
 if(!M.files.length){const e=document.createElement('div');e.className='sub';e.style.cssText='padding:22px 2px';e.textContent='아직 저장된 메모리가 없어요.';body.append(e)}
 {const r=document.createElement('div');r.className='row';r.style.cssText='margin-top:18px;justify-content:flex-end';r.innerHTML='<button class="btn ghost" style="padding:4px 12px;font-size:13px">가져오기</button>'+(M.files.length?'<button class="btn ghost" style="padding:4px 12px;font-size:13px">내보내기</button><button class="btn ghost del">모두 지우기</button>':'');
-r.children[0].onclick=()=>{const fi=document.createElement('input');fi.type='file';fi.accept='.txt,.md,text/plain';fi.hidden=true;document.body.append(fi);fi.onchange=async()=>{const f0=fi.files[0];fi.remove();if(!f0)return;const n=mImport(await f0.text());q('#mm').textContent=n?`${n}개를 가져왔어요`:'가져올 수 있는 내용이 없었어요 (한 줄에 하나씩, 또는 내보내기로 만든 파일)';draw()};fi.click()};
+r.children[0].onclick=()=>{const fi=document.createElement('input');fi.type='file';fi.accept='.zip,.md,.markdown,.txt';fi.multiple=true;fi.hidden=true;document.body.append(fi);fi.onchange=async()=>{const fl=[...fi.files];fi.remove();if(!fl.length)return;const L=[];let er='';try{for(const x of fl){if(/\.zip$/i.test(x.name)){for(const e of await unzip(await x.arrayBuffer()))L.push({name:e.name,text:new TextDecoder().decode(e.data)})}else L.push({name:x.name,text:await x.text()})}}catch(e){er=String(e.message||e)}
+let n=await memFromFiles(L);if(!n)for(const x of L)n+=mImport(x.text);q('#mm').textContent=n?`${n}개를 가져왔어요`:(er||'가져올 수 있는 내용이 없었어요');draw()};fi.click()};
 if(r.children[1]){r.children[1].onclick=()=>{const u=URL.createObjectURL(memZip()),a=document.createElement('a');a.href=u;a.download='memory.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 r.children[2].onclick=()=>{if(confirm('저장된 메모리를 모두 지울까요?')){M.files=[];mSave();draw()}}}body.append(r);
 const r2=document.createElement('div');r2.className='row';r2.style.cssText='margin-top:8px;justify-content:flex-end';r2.innerHTML='<button class="btn ghost" style="padding:4px 12px;font-size:13px">다른 AI에서 메모리 가져오기</button>';r2.firstChild.onclick=()=>impPanel(body);body.append(r2)}};
