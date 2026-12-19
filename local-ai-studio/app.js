@@ -139,49 +139,6 @@ $('#ag').onclick=()=>{location.href='./'};
 function settings(){ // 설정 화면
 app.innerHTML=`<div class="top"><button class="btn ghost" id="bk">← 모델 체험</button><h2>설정</h2></div><div class="card" id="pmh"></div>`;
 $('#bk').onclick=home;pmUI($('#pmh'))}
-async function pick(kind){
-killWorker(); // 모델 선택 화면에 들어오면 실행 중인 모델을 바로 종료해 GPU 메모리 해제
-st.kind=kind;const list=MODELS.filter(m=>m.kind===kind).sort((a,b)=>a.pri-b.pri);
-const urls=await cacheUrls();const states=await Promise.all(list.map(async m=>({m,f:fit(m),c:await cached(m,urls)})));
-let recIds=[];
-if(kind==='chat'){
-// 사양별 자동 추천: 기기 상한(recCap)을 넘지 않는 모델 중 가장 큰 것
-const lim=st.hw.cap;
-const rec=[...states].filter(s=>s.f==='ok'&&s.m.gb<=lim&&!s.m.exp).pop();
-const mob=null;
-const r=(mob||rec)?.m.id;if(r)recIds=[r];
-}else recIds=states.filter(s=>s.f==='ok'&&s.m.best).map(s=>s.m.id);
-const cardH=({m,f,c})=>`<div class="card model ${recIds.includes(m.id)?'rec':''} ${f!=='ok'?'no':''}" data-id="${m.id}">
-<div><b>${m.name}</b></div><div>${recIds.includes(m.id)?'<span class="tag rec">추천</span>':''}<span class="tag">${fmt(m.gb)}</span>
-<span class="tag ${f==='ok'?'ok':f==='low'?'warn':'bad'}">${f==='ok'?'실행 가능':f==='low'?'사양 부족 가능':'실행 불가'}</span>
-<span class="tag ${c?'ok':''}">${c?'저장됨':'미다운로드'}</span></div>
-<div class="sub">${m.desc}<br>${m.kind==='tool'?'':`언어: ${m.lang}<br>`}권장: ${m.cpu?'WebGPU 불필요 (CPU 실행)':`WebGPU, 최대 버퍼 ${m.minBuf}GB 이상`}</div>${c?`<div class="row" style="justify-content:flex-end"><button class="btn ghost del" data-id="${m.id}">저장된 모델 삭제</button></div>`:''}</div>`;
-const groups=[...new Set(states.map(s=>s.m.grp||''))];
-// 필터(대화 모델 전용): 태그는 모델 정보에서 자동 계산
-const TAGS=[['ko','한국어 가능'],['big','고성능 (큰 모델)'],['think','생각 과정(think)'],['light','가벼움'],['saved','저장됨'],['run','실행 가능']];
-const has=(s,t)=>t==='ko'?/한국어/.test(s.m.lang)&&!/약함/.test(s.m.lang):t==='big'?s.m.gb>=2:t==='think'?!!s.m.think:t==='light'?s.m.gb<=0.8:t==='saved'?s.c:s.f==='ok';
-const mkBody=()=>{const sel=kind==='chat'?[...st.flt]:[],vis=states.filter(s=>sel.every(t=>has(s,t)));
-if(!vis.length)return '<div class="sub" style="margin-top:12px">조건에 맞는 모델이 없습니다.</div>';
-return groups.map(g=>{const a=vis.filter(s=>(s.m.grp||'')===g);return a.length?(g?`<h3 class="gh">${g}</h3>`:'')+`<div class="grid">${a.map(cardH).join('')}</div>`:''}).join('')};
-const fbar=kind==='chat'?`<div class="fwrap"><button class="fbtn" id="fb"></button><span id="fc" style="display:contents"></span><div class="fpop" id="fp" style="display:none"><label><input type="checkbox" id="fall">전체</label><hr>${TAGS.map(([k,l])=>`<label><input type="checkbox" data-t="${k}">${l}</label>`).join('')}</div></div>`:'';
-app.innerHTML=`<div class="top"><button class="btn ghost" id="bk">← 모델 체험</button><h2>${TITLES[kind]} 모델 선택</h2></div>${fbar}<div id="mg">${mkBody()}</div>`;
-$('#bk').onclick=home;
-const bind=()=>{$('#mg').querySelectorAll('.del').forEach(b=>b.onclick=async e=>{e.stopPropagation();const m=MODELS.find(x=>x.id===b.dataset.id);
-if(!confirm(`'${m.name}' 모델을 삭제할까요?\n저장된 파일(약 ${fmt(m.gb)})이 이 브라우저에서 지워지며, 다시 사용하려면 재다운로드해야 합니다.`))return;
-b.disabled=true;b.textContent='삭제 중…';await removeModel(m);pick(st.kind)});
-$('#mg').querySelectorAll('.model').forEach(el=>el.onclick=()=>{const m=MODELS.find(x=>x.id===el.dataset.id);
-if(!st.hw.ok&&!m.cpu)return alert('WebGPU를 사용할 수 없어 실행할 수 없습니다.');
-if(fit(m)!=='ok'&&!confirm('이 컴퓨터에서는 실행이 어려울 수 있습니다. 계속할까요?'))return;
-load(m)})};bind();
-if($('#fb')){const upd=()=>{const n=st.flt.size;$('#fb').className='fbtn'+(n?' on':'');$('#fb').innerHTML='<span>⚲ 필터</span>'+(n?`<b>${n}</b>`:'');
-$('#fc').innerHTML=n?TAGS.filter(([k])=>st.flt.has(k)).map(([k,l])=>`<button class="fc" data-x="${k}">${l} ×</button>`).join(''):'<span class="sub">전체</span>';
-$('#fc').querySelectorAll('[data-x]').forEach(c=>c.onclick=()=>{st.flt.delete(c.dataset.x);upd()});
-$('#fall').checked=!n;$('#fp').querySelectorAll('[data-t]').forEach(c=>c.checked=st.flt.has(c.dataset.t));$('#mg').innerHTML=mkBody();bind()};
-$('#fb').onclick=e=>{e.stopPropagation();const q=$('#fp');q.style.display=q.style.display==='none'?'block':'none'};
-$('#fp').onclick=e=>e.stopPropagation();document.onclick=()=>{const q=$('#fp');if(q)q.style.display='none'};
-$('#fall').onchange=()=>{st.flt.clear();upd()};
-$('#fp').querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{c.checked?st.flt.add(c.dataset.t):st.flt.delete(c.dataset.t);upd()});upd()}
-}
 async function load(m){
 const c=await cached(m);
 if(isMobile&&!c&&!confirm(`모바일 환경으로 보입니다. 약 ${fmt(m.gb)}를 다운로드합니다. 모바일 데이터 요금에 주의하세요. 계속할까요?`))return;
