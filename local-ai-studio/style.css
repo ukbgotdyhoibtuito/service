@@ -511,3 +511,12 @@ body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe
 
 .rgw{display:flex;align-items:center;gap:10px;flex:none}.rgw input[type=range]{width:150px;accent-color:var(--ac)}.rgv{min-width:34px;text-align:right;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
 .cmn button.dng .cn{color:var(--bad)}.ci>button{opacity:0}.ci:hover>button,.ci.on>button{opacity:1}@media(hover:none){.ci>button{opacity:1}}
+/* 실제 서비스 느낌: 떠 있는 카드형 사이드바 → 고정 사이드바, 파란 말풍선 → 차분한 회색, 입력창은 흰 카드 */
+@media(min-width:701px){.as{margin:0!important;border-radius:0!important;box-shadow:none!important;border-right:1px solid var(--ln);background:color-mix(in srgb,var(--tx) 3%,var(--bg))!important;width:268px}}
+.am .m.u{background:color-mix(in srgb,var(--tx) 8%,transparent)!important;color:var(--tx)!important;border-radius:18px!important}
+.am .comp{background:var(--card)!important;box-shadow:0 0 0 1px var(--ln),0 4px 18px rgba(20,24,40,.06)!important;border-radius:24px!important}
+.am .comp:focus-within{box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 55%,var(--ln)),0 4px 18px rgba(20,24,40,.08)!important}
+.am .comp .circ{background:var(--tx)}
+.as .ci{border-radius:10px;padding:8px 10px;font-size:14px}.as .ci.on{background:color-mix(in srgb,var(--tx) 8%,transparent)}
+.as #nc{border-radius:12px;box-shadow:none}
+#mma{height:32px;min-height:0;padding:0 14px;font-size:13px;font-weight:500;border-radius:8px;white-space:nowrap}
