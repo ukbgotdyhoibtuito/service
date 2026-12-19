@@ -914,6 +914,7 @@ return{text:'고쳤어요: '+r.it.o+' → '+r.it.d.t,items:[r.it],k:'upd'}}},
 memory_read:{d:'메모리 읽기: 기억 목록의 주제 하나를 열어 세부 내용을 봄',a:'{"topic":"기억 목록의 주제 이름"}',f:a=>{if(!memOn())return'메모리를 쓰지 않는 상태예요';const q=String(a.topic??a.file??a.name??'').trim();
 const f=q&&M.files.find(x=>x.name===q)||(q.length>=2&&M.files.find(x=>x.name.includes(q)||q.includes(x.name)));if(!f)throw new Error('그런 주제가 없어요. 기억 목록: '+(M.files.map(x=>x.name).join(', ')||'(비어 있음)'));
 return '['+f.name+']\n'+f.det.map(d=>'- '+d.t).join('\n')}},
+};
 
 const MEMT=['remember','forget','memory_update'],SAFE=['use_skill','read_skill_file','calc','run_js','memory_read','image_generate','remove_background','upscale_image','remember','forget','memory_update']; // 결과에 외부 글(자막 등)이 섞이지 않는 도구
 // 말투·사용자 지침 (이 브라우저에만 저장, 시스템 프롬프트에 붙음)
