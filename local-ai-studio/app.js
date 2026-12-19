@@ -625,7 +625,7 @@ ta.querySelector('.tb').append(drawMsg(m));ta.ns=ta.ns||[];const nn=KLN[m.nm];if
 const EXS=[['🎨 이미지 그리기','귀여운 아기 여우가 숲에 있는 그림을 그려줘'],['🌐 웹페이지 만들기','간단한 계산기 웹페이지를 만들어줘'],['💻 내 기기 확인','내 기기 사양을 알려줘'],['✍️ 글 다듬기','내가 쓴 글을 자연스럽게 다듬어줘:\n']];
 function renderChat(){box.innerHTML='';$('#ct').textContent=chat?chat.title:'새 채팅';
 if(chat){ap.hidden=true;for(const m of chat.msgs){if(m.th)box.append(drawTk(m.th,m.ths));if(!m.h)addMsg(m)}addActs()}
-else{box.innerHTML='<div class="empty"><div class="lgo"><i>✳</i> Local AI Studio</div><h2>무엇을 도와드릴까요?</h2>'+(inc()?'<div class="sub" style="margin:-8px 0 14px">👻 시크릿 채팅 · 기록과 메모리를 남기지 않아요</div>':'')+'<div class="chips">'+EXS.map(x=>'<button class="chip" data-t="'+x[1]+'">'+x[0]+'</button>').join('')+'</div></div>';
+else{box.innerHTML='<div class="empty"><div class="lgo"><i>✳</i> Local AI Studio</div><h2>무엇을 도와드릴까요?</h2>'+(inc()?'<div class="sub" style="margin:-8px 0 14px">👻 시크릿 채팅 · 기록과 메모리를 남기지 않아요</div>':'')+'<div class="chips">'+EXS.filter(x=>x[0]!=='💻 내 기기 확인'||cnOn.includes('device-inspector')).map(x=>'<button class="chip" data-t="'+x[1]+'">'+x[0]+'</button>').join('')+'</div></div>';
 box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#in').value=b.dataset.t||b.textContent.replace(/ \(.*\)$/,'');$('#in').focus();$('#in').oninput({target:$('#in')})})}
 box.scrollTop=1e9;drawList();drawModels();drawInc();drawThink()}
 function drawInc(){const b=$('#ic');b.classList.toggle('on',inc());b.style.opacity=inc()?1:.5;b.disabled=!!(chat&&chat.msgs.length);b.title=inc()?'시크릿 채팅 — 메모리를 쓰지 않고, 새로고침하면 대화가 사라져요':'시크릿 채팅으로 시작 (새 채팅에서만 켤 수 있어요)'}
