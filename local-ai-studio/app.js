@@ -750,25 +750,28 @@ const CNS=[
 let cnOn=[];try{cnOn=JSON.parse(localStorage.getItem('lais_connectors')||'[]')}catch(e){}
 const cnSave=()=>{try{localStorage.setItem('lais_connectors',JSON.stringify(cnOn))}catch(e){}},cnTog=id=>{cnOn=cnOn.includes(id)?cnOn.filter(x=>x!==id):[...cnOn,id];cnSave()};
 const cn=document.createElement('section');cn.className='cnp';cn.id='cn';
-cn.innerHTML='<div class="lbi"><div class="lbh"><button class="btn ghost" id="cnb" aria-label="채팅 목록">☰</button><h2>커넥터</h2><span class="grow"></span><input id="cnq" type="search" placeholder="커넥터 검색" autocomplete="off"></div><div id="cnl"></div></div>';
+cn.innerHTML='<div class="lbi"><div class="lbh"><button class="btn ghost" id="cnb" aria-label="채팅 목록">☰</button><h2>커넥터</h2><span class="grow"></span><span id="cns"></span><input id="cnq" type="search" placeholder="커넥터 검색" autocomplete="off"></div><div class="lbt" id="cnt"></div><div id="cnl"></div></div>';
 $('.ag').append(cn);
-let cnQ='',cnV=null;
-function drawCN(){const L=$('#cnl'),ic=x=>`<span class="cni">${x.e}</span>`;
- if(cnV){const x=CNS.find(y=>y.id===cnV),on=cnOn.includes(x.id);
-  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">커넥터 <span>›</span></button><div class="cnd"><span class="cni big">${x.e}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ${on?'ghost':''}" data-a="tg" data-id="${x.id}">${on?'연결됨 ✓':'＋ 연결'}</button></div>
-  <div class="cnh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${on?'연결됨':'연결 안 됨'}</b>${x.t?'':`<span>원래 주소</span><b><a href="${x.u}" target="_blank" rel="noopener">${x.u.replace('../','')}</a></b>`}</div>
-  <div class="cnh">사용</div>${x.t?'<p class="cnx">연결하면 로컬 AI 모델이 기기 사양이나 상태를 물을 때 이 커넥터로 확인한 뒤 답해요. 정보는 이 브라우저 안에서만 읽고 밖으로 보내지 않아요. 연결을 끄면 모델은 기기 정보를 확인할 수 없어요.</p>':`<p class="cnx">지금은 기존 서비스 페이지를 그대로 열어요. 앞으로 이 커넥터를 스튜디오 안으로 옮기면 연결 후 에이전트가 바로 쓸 수 있게 돼요.</p><div class="cnbt"><a class="btn ghost" href="${x.u}" target="_blank" rel="noopener">서비스 열기</a></div>`}</div>`;return}
- const q=cnQ.trim().toLowerCase(),a=CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q));
- if(!a.length){L.innerHTML='<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
- const have=a.filter(x=>cnOn.includes(x.id));let h='';
- const row=x=>x.t?`<div class="cnr" data-a="op" data-id="${x.id}">${ic(x)}<div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnOn.includes(x.id)?'on':''}" data-a="tg" data-id="${x.id}" title="${cnOn.includes(x.id)?'연결 해제':'연결'}">${cnOn.includes(x.id)?'✓':'＋'}</button></div>`:`<div class="cnr off" aria-disabled="true">${ic(x)}<div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><i class="mdt">준비 중</i></div>`;
- if(have.length)h+=`<div class="cnh">연결됨</div><div class="cng">${have.map(row).join('')}</div>`;
- for(const c of ['만들기','도구','생활']){const b=a.filter(x=>x.c===c&&!cnOn.includes(x.id));if(b.length)h+=`<div class="cnh">${c}</div><div class="cng">${b.map(row).join('')}</div>`}
+let cnQ='',cnV=null,cnK='all';
+const CNT=[['all','모두'],['have','연결됨'],['만들기','만들기'],['도구','도구'],['생활','생활']],cnIs=x=>!!x.t&&cnOn.includes(x.id);
+function drawCN(){const L=$('#cnl'),T=$('#cnt'),n=CNS.filter(cnIs).length;$('#cns').textContent=n?`연결된 커넥터 ${n}개`:'연결된 커넥터 없음';
+ const btn=x=>`<button class="btn ghost ${cnIs(x)?'bad':'ac'}" data-a="tg" data-id="${x.id}">${cnIs(x)?'연결 해제':'연결'}</button>`;
+ if(cnV){const x=CNS.find(y=>y.id===cnV),o=cnIs(x);T.innerHTML='<button data-k="bk">‹ 커넥터</button>';
+  L.innerHTML=`<div class="mdg" style="grid-template-columns:minmax(0,640px)"><div class="mdc"><div class="mdct"><b>${x.e} ${x.n}</b><i class="mdt ${o?'ok':''}">${o?'연결됨':'연결 안 됨'}</i></div><div class="mdcm">${x.c} · Dutkyobot 제공</div><p class="mdcd">${x.d}</p><p class="mdcd" style="color:var(--sub)">연결하면 로컬 AI 모델이 기기 사양이나 상태를 물을 때 이 커넥터로 확인한 뒤 답해요. 정보는 이 브라우저 안에서만 읽고 밖으로 보내지 않아요. 연결을 끄면 모델은 기기 정보를 확인할 수 없어요.</p><div class="mdca">${btn(x)}</div></div></div>`;return}
+ T.innerHTML=CNT.map(([k,t])=>`<button data-k="${k}" class="${k===cnK?'on':''}">${t}</button>`).join('');
+ const card=x=>x.t?`<div class="mdc cn" data-a="op" data-id="${x.id}"><div class="mdct"><b>${x.e} ${x.n}</b>${cnIs(x)?'<i class="mdt ok">연결됨</i>':''}</div><div class="mdcm">${x.c}</div><p class="mdcd">${x.d}</p><div class="mdca">${btn(x)}</div></div>`:`<div class="mdc off" aria-disabled="true"><div class="mdct"><b>${x.e} ${x.n}</b><i class="mdt">준비 중</i></div><div class="mdcm">${x.c}</div><p class="mdcd">${x.d}</p></div>`;
+ const q=cnQ.trim().toLowerCase();let a=CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q));
+ if(cnK==='have')a=a.filter(cnIs);else if(cnK!=='all')a=a.filter(x=>x.c===cnK);
+ a=[...a].sort((p,r)=>(r.t||0)-(p.t||0));
+ if(!a.length){L.innerHTML=cnK==='have'&&!q?'<div class="lbe">연결된 커넥터가 없어요<small>모두 탭에서 연결해 보세요</small></div>':'<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
+ let h='';
+ if(cnK==='all'||cnK==='have'){for(const c of ['만들기','도구','생활']){const b=a.filter(x=>x.c===c);if(b.length)h+=`<div class="mdh">${c}</div><div class="mdg">${b.map(card).join('')}</div>`}}else h=`<div class="mdg">${a.map(card).join('')}</div>`;
  L.innerHTML=h}
 function closeCN(){$('.ag').classList.remove('cnv');$('#ncn').classList.remove('on')}
-function showCN(){$('.ag').classList.remove('lbv','mmv');$('#nl').classList.remove('on');$('#nmm').classList.remove('on');$('.ag').classList.add('cnv');$('#ncn').classList.add('on');$('#as').classList.remove('on');cnV=null;cnQ='';$('#cnq').value='';drawCN()}
+function showCN(){$('.ag').classList.remove('lbv','mmv');$('#nl').classList.remove('on');$('#nmm').classList.remove('on');$('.ag').classList.add('cnv');$('#ncn').classList.add('on');$('#as').classList.remove('on');cnV=null;cnQ='';cnK='all';$('#cnq').value='';drawCN()}
 $('#ncn').onclick=()=>$('.ag').classList.contains('cnv')?closeCN():showCN();$('#cnb').onclick=()=>$('#as').classList.toggle('on');$('#cnq').oninput=e=>{cnQ=e.target.value;drawCN()};
-$('#cnl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||e.target.closest('a'))return;const a=b.dataset.a;if(a==='bk')cnV=null;else if(a==='tg')cnTog(b.dataset.id);else if(a==='op')cnV=b.dataset.id;drawCN()};
+$('#cnt').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;cnV=null;if(b.dataset.k!=='bk')cnK=b.dataset.k;drawCN()};
+$('#cnl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='tg')cnTog(b.dataset.id);else if(a==='op')cnV=b.dataset.id;drawCN()};
 $('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!m)return;
  const k=m.kind==='chat'?'c':'x';
  if(a==='use'){setModel(m);drawMM();return}
