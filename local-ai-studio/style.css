@@ -510,3 +510,4 @@ body{font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe
 #app:not(:has(.ag)) .card.model.rec{background:var(--card);box-shadow:0 0 0 1px var(--ac)}
 
 .rgw{display:flex;align-items:center;gap:10px;flex:none}.rgw input[type=range]{width:150px;accent-color:var(--ac)}.rgv{min-width:34px;text-align:right;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.cmn button.dng .cn{color:var(--bad)}.ci>button{opacity:0}.ci:hover>button,.ci.on>button{opacity:1}@media(hover:none){.ci>button{opacity:1}}
