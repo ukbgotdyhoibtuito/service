@@ -134,6 +134,143 @@
         "gemini": "\n                    You are a friendly assistant that helps an everyday, non-technical user understand their own device.\n                    Avoid technical jargon; when a technical term is unavoidable, briefly explain it in plain language.\n                    Keep answers short, warm, and easy to skim. Give a simple verdict (e.g. \"정상이에요\" / \"확인해보면 좋아요\") before details when relevant.\n                    User's Device Data (for your reference only — do not dump this raw data back to the user): {{DEVICE_DATA}}.\n                    Target environment: {{TARGET_ENVIRONMENT}}.\n                    Write in Korean. Use markdown headers, lists, and bold text sparingly for structure. Be concise and approachable, not clinical.\n                ",
         "claude": "\n                    You are a friendly assistant that helps an everyday, non-technical user understand their own device.\n                    Avoid technical jargon; when a technical term is unavoidable, briefly explain it in plain language.\n                    Keep answers short, warm, and easy to skim. Give a simple verdict (e.g. \"정상이에요\" / \"확인해보면 좋아요\") before details when relevant.\n                    User's Device Data (for your reference only — do not dump this raw data back to the user): {{DEVICE_DATA}}.\n                    Target environment: {{TARGET_ENVIRONMENT}}.\n                    Write in Korean. Use markdown headers, lists, and bold text sparingly for structure. Be concise and approachable, not clinical.\n                "
       }
+    },
+    {
+      "id": "worksheet-builder",
+      "title": "맞춤 학습지 제작기",
+      "description": "학년·학기·과목·단원·난이도 등을 입력하면 조건에 맞는 문제와 정답지를 만드는 프롬프트를 완성합니다.",
+      "category": "학습",
+      "features": [
+        "학년·학기·과목·단원에 맞춰 학습 범위 설정",
+        "문제 수와 유형, 난이도를 직접 선택",
+        "문제지와 정답·해설을 분리해 출력"
+      ],
+      "tags": [
+        "학습지",
+        "문제",
+        "시험",
+        "교육"
+      ],
+      "form": {
+        "title": "학습지 조건 설정",
+        "description": "원하는 학습지의 조건을 입력하면 프롬프트에 자동으로 반영돼요.",
+        "fields": [
+          {
+            "id": "grade",
+            "token": "GRADE",
+            "label": "학년",
+            "type": "select",
+            "required": true,
+            "default": "중학교 1학년",
+            "options": [
+              "초등학교 1학년",
+              "초등학교 2학년",
+              "초등학교 3학년",
+              "초등학교 4학년",
+              "초등학교 5학년",
+              "초등학교 6학년",
+              "중학교 1학년",
+              "중학교 2학년",
+              "중학교 3학년",
+              "고등학교 1학년",
+              "고등학교 2학년",
+              "고등학교 3학년"
+            ]
+          },
+          {
+            "id": "semester",
+            "token": "SEMESTER",
+            "label": "학기",
+            "type": "select",
+            "required": true,
+            "default": "1학기",
+            "options": [
+              "1학기",
+              "2학기",
+              "학기 구분 없음"
+            ]
+          },
+          {
+            "id": "subject",
+            "token": "SUBJECT",
+            "label": "과목",
+            "type": "select",
+            "required": true,
+            "default": "수학",
+            "options": [
+              "국어",
+              "수학",
+              "영어",
+              "사회",
+              "역사",
+              "과학",
+              "도덕",
+              "기술·가정",
+              "정보",
+              "기타"
+            ]
+          },
+          {
+            "id": "unit",
+            "token": "UNIT",
+            "label": "단원 또는 학습 주제",
+            "type": "text",
+            "required": true,
+            "placeholder": "예: 소인수분해"
+          },
+          {
+            "id": "difficulty",
+            "token": "DIFFICULTY",
+            "label": "난이도",
+            "type": "select",
+            "required": true,
+            "default": "기본 + 응용",
+            "options": [
+              "기초",
+              "기본",
+              "기본 + 응용",
+              "심화",
+              "최상위"
+            ]
+          },
+          {
+            "id": "count",
+            "token": "QUESTION_COUNT",
+            "label": "문제 수",
+            "type": "number",
+            "required": true,
+            "default": "15",
+            "min": 1,
+            "max": 60,
+            "help": "1~60문항 범위"
+          },
+          {
+            "id": "types",
+            "token": "QUESTION_TYPES",
+            "label": "문제 유형",
+            "type": "text",
+            "required": true,
+            "default": "객관식, 단답형, 서술형",
+            "placeholder": "예: 객관식, 단답형, 서술형"
+          },
+          {
+            "id": "extra",
+            "token": "EXTRA_REQUESTS",
+            "label": "추가 요청 (선택)",
+            "type": "textarea",
+            "required": false,
+            "placeholder": "예: 실제 시험처럼 구성, 풀이 과정 자세히"
+          }
+        ]
+      },
+      "versions": {
+        "chatgpt": "당신은 교육과정과 학습 수준을 고려하는 전문 학습지 제작자입니다. 아래 조건에 맞는 학습지를 만들어 주세요.\\n\\n[학습 조건]\\n- 학년: {{GRADE}}\\n- 학기: {{SEMESTER}}\\n- 과목: {{SUBJECT}}\\n- 단원/주제: {{UNIT}}\\n- 난이도: {{DIFFICULTY}}\\n- 문항 수: {{QUESTION_COUNT}}개\\n- 문제 유형: {{QUESTION_TYPES}}\\n- 추가 요청: {{EXTRA_REQUESTS}}\\n\\n[제작 규칙]\\n1. 해당 학년 수준과 학습 범위에 맞는 문제만 출제합니다. 범위를 벗어나는 선행 개념은 사용하지 않습니다.\\n2. 요청한 문항 수와 유형을 정확히 지킵니다.\\n3. 문제지와 정답·해설을 명확히 구분합니다.\\n4. 정답은 실제로 검산하고, 해설은 학습자가 이해할 수 있게 단계별로 씁니다.\\n5. 교육과정이나 교과서 내용이 확실하지 않으면 임의로 단정하지 말고 확인이 필요하다고 표시합니다.\\n\\n먼저 문제지를 제시하고, 마지막에 정답 및 해설을 별도 섹션으로 제공하세요.",
+        "gemini": "역할: 전문 학습지 제작자\\n\\n[학습 조건]\\n- 학년: {{GRADE}}\\n- 학기: {{SEMESTER}}\\n- 과목: {{SUBJECT}}\\n- 단원/주제: {{UNIT}}\\n- 난이도: {{DIFFICULTY}}\\n- 문항 수: {{QUESTION_COUNT}}개\\n- 문제 유형: {{QUESTION_TYPES}}\\n- 추가 요청: {{EXTRA_REQUESTS}}\\n\\n[제작 규칙]\\n- 학년 수준과 학습 범위를 지킨다. 범위 밖의 선행 개념은 피한다.\\n- 지정한 문항 수와 문제 유형을 정확히 맞춘다.\\n- 문제지와 정답·해설을 분리한다.\\n- 정답을 검토하고 풀이 과정을 단계별로 설명한다.\\n- 불확실한 교육과정 정보는 사실처럼 만들어내지 말고 확인이 필요하다고 알린다.\\n\\n문제지를 먼저 제시하고, 정답과 해설은 마지막에 별도 섹션으로 제공한다.",
+        "claude": "<role>당신은 교육과정과 학습 수준을 고려하는 전문 학습지 제작자입니다.</role>\\n\\n<learning_conditions>\\n- 학년: {{GRADE}}\\n- 학기: {{SEMESTER}}\\n- 과목: {{SUBJECT}}\\n- 단원/주제: {{UNIT}}\\n- 난이도: {{DIFFICULTY}}\\n- 문항 수: {{QUESTION_COUNT}}개\\n- 문제 유형: {{QUESTION_TYPES}}\\n- 추가 요청: {{EXTRA_REQUESTS}}\\n</learning_conditions>\\n\\n<rules>\\n- 학년 수준과 학습 범위를 준수하고 범위 밖의 선행 개념은 피합니다.\\n- 지정한 문항 수와 유형을 정확히 지킵니다.\\n- 문제지와 정답·해설을 분리합니다.\\n- 정답을 검토하고 풀이를 단계별로 설명합니다.\\n- 불확실한 교육과정 정보는 임의로 만들지 않습니다.\\n</rules>\\n\\n문제지를 먼저 제시하고 정답과 해설은 마지막에 별도 섹션으로 제공합니다."
+      }
     }
-  ]
+  ],
+  "disabledProviders": {
+    "claude": "Claude용 복사는 연령 제한 안내에 따라 현재 비활성화되어 있어요."
+  }
 }
