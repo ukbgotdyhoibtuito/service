@@ -531,3 +531,5 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 
 #cnq{height:32px!important;width:220px!important;border-radius:8px!important;padding:0 12px!important;font-size:13px!important}
 .cnp .lbt{margin-bottom:6px}
+
+.mda .cmx2{display:flex;flex-direction:column;gap:6px;font-size:14px}.mda .cmx2 div{padding:10px 14px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--ln)}

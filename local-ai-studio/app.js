@@ -1124,6 +1124,24 @@ $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min
 $('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
 renderChat();
 (async()=>{const ks=await dbx('readonly',o=>o.getAllKeys())||[],ids=new Set([...S.chats.map(c=>c.id),'pg']),dead=ks.filter(k=>!ids.has(String(k).split(':')[0]));if(dead.length)await dbx('readwrite',o=>{dead.forEach(k=>o.delete(k))});
+// ---- 저장공간 정리 제안: 지금 서비스에서 안 쓰는 옛 데이터(옛 저장 키·목록에서 사라진 모델 파일)를 찾아 지우길 권해요 ----
+(async()=>{try{
+ const SK='lais_clean_skip';let skip=0;try{skip=+localStorage.getItem(SK)||0}catch(e){}if(Date.now()-skip<7*864e5)return;
+ await new Promise(r=>setTimeout(r,2500));
+ const known=[AGK,MK,SKK,CUK,PHK,'lais_agent_prefs','lais_connectors','lais_safe','lais_img_duty','lais-artw',SK],lk=[];
+ try{for(let n=0;n<localStorage.length;n++){const k=localStorage.key(n);if(/^lais[-_]/.test(k)&&!known.includes(k)&&!k.startsWith('lais_gf_')&&(k!=='lais_memory_v1'||localStorage.getItem(MK)))lk.push(k)}}catch(e){}
+ const have=u=>MODELS.some(m=>u.includes('/'+m.repo+'/')),old=[];let bytes=0;
+ try{for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys()){if(/huggingface\.co\//.test(r.url)&&!have(r.url))old.push([k,r]);}}}catch(e){}
+ if(!lk.length&&!old.length)return;
+ for(const [k,r] of old.slice(0,400)){try{const x=await (await caches.open(k)).match(r);bytes+=+(x&&x.headers.get('content-length'))||0}catch(e){}}
+ const mb=bytes>0?(bytes/1048576>=1024?(bytes/1073741824).toFixed(1)+'GB':Math.round(bytes/1048576)+'MB'):'',d=document.createElement('dialog');d.className='mda';
+ d.innerHTML='<h3>저장공간 정리</h3><p>지금은 쓰지 않는 데이터가 남아 있어요. 지워도 채팅·메모리·설치된 모델에는 영향이 없어요.</p><div class="cmx2"></div><div class="mdb"><button class="btn ghost" id="cl0">나중에</button><button class="btn" id="cl1">지우기</button></div>';
+ const L=d.querySelector('.cmx2'),li=t=>{const e=document.createElement('div');e.textContent=t;L.append(e)};
+ if(old.length)li('목록에 없는 모델 파일 '+old.length+'개'+(mb?' · '+mb:''));if(lk.length)li('옛 설정 데이터 '+lk.length+'개');
+ d.querySelector('#cl0').onclick=()=>{try{localStorage.setItem(SK,String(Date.now()))}catch(e){}d.close()};
+ d.querySelector('#cl1').onclick=async()=>{const b=d.querySelector('#cl1');b.disabled=true;b.textContent='지우는 중…';for(const [k,r] of old){try{await (await caches.open(k)).delete(r)}catch(e){}}for(const k of lk){try{localStorage.removeItem(k)}catch(e){}}d.close()};
+ d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+}catch(e){}})();
 if(chat){const n=await restore(chat);if(n&&!busy)renderChat()}})(); // 지워진 채팅의 잔여 파일 정리 + 현재 채팅의 결과물 복원
 }
 function imgView(){
