@@ -513,7 +513,7 @@
         var value=controls[field.id].value.trim();
         values[field.token || field.id.toUpperCase()]=value || (field.default || '');
       });
-      var ready=p.versions[aiKey].replace(/{{\\s*([A-Z0-9_]+)\\s*}}/g,function(match,key){
+      var ready=p.versions[aiKey].replace(/{{\s*([A-Z0-9_]+)\s*}}/g,function(match,key){
         return Object.prototype.hasOwnProperty.call(values,key) ? values[key] : match;
       });
       close();
