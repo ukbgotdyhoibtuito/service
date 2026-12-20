@@ -446,9 +446,9 @@
     title.id = 'formTitle';
     heading.appendChild(title);
     heading.appendChild(el('p','form-description',p.form.description || '입력한 내용은 프롬프트에 자동으로 반영됩니다.'));
-    var close = el('button','form-close','×');
-    close.type='button'; close.setAttribute('aria-label','닫기');
-    top.appendChild(heading); top.appendChild(close); dialog.appendChild(top);
+    var closeBtn = el('button','form-close','×');
+    closeBtn.type='button'; closeBtn.setAttribute('aria-label','닫기');
+    top.appendChild(heading); top.appendChild(closeBtn); dialog.appendChild(top);
 
     var form = el('form','dynamic-form');
     var controls = {};
@@ -492,15 +492,15 @@
     document.body.appendChild(overlay);
     document.body.classList.add('modal-open');
 
-    function close(){
+    function closeModal(){
       overlay.remove();
       document.body.classList.remove('modal-open');
       document.removeEventListener('keydown',onKey);
     }
-    function onKey(e){ if(e.key==='Escape') close(); }
-    close.addEventListener('click',close);
-    cancel.addEventListener('click',close);
-    overlay.addEventListener('click',function(e){ if(e.target===overlay) close(); });
+    function onKey(e){ if(e.key==='Escape') closeModal(); }
+    closeBtn.addEventListener('click',closeModal);
+    cancel.addEventListener('click',closeModal);
+    overlay.addEventListener('click',function(e){ if(e.target===overlay) closeModal(); });
     document.addEventListener('keydown',onKey);
     var first=dialog.querySelector('input,select,textarea');
     if(first) first.focus();
@@ -516,7 +516,7 @@
       var ready=p.versions[aiKey].replace(/{{\s*([A-Z0-9_]+)\s*}}/g,function(match,key){
         return Object.prototype.hasOwnProperty.call(values,key) ? values[key] : match;
       });
-      close();
+      closeModal();
       copyText(ready,AI[aiKey].name);
     });
   }
