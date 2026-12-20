@@ -271,8 +271,10 @@
     if(text != null) n.textContent = text;
     return n;
   }
-  function isAiDisabled(k){ return !!(DATA && DATA.disabledProviders && DATA.disabledProviders[k]); }
-  function aisOf(p){ return AI_ORDER.filter(function(k){ return p.versions && p.versions[k] && !isAiDisabled(k); }); }
+  function aisOf(p){
+    var allowed = Array.isArray(p.supportedProviders) ? p.supportedProviders : Object.keys(p.versions || {});
+    return AI_ORDER.filter(function(k){ return allowed.indexOf(k) !== -1 && p.versions && p.versions[k]; });
+  }
 
   function aiBadges(p){
     var wrap = el('div','ais');
@@ -388,9 +390,6 @@
     meta.appendChild(el('span','cat',p.category));
     meta.appendChild(aiBadges(p));
     detailView.appendChild(meta);
-    if(DATA.disabledProviders && DATA.disabledProviders.claude){
-      detailView.appendChild(el('p','provider-notice',DATA.disabledProviders.claude));
-    }
     if(p.form && p.form.fields && p.form.fields.length){
       detailView.appendChild(el('p','form-hint','이 프롬프트는 복사 전에 몇 가지 정보를 입력하면 내용이 자동으로 완성돼요.'));
     }
