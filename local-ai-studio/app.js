@@ -742,7 +742,7 @@ const CNS=[
 {id:'my-prompts',n:'마이프롬프트',e:'📝',c:'만들기',d:'직접 만든 AI 프롬프트를 모아둔 라이브러리예요',u:'../my-prompts.html'},
 {id:'device-inspector',n:'Device Inspector',e:'🔍',c:'도구',d:'기기 사양 · 배터리 · 저장공간 · 네트워크를 AI가 확인해 줘요',t:1},
 {id:'tracklist',n:'트랙리스트',e:'🎧',c:'도구',d:'영상 타임테이블을 곡 단위로 나눠 재생해요',u:'../tracklist.html'},
-{id:'todaycard',n:'오늘의 조각들',e:'🌤️',c:'생활',d:'날씨 · 일출몰 · 미세먼지를 카드로 모아봐요',u:'../todaycard.html'},
+{id:'todaycard',n:'오늘의 조각들',e:'🌤️',c:'생활',d:'날씨 · 일출몰 · 미세먼지를 카드로 모아봐요',u:'../todaycard.html'}];
 let cnOn=[];try{cnOn=JSON.parse(localStorage.getItem('lais_connectors')||'[]')}catch(e){}
 const cnSave=()=>{try{localStorage.setItem('lais_connectors',JSON.stringify(cnOn))}catch(e){}},cnTog=id=>{cnOn=cnOn.includes(id)?cnOn.filter(x=>x!==id):[...cnOn,id];cnSave()};
 const cn=document.createElement('section');cn.className='cnp';cn.id='cn';
