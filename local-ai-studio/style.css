@@ -531,5 +531,3 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 
 #cnq{height:32px!important;width:220px!important;border-radius:8px!important;padding:0 12px!important;font-size:13px!important}
 .cnp .lbt{margin-bottom:6px}
-
-.tr pre{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--sub);scrollbar-width:thin;margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--tx) 4%,transparent);max-height:220px}
