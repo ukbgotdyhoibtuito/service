@@ -122,12 +122,12 @@ terminate(){window.removeEventListener('message',this.h);this.f.remove()}}
 
 // ---------- AI API 커넥터: 클라우드 모델을 같은 대화 화면에서 쓰는 어댑터 (키는 이 브라우저에만 저장) ----------
 const APIS=[
-{id:'gemini',n:'Google Gemini',e:'✨',f:'gemini',base:'https://generativelanguage.googleapis.com/v1beta',kl:'https://aistudio.google.com/apikey',d:'긴 글과 이미지까지 읽는 구글 모델. 무료 한도가 넉넉해요'},
-{id:'openrouter',n:'OpenRouter',e:'🔀',base:'https://openrouter.ai/api/v1',kl:'https://openrouter.ai/settings/keys',d:'키 하나로 여러 회사 모델을 써요. 무료(:free) 모델도 있어요',free:1},
-{id:'groq',n:'Groq',e:'⚡',base:'https://api.groq.com/openai/v1',kl:'https://console.groq.com/keys',d:'아주 빠른 속도로 오픈 모델을 돌려 줘요'},
-{id:'cerebras',n:'Cerebras',e:'🧠',base:'https://api.cerebras.ai/v1',kl:'https://cloud.cerebras.ai',d:'하루 토큰 한도가 큰 초고속 추론 서비스예요'},
-{id:'mistral',n:'Mistral',e:'🌬️',base:'https://api.mistral.ai/v1',kl:'https://console.mistral.ai/api-keys',d:'프랑스 Mistral의 공식 API예요'},
-{id:'nvidia',n:'NVIDIA NIM',e:'🟩',base:'https://integrate.api.nvidia.com/v1',kl:'https://build.nvidia.com',d:'NVIDIA가 호스팅하는 다양한 오픈 모델이에요'}];
+{id:'gemini',dom:'gemini.google.com',n:'Google Gemini',e:'✨',f:'gemini',base:'https://generativelanguage.googleapis.com/v1beta',kl:'https://aistudio.google.com/apikey',d:'긴 글과 이미지까지 읽는 구글 모델. 무료 한도가 넉넉해요'},
+{id:'openrouter',dom:'openrouter.ai',n:'OpenRouter',e:'🔀',base:'https://openrouter.ai/api/v1',kl:'https://openrouter.ai/settings/keys',d:'키 하나로 여러 회사 모델을 써요. 무료(:free) 모델도 있어요',free:1},
+{id:'groq',dom:'groq.com',n:'Groq',e:'⚡',base:'https://api.groq.com/openai/v1',kl:'https://console.groq.com/keys',d:'아주 빠른 속도로 오픈 모델을 돌려 줘요'},
+{id:'cerebras',dom:'cerebras.ai',n:'Cerebras',e:'🧠',base:'https://api.cerebras.ai/v1',kl:'https://cloud.cerebras.ai',d:'하루 토큰 한도가 큰 초고속 추론 서비스예요'},
+{id:'mistral',dom:'mistral.ai',n:'Mistral',e:'🌬️',base:'https://api.mistral.ai/v1',kl:'https://console.mistral.ai/api-keys',d:'프랑스 Mistral의 공식 API예요'},
+{id:'nvidia',dom:'nvidia.com',n:'NVIDIA NIM',e:'🟩',base:'https://integrate.api.nvidia.com/v1',kl:'https://build.nvidia.com',d:'NVIDIA가 호스팅하는 다양한 오픈 모델이에요'}];
 let AK={};try{AK=JSON.parse(localStorage.getItem('lais_apikeys')||'{}')}catch(e){}
 const akSave=()=>{try{localStorage.setItem('lais_apikeys',JSON.stringify(AK))}catch(e){}};
 function apiSync(){for(let i=MODELS.length-1;i>=0;i--)if(MODELS[i].api)MODELS.splice(i,1);
@@ -793,30 +793,32 @@ const CNS=[
 {id:'device-inspector',n:'Device Inspector',e:'🔍',c:'도구',d:'기기 사양 · 배터리 · 저장공간 · 네트워크를 AI가 확인해 줘요',t:1},
 {id:'tracklist',n:'트랙리스트',e:'🎧',c:'도구',d:'영상 타임테이블을 곡 단위로 나눠 재생해요',u:'../tracklist.html'},
 {id:'todaycard',n:'오늘의 조각들',e:'🌤️',c:'생활',d:'날씨 · 일출몰 · 미세먼지를 카드로 모아봐요',u:'../todaycard.html'},
-...APIS.map(p=>({id:'api-'+p.id,pid:p.id,n:p.n,e:p.e,c:'AI API',d:p.d,a:1}))];
+...APIS.map(p=>({id:'api-'+p.id,pid:p.id,n:p.n,e:p.e,dom:p.dom,c:'AI API',d:p.d,a:1}))];
 let cnOn=[];try{cnOn=JSON.parse(localStorage.getItem('lais_connectors')||'[]')}catch(e){}
 const cnSave=()=>{try{localStorage.setItem('lais_connectors',JSON.stringify(cnOn))}catch(e){}},cnTog=id=>{cnOn=cnOn.includes(id)?cnOn.filter(x=>x!==id):[...cnOn,id];cnSave()};
 const cn=document.createElement('section');cn.className='cnp';cn.id='cn';
 cn.innerHTML='<div class="lbi"><div class="lbh"><button class="btn ghost" id="cnb" aria-label="채팅 목록">☰</button><h2>커넥터</h2><span class="grow"></span><span id="cns"></span><input id="cnq" type="search" placeholder="커넥터 검색" autocomplete="off"></div><div class="lbt" id="cnt"></div><div id="cnl"></div></div>';
 $('.ag').append(cn);
 let cnQ='',cnV=null,cnT='모두',cnMsg='',cnBusy=false;
+const cnIc=x=>x.dom?`<img src="https://www.google.com/s2/favicons?domain=${x.dom}&sz=128" alt="" loading="lazy" data-e="${x.e}" onerror="this.outerHTML=this.dataset.e">`:x.e;
 const cnIs=x=>x.a?!!(AK[x.pid]&&AK[x.pid].key):!!x.t&&cnOn.includes(x.id);
-function drawCN(){const L=$('#cnl'),n=CNS.filter(cnIs).length;$('#cnt').style.display=cnV?'none':'';$('#cnt').innerHTML=['모두','연결됨','AI API','만들기','도구','생활'].map(t=>`<button data-t="${t}" class="${t===cnT?'on':''}">${t}</button>`).join('');$('#cns').textContent=n?`연결된 커넥터 ${n}개`:'연결된 커넥터 없음';
+function drawCN(){const L=$('#cnl'),n=CNS.filter(cnIs).length;$('#cnt').style.display=cnV?'none':'';$('#cnt').innerHTML=['모두','연결됨','만들기','도구','생활','AI API'].map(t=>`<button data-t="${t}" class="${t===cnT?'on':''}">${t}</button>`).join('');$('#cns').textContent=n?`연결된 커넥터 ${n}개`:'연결된 커넥터 없음';
  if(cnV&&CNS.find(y=>y.id===cnV).a){const x=CNS.find(y=>y.id===cnV),p=APIS.find(y=>y.id===x.pid),o=cnIs(x),a=AK[p.id]||{},on=a.use||(a.models||[]).map(m=>m.id);
-  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${x.e}</span><div class="cndt"><h3>${x.n}</h3><p>${x.d}</p></div>${o?'<button class="btn ghost bad" data-a="dc">연결 해제</button>':''}</div>
-  ${o?`<div class="mdh">사용할 모델</div><div class="cnm">${(a.models||[]).map(m=>`<label><input type="checkbox" data-a="mt" data-m="${m.id.replace(/"/g,'&quot;')}" ${on.includes(m.id)?'checked':''}><span>${m.n}</span></label>`).join('')}</div><p class="cnx">고른 모델은 채팅 위쪽 모델 목록에 나와요. API 키는 이 브라우저에만 저장돼요.</p>`
-  :`<div class="mdh">API 키</div><div class="cnk"><input id="cnk" type="password" placeholder="API 키를 붙여넣으세요" autocomplete="off" spellcheck="false"><button class="btn" data-a="ak" ${cnBusy?'disabled':''}>${cnBusy?'확인 중…':'연결'}</button></div><div class="cnms">${cnMsg||''}</div><p class="cnx"><a href="${p.kl}" target="_blank" rel="noopener">키 발급받기</a> · 키는 이 브라우저에만 저장되고, 요청은 이 서비스로 바로 가요.</p>`}</div>`;return}
+  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${cnIc(x)}</span><div class="cndt"><h3>${x.n}</h3><p>${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="${o?'dc':'ak'}" ${cnBusy?'disabled':''}>${o?'연결 해제':cnBusy?'확인 중…':'연결'}</button></div>
+  <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b>${o?`<span>모델</span><b>${on.length}개 사용 중</b>`:''}</div>
+  ${o?`<div class="mdh">사용할 모델</div><div class="cnm">${(a.models||[]).map(m=>`<label><input type="checkbox" data-a="mt" data-m="${m.id.replace(/"/g,'&quot;')}" ${on.includes(m.id)?'checked':''}><span>${m.n}</span></label>`).join('')}</div><p class="cnx">고른 모델은 채팅 위쪽 모델 목록에 나와요. API 키는 이 브라우저에만 저장되고, 요청은 이 서비스로 바로 가요.</p>`
+  :`<div class="mdh">API 키</div><div class="cnk"><input id="cnk" type="password" placeholder="API 키를 붙여넣으세요" autocomplete="off" spellcheck="false"></div><div class="cnms">${cnMsg||''}</div><p class="cnx"><a href="${p.kl}" target="_blank" rel="noopener">키 발급받기</a> · 키를 넣고 연결하면 쓸 수 있는 모델 목록을 가져와요. 키는 이 브라우저에만 저장되고, 요청은 이 서비스로 바로 가요.</p>`}</div>`;return}
  if(cnV){const x=CNS.find(y=>y.id===cnV),o=cnIs(x);
-  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${x.e}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="tg" data-id="${x.id}">${o?'연결 해제':'연결'}</button></div>
+  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${cnIc(x)}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="tg" data-id="${x.id}">${o?'연결 해제':'연결'}</button></div>
   <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b></div>
   <div class="mdh">사용</div><p class="cnx">연결하면 로컬 AI 모델이 기기 사양이나 상태를 물을 때 이 커넥터로 확인한 뒤 답해요. 정보는 이 브라우저 안에서만 읽고 밖으로 보내지 않아요. 연결을 끄면 모델은 기기 정보를 확인할 수 없어요.</p></div>`;return}
  const q=cnQ.trim().toLowerCase(),a=[...CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q))].sort((p,r)=>(r.t||0)-(p.t||0));
  if(!a.length){L.innerHTML='<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
- const row=x=>x.t||x.a?`<div class="cnr" data-a="op" data-id="${x.id}"><span class="cni">${x.e}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnIs(x)?'on':''}" data-a="${x.a?'op':'tg'}" data-id="${x.id}" title="${cnIs(x)?'연결됨':'연결'}">${cnIs(x)?'✓':'＋'}</button></div>`:`<div class="cnr off" aria-disabled="true"><span class="cni">${x.e}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><i class="mdt">준비 중</i></div>`;
+ const row=x=>x.t||x.a?`<div class="cnr" data-a="op" data-id="${x.id}"><span class="cni">${cnIc(x)}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnIs(x)?'on':''}" data-a="${x.a?'op':'tg'}" data-id="${x.id}" title="${cnIs(x)?'연결됨':'연결'}">${cnIs(x)?'✓':'＋'}</button></div>`:`<div class="cnr off" aria-disabled="true"><span class="cni">${cnIc(x)}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><i class="mdt">준비 중</i></div>`;
  const have=a.filter(cnIs);let h='';
  if(cnT==='연결됨'&&!have.length){L.innerHTML='<div class="lbe">연결된 커넥터가 없어요<small>목록에서 ＋를 눌러 연결해 보세요</small></div>';return}
  if((cnT==='모두'||cnT==='연결됨')&&have.length)h+=`<div class="mdh">연결됨</div><div class="cng">${have.map(row).join('')}</div>`;
- if(cnT!=='연결됨')for(const c of ['AI API','만들기','도구','생활']){if(cnT!=='모두'&&cnT!==c)continue;const b=a.filter(x=>x.c===c&&!cnIs(x));if(b.length)h+=`<div class="mdh">${c}</div><div class="cng">${b.map(row).join('')}</div>`}
+ if(cnT!=='연결됨')for(const c of ['만들기','도구','생활','AI API']){if(cnT!=='모두'&&cnT!==c)continue;const b=a.filter(x=>x.c===c&&!cnIs(x));if(b.length)h+=`<div class="mdh">${c}</div><div class="cng">${b.map(row).join('')}</div>`}
  L.innerHTML=h}
 function closeCN(){$('.ag').classList.remove('cnv');$('#ncn').classList.remove('on')}
 function showCN(){$('.ag').classList.remove('lbv','mmv');$('#nl').classList.remove('on');$('#nmm').classList.remove('on');$('.ag').classList.add('cnv');$('#ncn').classList.add('on');$('#as').classList.remove('on');cnV=null;cnQ='';cnT='모두';$('#cnq').value='';drawCN()}
@@ -828,6 +830,7 @@ $('#cnl').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.type==
   cnBusy=true;cnMsg='';drawCN();try{const ms=await apiList(p,k);AK[p.id]={key:k,models:ms,use:ms.slice(0,12).map(m=>m.id),at:Date.now()};akSave();apiSync();drawModels()}catch(er){cnMsg=er.message}cnBusy=false}
  else if(a==='dc'){const x=CNS.find(y=>y.id===cnV);if(!confirm(x.n+' 연결을 해제할까요?\n저장된 API 키가 이 브라우저에서 지워져요.'))return;delete AK[x.pid];akSave();const c=chatModel();apiSync();if(S.model&&String(S.model).startsWith('api:'+x.pid+':')){S.model=null;save()}drawModels()}
  drawCN()};
+$('#cnl').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='cnk'){const b=$('#cnl button[data-a="ak"]');b&&b.click()}};
 $('#cnl').onchange=e=>{const b=e.target;if(b.dataset.a!=='mt')return;const x=CNS.find(y=>y.id===cnV),a=AK[x.pid];if(!a)return;const cur=a.use||a.models.map(m=>m.id);a.use=b.checked?[...cur,b.dataset.m]:cur.filter(i=>i!==b.dataset.m);akSave();apiSync();drawModels()};
 $('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!m)return;
  const k=m.kind==='chat'?'c':'x';
