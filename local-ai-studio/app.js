@@ -741,7 +741,6 @@ const CNS=[
 {id:'ai-video-maker',n:'AI 영상 제작기',e:'🎬',c:'만들기',d:'AI가 준 JSON으로 영상을 미리보고 MP4로 저장해요',u:'../ai-video-maker.html'},
 {id:'font-maker',n:'나만의 글씨체 만들기',e:'✍️',c:'만들기',d:'손글씨를 그리거나 사진으로 올려 폰트 파일(.otf)을 만들어요',u:'../font-maker.html'},
 {id:'my-prompts',n:'마이프롬프트',e:'📝',c:'만들기',d:'직접 만든 AI 프롬프트를 모아둔 라이브러리예요',u:'../my-prompts.html'},
-{id:'file-compressor',n:'파일 압축기',e:'🗜️',c:'도구',d:'목표 용량을 고르면 브라우저에서 빠르게 압축해요',u:'../file-compressor.html'},
 {id:'device-inspector',n:'Device Inspector',e:'🔍',c:'도구',d:'기기 사양 · 배터리 · 저장공간 · 네트워크를 AI가 확인해 줘요',t:1},
 {id:'hotpack',n:'Pocket Warmer',e:'🔥',c:'도구',d:'화면 부하로 기기를 따뜻하게 만들어요',u:'../hotpack.html'},
 {id:'tracklist',n:'트랙리스트',e:'🎧',c:'도구',d:'영상 타임테이블을 곡 단위로 나눠 재생해요',u:'../tracklist.html'},
