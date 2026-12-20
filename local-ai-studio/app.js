@@ -1130,7 +1130,7 @@ renderChat();
  await new Promise(r=>setTimeout(r,2500));
  const known=[AGK,MK,SKK,CUK,PHK,'lais_agent_prefs','lais_connectors','lais_safe','lais_img_duty','lais-artw',SK],lk=[];
  try{for(let n=0;n<localStorage.length;n++){const k=localStorage.key(n);if(/^lais[-_]/.test(k)&&!known.includes(k)&&!k.startsWith('lais_gf_')&&(k!=='lais_memory_v1'||localStorage.getItem(MK)))lk.push(k)}}catch(e){}
- const have=u=>MODELS.some(m=>u.includes('/'+m.repo+'/')),old=[];let bytes=0;
+ const have=u=>u.includes('/Xenova/clip-vit-base-patch16/')||MODELS.some(m=>u.includes('/'+m.repo+'/')),old=[];let bytes=0;
  try{for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys()){if(/huggingface\.co\//.test(r.url)&&!have(r.url))old.push([k,r]);}}}catch(e){}
  if(!lk.length&&!old.length)return;
  for(const [k,r] of old.slice(0,400)){try{const x=await (await caches.open(k)).match(r);bytes+=+(x&&x.headers.get('content-length'))||0}catch(e){}}
