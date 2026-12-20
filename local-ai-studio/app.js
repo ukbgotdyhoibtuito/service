@@ -622,7 +622,7 @@ const isCard=m=>m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||
 function addMsg(m){if(m.r!=='tool'||isCard(m)){box.append(drawMsg(m));return}
 let ta=box.lastElementChild;if(!ta||!ta.classList.contains('ta')){ta=document.createElement('details');ta.className='ta';ta.n=0;ta.innerHTML='<summary></summary><div class="tb"></div>';box.append(ta)}
 ta.querySelector('.tb').append(drawMsg(m));ta.ns=ta.ns||[];const nn=KLN[m.nm];if(nn&&!ta.ns.includes(nn))ta.ns.push(nn);ta.querySelector('summary').textContent='작업 '+(++ta.n)+'개 실행함'+(ta.ns.length?' · '+ta.ns.slice(0,3).join(', ')+(ta.ns.length>3?' 외':''):'')}
-const EXS=[['🎨 이미지 그리기','귀여운 아기 여우가 숲에 있는 그림을 그려줘'],['🌐 웹페이지 만들기','간단한 계산기 웹페이지를 만들어줘'],['🌍 번역하기','다음 글을 영어로 번역해줘:\n'],['✍️ 글 다듬기','내가 쓴 글을 자연스럽게 다듬어줘:\n']];
+const EXS=[['🎨 이미지 그리기','귀여운 아기 여우가 숲에 있는 그림을 그려줘'],['🌐 웹페이지 만들기','간단한 계산기 웹페이지를 만들어줘'],['💡 쉽게 설명받기','블랙홀이 뭔지 초등학생도 알아듣게 설명해줘'],['✍️ 글 다듬기','내가 쓴 글을 자연스럽게 다듬어줘:\n']];
 function renderChat(){box.innerHTML='';$('#ct').textContent=chat?chat.title:'새 채팅';
 if(chat){ap.hidden=true;for(const m of chat.msgs){if(m.th)box.append(drawTk(m.th,m.ths));if(!m.h)addMsg(m)}addActs()}
 else{box.innerHTML='<div class="empty"><div class="lgo"><i>✳</i> Local AI Studio</div><h2>무엇을 도와드릴까요?</h2>'+(inc()?'<div class="sub" style="margin:-8px 0 14px">👻 시크릿 채팅 · 기록과 메모리를 남기지 않아요</div>':'')+'<div class="chips">'+EXS.map(x=>'<button class="chip" data-t="'+x[1]+'">'+x[0]+'</button>').join('')+'</div></div>';
