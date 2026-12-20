@@ -33,6 +33,10 @@ const saveCustom=()=>{try{localStorage.setItem(CUK,JSON.stringify(MODELS.filter(
 for(const m of customList())if(!MODELS.some(x=>x.id===m.id))MODELS.push(m);
 
 const $=(s,r=document)=>r.querySelector(s);const app=$('#app');
+const dbx=async(mode,fn)=>{try{const d=await new Promise((res,rej)=>{const r=indexedDB.open('lais_agent_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+return await new Promise((res,rej)=>{const t=d.transaction('a',mode),o=fn(t.objectStore('a'));t.oncomplete=()=>{d.close();res(o&&o.result)};t.onerror=t.onabort=()=>{d.close();rej(t.error)}})}catch(e){return undefined}};
+// 모델 체험 결과를 라이브러리(같은 저장소, 채팅 id 'pg')에 바로 저장
+const libPut=(blob,name,type,extra)=>{const k='pg:'+Date.now()+Math.random().toString(36).slice(2,6);return dbx('readwrite',o=>o.put({k,n:0,type,name,blob,t:Date.now(),up:false,...extra},k))};
 const st={hw:null,kind:null,model:null,worker:null,tw:null,flt:new Set(),files:{},rows:{},hist:[],gal:[],tgal:[],busy:false,sys:'',max:1024,maxUser:false};
 st.pm=(()=>{try{const v=localStorage.getItem('lais_safe');return v==='0'?0:v==='2'?2:1}catch(e){return 1}})(); // 과부하 방지 단계: 0 끔 / 1 자동(기본) / 2 안전
 st.safe=st.pm>0;
@@ -495,8 +499,6 @@ dl.showModal()};
 const imgOf=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('이미지를 읽을 수 없어요'))};i.src=u});
 const typeOf=f=>(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''))?'doc':f.type.startsWith('image/')?'image':f.type.startsWith('audio/')?'audio':f.type.startsWith('video/')?'video':(f.type.startsWith('text/')||/json|xml|javascript/.test(f.type)||/\.(txt|md|markdown|csv|tsv|json|srt|vtt|log|js|ts|py|html|css|xml|ya?ml|ini|toml|java|c|cpp|h|cs|go|rs|sh|sql|kt|swift|php|rb)$/i.test(f.name||''))?'text':null;
 // ---------- 생성 결과 보존 (IndexedDB: 새로고침해도 도구가 만든 이미지·자막 파일이 남음, 시크릿 채팅 제외) ----------
-const dbx=async(mode,fn)=>{try{const d=await new Promise((res,rej)=>{const r=indexedDB.open('lais_agent_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-return await new Promise((res,rej)=>{const t=d.transaction('a',mode),o=fn(t.objectStore('a'));t.oncomplete=()=>{d.close();res(o&&o.result)};t.onerror=t.onabort=()=>{d.close();rej(t.error)}})}catch(e){return undefined}};
 const dbr=id=>IDBKeyRange.bound(id+':',id+':\uffff');
 async function restore(c){if(!c||c.inc)return 0;const rows=await dbx('readonly',o=>o.getAll(dbr(c.id)))||[];let n=0;
 for(const r of rows){if(ATT[r.k])continue;const a={n:r.n,type:r.type,name:r.name,blob:r.blob,url:URL.createObjectURL(r.blob),bg:r.bg,w:r.w,h:r.h};if(a.type==='image'){try{a.im=await imgOf(r.blob)}catch(e){continue}}ATT[r.k]=a;n++}return n}
@@ -659,7 +661,7 @@ const lbo=new IntersectionObserver(es=>{for(const e of es){const b=e.target,i=b.
  else if(th.dataset.pv&&i.kind==='web'){const f=th.querySelector('iframe');if(f)f.remove();ic.style.display='';delete th.dataset.pv}}},{rootMargin:'200px'});
 const LBT=[['all','모두'],['image','이미지'],['web','웹페이지'],['doc','문서']],lbd=t=>t?new Date(t).toLocaleDateString('ko-KR',{month:'long',day:'numeric'}):'';
 async function loadLib(){lbu.forEach(u=>URL.revokeObjectURL(u));lbu=[];const rows=await dbx('readonly',o=>o.getAll())||[],L=[];
- for(const r of rows){if(!r||!r.blob)continue;const cid=String(r.k).split(':')[0],c=S.chats.find(x=>x.id===cid);if(!c||c.inc)continue;const kind=r.type==='image'?'image':'doc';let url=null;if(kind==='image'){url=URL.createObjectURL(r.blob);lbu.push(url)}
+ for(const r of rows){if(!r||!r.blob)continue;const cid=String(r.k).split(':')[0],c=cid==='pg'?{id:'pg',title:'모델 체험',msgs:[]}:S.chats.find(x=>x.id===cid);if(!c||c.inc)continue;const kind=r.type==='image'?'image':'doc';let url=null;if(kind==='image'){url=URL.createObjectURL(r.blob);lbu.push(url)}
   L.push({id:r.k,kind,name:r.name||'파일',blob:r.blob,url,t:r.t||((c.msgs[c.msgs.length-1]||{}).at)||0,up:!!r.up,cid,ct:c.title,type:r.type,db:1})}
  for(const c of S.chats){if(c.inc)continue;c.msgs.forEach((m,mi)=>{if(m.r!=='a'||m.h)return;const re=/```([^\n]*)\n([\s\S]*?)```/g;let x;while((x=re.exec(m.t||''))){const lg=x[1].trim().toLowerCase(),cd=x[2].replace(/\n$/,'');if(isArt(lg,cd))L.push({id:c.id+'#'+mi+'#'+x.index,kind:'web',name:artTitle(cd),code:cd,t:m.at||0,up:false,cid:c.id,ct:c.title})}})}
  LB=L.sort((a,b)=>b.t-a.t)}
@@ -672,7 +674,7 @@ function drawLib(){lbo.disconnect();const q=lbq.trim().toLowerCase(),L=LB.filter
  if(!L.length){g.innerHTML='<div class="lbe">'+(LB.length?'검색 결과가 없어요':'아직 파일이 없어요<small>대화의 파일과 AI가 만든 결과가 모여요</small>')+'</div>';return}
  for(const i of L){const c=lbCard(i);c._i=i;g.append(c);if(lbv==='grid')lbo.observe(c)}}
 function viewLib(i){const d=document.createElement('dialog'),urls=[];d.className='mdl lbd';
- d.innerHTML='<div class="mh sh"><b class="grow"></b><button class="btn ghost" data-a="dl">다운로드</button>'+(i.kind==='image'||i.type==='doc'?'<button class="btn ghost" data-a="op">새 탭</button>':'')+'<button class="btn ghost" data-a="go">채팅으로</button>'+(i.db?'<button class="btn ghost bad" data-a="rm">삭제</button>':'')+'<button class="btn ghost" data-a="x" aria-label="닫기">✕</button></div><div class="lbdb"></div>';
+ d.innerHTML='<div class="mh sh"><b class="grow"></b><button class="btn ghost" data-a="dl">다운로드</button>'+(i.kind==='image'||i.type==='doc'?'<button class="btn ghost" data-a="op">새 탭</button>':'')+(i.cid==='pg'?'':'<button class="btn ghost" data-a="go">채팅으로</button>')+(i.db?'<button class="btn ghost bad" data-a="rm">삭제</button>':'')+'<button class="btn ghost" data-a="x" aria-label="닫기">✕</button></div><div class="lbdb"></div>';
  d.querySelector('b').textContent=i.name;const body=d.querySelector('.lbdb'),mk=(b,ty)=>{const u=URL.createObjectURL(ty?new Blob([b],{type:ty}):b);urls.push(u);return u};
  let dlu;if(i.kind==='image'){const im=document.createElement('img');im.src=i.url;body.append(im);dlu=i.url}
  else if(i.kind==='web'){const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.srcdoc=artDoc(i.code);body.append(f);dlu=mk(i.code,'text/html')}
@@ -683,7 +685,7 @@ function viewLib(i){const d=document.createElement('dialog'),urls=[];d.className
   else if(k==='dl'){const l=document.createElement('a');l.href=dlu;l.download=i.kind==='web'?i.name.replace(/[\\/:*?"<>|]/g,'')+'.html':i.name;document.body.append(l);l.click();l.remove()}
   else if(k==='op')window.open(dlu,'_blank','noopener');
   else if(k==='go'){d.close();gotoChat(i.cid,i.kind==='web'?i.code:null)}
-  else if(k==='rm'){if(!confirm('이 파일을 삭제할까요?\n이 파일이 들어 있던 채팅에서도 열 수 없게 돼요.'))return;dbx('readwrite',o=>{o.delete(i.id)});const t=ATT[i.id];if(t){try{URL.revokeObjectURL(t.url)}catch(_){}delete ATT[i.id]}LB=LB.filter(x=>x!==i);d.close();drawLib()}};
+  else if(k==='rm'){if(!confirm('이 파일을 삭제할까요?'+(i.cid==='pg'?'':'\n이 파일이 들어 있던 채팅에서도 열 수 없게 돼요.')+''))return;dbx('readwrite',o=>{o.delete(i.id)});const t=ATT[i.id];if(t){try{URL.revokeObjectURL(t.url)}catch(_){}delete ATT[i.id]}LB=LB.filter(x=>x!==i);d.close();drawLib()}};
  d.addEventListener('close',()=>{urls.forEach(u=>URL.revokeObjectURL(u));d.remove()});document.body.append(d);d.showModal()}
 function gotoChat(cid,code){const c=S.chats.find(x=>x.id===cid);if(!c||busy)return;closeLib();chat=c;S.cur=c.id;save();renderChat();$('#as').classList.remove('on');restore(c).then(n=>{if(n&&chat===c&&!busy)renderChat()});if(code)setTimeout(()=>openCode(code),60)}
 function closeLib(){$('.ag').classList.remove('lbv');$('#nl').classList.remove('on');closeMM()}
@@ -1121,7 +1123,7 @@ $('#sd').onclick=send;
 $('#in').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,160)+'px'};
 $('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
 renderChat();
-(async()=>{const ks=await dbx('readonly',o=>o.getAllKeys())||[],ids=new Set(S.chats.map(c=>c.id)),dead=ks.filter(k=>!ids.has(String(k).split(':')[0]));if(dead.length)await dbx('readwrite',o=>{dead.forEach(k=>o.delete(k))});
+(async()=>{const ks=await dbx('readonly',o=>o.getAllKeys())||[],ids=new Set([...S.chats.map(c=>c.id),'pg']),dead=ks.filter(k=>!ids.has(String(k).split(':')[0]));if(dead.length)await dbx('readwrite',o=>{dead.forEach(k=>o.delete(k))});
 if(chat){const n=await restore(chat);if(n&&!busy)renderChat()}})(); // 지워진 채팅의 잔여 파일 정리 + 현재 채팅의 결과물 복원
 }
 function imgView(){
@@ -1154,7 +1156,7 @@ $('#go').onclick=()=>{const p=$('#pr').value.trim();if(!p||st.busy)return;st.bus
 const t0=Date.now(),iv=setInterval(()=>$('#tm').textContent='',1000);
 const done=()=>{clearInterval(iv);wake(false);st.busy=false;$('#go').disabled=false;$('#gb').style.display='none'};
 st.worker.onmessage=({data:d})=>{
-if(d.type==='img'){const u=URL.createObjectURL(d.blob);st.gal.unshift(u);show(u);gal();$('#tm').textContent='';done()}
+if(d.type==='img'){libPut(d.blob,'image-'+Date.now()+'.png','image');const u=URL.createObjectURL(d.blob);st.gal.unshift(u);show(u);gal();$('#tm').textContent='';done()}
 else if(d.type==='err'){$('#tm').textContent='오류: '+d.msg;done()}};
 st.worker.postMessage({type:'image',prompt:p,gap:st.safe?gapMs(st.model):0,duty:st.safe?imgDuty(st.model):0})};
 }
@@ -1206,7 +1208,7 @@ st.worker.onmessage=({data:d})=>{
 if(d.type==='aseg'){$('#gb i').style.width=((d.i+1)/d.n*100)+'%';$('#tm').textContent=`음성 인식 중… ${d.i+1} / ${d.n} 구간`;
 for(const c of d.chunks){const t=(c.t||'').trim();if(!t)continue;const s=d.off+(c.s??0);let e=c.e==null?Math.min(d.off+30,dur):d.off+c.e;if(e<=s)e=s+1;
 const g={s,e,t};segs.push(g);$('#rs').style.display='block';addRow(g,segs.length-1)}}
-else if(d.type==='adone')done(segs.length?`완료 · ${segs.length}줄`:'인식된 음성이 없습니다');
+else if(d.type==='adone'){if(segs.length)libPut(new Blob(['\uFEFF'+SRT()],{type:'text/plain;charset=utf-8'}),name+'.srt','text');done(segs.length?`완료 · ${segs.length}줄`:'인식된 음성이 없습니다')}
 else if(d.type==='err')done('오류: '+d.msg)};
 $('#tm').textContent='음성 인식 시작…';
 st.worker.postMessage({type:'asr',audio:buf,lang:$('#lg').value},[buf])}
@@ -1248,7 +1250,7 @@ const id=new ImageData(d.w,d.h),n=d.w*d.h,ch=d.c;
 for(let i=0;i<n;i++){for(let k=0;k<3;k++)id.data[i*4+k]=d.data[i*ch+(ch>=3?k:0)];id.data[i*4+3]=255}
 c.getContext('2d').putImageData(id,0,0)}
 const b=await new Promise(r=>c.toBlob(r,'image/png')),u=URL.createObjectURL(b);
-st.tgal.unshift({u,bg});show(u,bg);gal()};
+libPut(b,(bg?'cutout-':'upscaled-')+Date.now()+'.png','image',{bg});st.tgal.unshift({u,bg});show(u,bg);gal()};
 $('#go').onclick=()=>{if(!src||st.busy)return;st.busy=true;$('#go').disabled=true;$('#gb').style.display='block';
 const sc=Math.min(1,(m.maxIn||1024)/Math.max(src.naturalWidth,src.naturalHeight)),w=Math.max(1,Math.round(src.naturalWidth*sc)),h=Math.max(1,Math.round(src.naturalHeight*sc));
 const c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(src,0,0,w,h);
