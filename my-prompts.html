@@ -176,6 +176,10 @@
   .toast.show{ opacity:1; transform:translate(-50%,0); }
 
   footer{ border-top:1px solid var(--line); padding:22px 0 34px; text-align:center; font-size:12px; color:#a3a6aa; }
+  .powered-by{display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;color:#85898e;text-decoration:none;font-size:12px;font-weight:600;transition:color .15s;}
+  .powered-by:hover{color:var(--text);}
+  .powered-by .lgo{display:inline-flex;align-items:center;gap:5px;padding:0;font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--text);}
+  .powered-by .lgo i{font-style:normal;color:#2f5bea;}
 
   [hidden]{ display:none !important; }
 
@@ -213,7 +217,13 @@
   <main class="detail" id="detailView" hidden></main>
 </div>
 
-<footer>© 2026 Dutkyobot. All rights reserved.</footer>
+<footer>
+  <a class="powered-by" href="./local-ai-studio/" aria-label="Powered by Local AI Studio">
+    <span>Powered by</span>
+    <span class="lgo"><i>✳</i> Local AI Studio</span>
+  </a><br>
+  © 2026 Dutkyobot. All rights reserved.
+</footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="./device-inspector-core.js"></script>
