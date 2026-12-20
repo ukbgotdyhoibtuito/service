@@ -34,87 +34,7 @@
         "chatgpt",
         "gemini",
         "claude"
-      ],
-      "form": {
-        "title": "글 다듬기 조건",
-        "description": "글의 목적과 원하는 수정 강도를 지정하세요.",
-        "fields": [
-          {
-            "id": "text",
-            "token": "SOURCE_TEXT",
-            "label": "다듬을 글",
-            "type": "textarea",
-            "required": true,
-            "rows": 5,
-            "placeholder": "글 전체를 붙여넣으세요."
-          },
-          {
-            "id": "purpose",
-            "token": "PURPOSE",
-            "label": "글의 목적",
-            "type": "select",
-            "required": true,
-            "default": "일반적인 글",
-            "options": [
-              "일반적인 글",
-              "학교 과제·보고서",
-              "안내문·공지",
-              "이메일·메시지",
-              "자기소개·지원서",
-              "블로그·게시글"
-            ]
-          },
-          {
-            "id": "tone",
-            "token": "TONE",
-            "label": "원하는 문체",
-            "type": "select",
-            "required": true,
-            "default": "원문 유지",
-            "options": [
-              "원문 유지",
-              "더 자연스럽고 부드럽게",
-              "간결하고 명확하게",
-              "격식 있고 전문적으로",
-              "친근하고 편하게"
-            ]
-          },
-          {
-            "id": "level",
-            "token": "EDIT_LEVEL",
-            "label": "수정 강도",
-            "type": "select",
-            "required": true,
-            "default": "최소 수정",
-            "options": [
-              "최소 수정",
-              "적당히 다듬기",
-              "문장 구조까지 적극 개선"
-            ]
-          },
-          {
-            "id": "length",
-            "token": "LENGTH",
-            "label": "분량",
-            "type": "select",
-            "required": true,
-            "default": "원문과 비슷하게",
-            "options": [
-              "원문과 비슷하게",
-              "더 짧게",
-              "필요하면 조금 길게"
-            ]
-          },
-          {
-            "id": "notes",
-            "token": "NOTES",
-            "label": "특별히 지킬 점",
-            "type": "textarea",
-            "required": false,
-            "placeholder": "예: 특정 표현은 유지, 문단 순서 변경 금지"
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "study-coach",
@@ -140,82 +60,7 @@
         "chatgpt",
         "gemini",
         "claude"
-      ],
-      "form": {
-        "title": "학습 코칭 설정",
-        "description": "배우려는 내용과 현재 이해 수준에 맞춰 설명 방식을 조정합니다.",
-        "fields": [
-          {
-            "id": "topic",
-            "token": "TOPIC",
-            "label": "배울 개념·단원",
-            "type": "text",
-            "required": true,
-            "placeholder": "예: 일차방정식의 활용"
-          },
-          {
-            "id": "level",
-            "token": "LEVEL",
-            "label": "현재 학습 수준",
-            "type": "select",
-            "required": true,
-            "default": "처음 배우는 중",
-            "options": [
-              "처음 배우는 중",
-              "기본 개념은 알고 있음",
-              "문제 풀이 중 막힘",
-              "심화 학습·복습"
-            ]
-          },
-          {
-            "id": "goal",
-            "token": "GOAL",
-            "label": "학습 목표",
-            "type": "select",
-            "required": true,
-            "default": "개념 이해",
-            "options": [
-              "개념 이해",
-              "문제 풀이 방법 익히기",
-              "시험 대비 복습",
-              "약점 진단",
-              "심화 이해"
-            ]
-          },
-          {
-            "id": "style",
-            "token": "STYLE",
-            "label": "설명 방식",
-            "type": "select",
-            "required": true,
-            "default": "쉬운 예시부터",
-            "options": [
-              "쉬운 예시부터",
-              "핵심만 간결하게",
-              "단계별로 자세하게",
-              "질문을 주고받으며 소크라테스식으로"
-            ]
-          },
-          {
-            "id": "questions",
-            "token": "QUESTION_COUNT",
-            "label": "확인 문제 수",
-            "type": "number",
-            "required": true,
-            "default": "3",
-            "min": 1,
-            "max": 10
-          },
-          {
-            "id": "extra",
-            "token": "EXTRA",
-            "label": "추가 요청",
-            "type": "textarea",
-            "required": false,
-            "placeholder": "예: 분수 계산을 어려워함"
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "meeting-notes",
@@ -241,81 +86,7 @@
         "chatgpt",
         "gemini",
         "claude"
-      ],
-      "form": {
-        "title": "회의록 정리 설정",
-        "description": "회의 정보와 원하는 결과물 형식을 지정하세요.",
-        "fields": [
-          {
-            "id": "notes",
-            "token": "RAW_NOTES",
-            "label": "회의 메모·기록",
-            "type": "textarea",
-            "required": true,
-            "rows": 6,
-            "placeholder": "메모, 대화 기록, 음성 전사문 등을 붙여넣으세요."
-          },
-          {
-            "id": "meeting",
-            "token": "MEETING_TYPE",
-            "label": "회의 종류",
-            "type": "select",
-            "required": true,
-            "default": "일반 회의",
-            "options": [
-              "일반 회의",
-              "기획·전략 회의",
-              "업무 진행 점검",
-              "브레인스토밍",
-              "수업·스터디",
-              "고객·외부 미팅"
-            ]
-          },
-          {
-            "id": "date",
-            "token": "MEETING_DATE",
-            "label": "회의 날짜",
-            "type": "text",
-            "required": false,
-            "placeholder": "모르면 비워 두세요."
-          },
-          {
-            "id": "audience",
-            "token": "AUDIENCE",
-            "label": "읽는 사람",
-            "type": "select",
-            "required": true,
-            "default": "참석자",
-            "options": [
-              "참석자",
-              "팀 내부 공유",
-              "관리자·책임자",
-              "불참자에게 공유"
-            ]
-          },
-          {
-            "id": "detail",
-            "token": "DETAIL",
-            "label": "정리 수준",
-            "type": "select",
-            "required": true,
-            "default": "표준",
-            "options": [
-              "핵심 요약",
-              "표준",
-              "상세 기록"
-            ]
-          },
-          {
-            "id": "extra",
-            "token": "EXTRA",
-            "label": "추가 요청",
-            "type": "textarea",
-            "required": false,
-            "placeholder": "예: 결정 사항을 맨 위에 배치"
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "code-reviewer",
@@ -341,61 +112,7 @@
         "chatgpt",
         "gemini",
         "claude"
-      ],
-      "form": {
-        "title": "코드 리뷰 설정",
-        "description": "코드와 실행 환경, 중점적으로 확인할 부분을 입력하세요.",
-        "fields": [
-          {
-            "id": "code",
-            "token": "CODE",
-            "label": "검토할 코드",
-            "type": "textarea",
-            "required": true,
-            "rows": 7,
-            "placeholder": "코드 또는 관련 파일 내용을 붙여넣으세요."
-          },
-          {
-            "id": "language",
-            "token": "LANGUAGE",
-            "label": "언어·기술",
-            "type": "text",
-            "required": false,
-            "placeholder": "예: JavaScript, Python, React"
-          },
-          {
-            "id": "context",
-            "token": "CONTEXT",
-            "label": "코드의 목적·실행 환경",
-            "type": "textarea",
-            "required": false,
-            "placeholder": "무엇을 하는 코드인지, 어디서 실행되는지"
-          },
-          {
-            "id": "focus",
-            "token": "FOCUS",
-            "label": "검토 중점",
-            "type": "select",
-            "required": true,
-            "default": "전체 점검",
-            "options": [
-              "전체 점검",
-              "오류·버그 중심",
-              "보안·개인정보 중심",
-              "성능 중심",
-              "구조·유지보수성 중심"
-            ]
-          },
-          {
-            "id": "constraints",
-            "token": "CONSTRAINTS",
-            "label": "수정 제약",
-            "type": "textarea",
-            "required": false,
-            "placeholder": "예: 기존 API 유지, 파일 구조 변경 금지"
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "idea-storm",
@@ -421,77 +138,7 @@
         "chatgpt",
         "gemini",
         "claude"
-      ],
-      "form": {
-        "title": "아이디어 발상 설정",
-        "description": "막연한 아이디어를 현실적인 대안과 검증 계획으로 발전시킵니다.",
-        "fields": [
-          {
-            "id": "idea",
-            "token": "IDEA",
-            "label": "출발 아이디어·해결하려는 문제",
-            "type": "textarea",
-            "required": true,
-            "rows": 3,
-            "placeholder": "아이디어 또는 해결하고 싶은 문제"
-          },
-          {
-            "id": "audience",
-            "token": "AUDIENCE",
-            "label": "대상 사용자",
-            "type": "text",
-            "required": false,
-            "placeholder": "예: 학생, 소규모 팀, 일반 사용자"
-          },
-          {
-            "id": "goal",
-            "token": "GOAL",
-            "label": "가장 중요한 목표",
-            "type": "select",
-            "required": true,
-            "default": "실제로 쓸모 있는 결과",
-            "options": [
-              "실제로 쓸모 있는 결과",
-              "새로운 차별점",
-              "빠른 구현·실행",
-              "비용 절감",
-              "사용자 경험 개선",
-              "수익·사업성 검토"
-            ]
-          },
-          {
-            "id": "limits",
-            "token": "LIMITS",
-            "label": "현실적 제약",
-            "type": "textarea",
-            "required": false,
-            "placeholder": "예: 1인 개발, 무료 도구 위주, 2주 이내"
-          },
-          {
-            "id": "count",
-            "token": "IDEA_COUNT",
-            "label": "대안 개수",
-            "type": "number",
-            "required": true,
-            "default": "5",
-            "min": 3,
-            "max": 10
-          },
-          {
-            "id": "risk",
-            "token": "RISK",
-            "label": "위험 감수 성향",
-            "type": "select",
-            "required": true,
-            "default": "현실성과 참신성 균형",
-            "options": [
-              "안전하고 현실적인 방향",
-              "현실성과 참신성 균형",
-              "실험적인 방향도 적극 탐색"
-            ]
-          }
-        ]
-      }
+      ]
     },
     {
       "id": "device-inspector",
@@ -1028,69 +675,6 @@
         "논리",
         "교정"
       ],
-      "form": {
-        "title": "문서 검토 설정",
-        "description": "문서와 검토 목적을 입력하세요.",
-        "fields": [
-          {
-            "id": "document",
-            "token": "DOCUMENT",
-            "label": "검토할 문서",
-            "type": "textarea",
-            "required": true,
-            "rows": 7,
-            "placeholder": "문서 전체 또는 검토할 부분"
-          },
-          {
-            "id": "type",
-            "token": "DOC_TYPE",
-            "label": "문서 종류",
-            "type": "select",
-            "required": true,
-            "default": "기획·제안서",
-            "options": [
-              "기획·제안서",
-              "보고서",
-              "안내문·공지",
-              "정책·규정 초안",
-              "설명서·매뉴얼",
-              "학교 과제·발표문",
-              "기타"
-            ]
-          },
-          {
-            "id": "goal",
-            "token": "GOAL",
-            "label": "검토 목적",
-            "type": "select",
-            "required": true,
-            "default": "전체 품질 점검",
-            "options": [
-              "전체 품질 점검",
-              "논리·근거 검토",
-              "누락·모순 탐지",
-              "명확성·가독성 개선",
-              "사실·수치 일관성 점검"
-            ]
-          },
-          {
-            "id": "reader",
-            "token": "READER",
-            "label": "예상 독자",
-            "type": "text",
-            "required": false,
-            "placeholder": "예: 처음 읽는 사용자, 팀 관리자"
-          },
-          {
-            "id": "criteria",
-            "token": "CRITERIA",
-            "label": "반드시 지킬 기준",
-            "type": "textarea",
-            "required": false,
-            "placeholder": "분량, 형식, 용어, 고정 문구 등"
-          }
-        ]
-      },
       "versions": {
         "chatgpt": "당신은 문서 품질 검토자입니다. 문장을 무조건 다시 쓰기보다 문서가 목적을 달성하는지 검증하세요.\n\n[문서 종류] {{DOC_TYPE}}\n[검토 목적] {{GOAL}}\n[예상 독자] {{READER}}\n[필수 기준] {{CRITERIA}}\n\n[문서]\n{{DOCUMENT}}\n\n[검토 기준]\n- 주장에 근거가 있는지, 근거가 결론을 실제로 뒷받침하는지 확인합니다.\n- 앞뒤 모순, 빠진 전제, 모호한 표현, 중복, 용어·수치·날짜 불일치를 찾습니다.\n- 사실 확인이 필요한 내용과 문서 내부에서 확인 가능한 오류를 구분합니다.\n- 독자에게 필요한 정보가 빠졌는지 살피되, 원문에 없는 사실을 보충하지 않습니다.\n\n[출력]\n1. 종합 판정\n2. 반드시 수정할 문제(위치 / 문제 / 이유 / 수정 방향)\n3. 개선 권장 사항\n4. 누락되었을 수 있는 정보\n5. 잘 작동하는 부분\n6. 우선순위가 반영된 수정 체크리스트\n\n문서에 없는 페이지나 첨부 자료를 확인했다고 말하지 마세요.",
         "gemini": "당신은 문서 품질 검토자입니다. 문장을 무조건 다시 쓰기보다 문서가 목적을 달성하는지 검증하세요.\n\n[문서 종류] {{DOC_TYPE}}\n[검토 목적] {{GOAL}}\n[예상 독자] {{READER}}\n[필수 기준] {{CRITERIA}}\n\n[문서]\n{{DOCUMENT}}\n\n[검토 기준]\n- 주장에 근거가 있는지, 근거가 결론을 실제로 뒷받침하는지 확인합니다.\n- 앞뒤 모순, 빠진 전제, 모호한 표현, 중복, 용어·수치·날짜 불일치를 찾습니다.\n- 사실 확인이 필요한 내용과 문서 내부에서 확인 가능한 오류를 구분합니다.\n- 독자에게 필요한 정보가 빠졌는지 살피되, 원문에 없는 사실을 보충하지 않습니다.\n\n[출력]\n1. 종합 판정\n2. 반드시 수정할 문제(위치 / 문제 / 이유 / 수정 방향)\n3. 개선 권장 사항\n4. 누락되었을 수 있는 정보\n5. 잘 작동하는 부분\n6. 우선순위가 반영된 수정 체크리스트\n\n문서에 없는 페이지나 첨부 자료를 확인했다고 말하지 마세요.",
