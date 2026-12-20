@@ -170,6 +170,30 @@
   }
   .toast.show{ opacity:1; transform:translate(-50%,0); }
 
+  /* 반응형 프롬프트 설정 모달 */
+  .provider-notice,.form-hint{margin-top:12px;font-size:12px;color:var(--muted);}
+  .form-hint{color:#62676d;}
+  body.modal-open{overflow:hidden;}
+  .form-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(18,20,24,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
+  .form-dialog{width:min(100%,520px);max-height:min(88vh,760px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.24);animation:formIn .18s ease-out;}
+  @keyframes formIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+  .form-dialog-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:22px;}
+  .form-eyebrow{font-size:11px;font-weight:750;color:var(--muted);margin-bottom:5px;}
+  .form-dialog h2{font-size:22px;letter-spacing:-.035em;line-height:1.3;}
+  .form-description{font-size:13px;color:var(--muted);margin-top:7px;}
+  .form-close{flex:none;width:34px;height:34px;border:0;border-radius:10px;background:#f1f1ee;font-size:23px;line-height:1;color:#666;}
+  .dynamic-form{display:flex;flex-direction:column;gap:15px;}
+  .form-field{display:flex;flex-direction:column;gap:7px;min-width:0;}
+  .form-label{font-size:13px;font-weight:700;color:var(--text);}
+  .form-control{width:100%;min-height:43px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px;outline:none;font-size:14px;}
+  .form-control:focus{border-color:#aeb2b8;box-shadow:0 0 0 3px rgba(32,33,36,.06);}
+  textarea.form-control{resize:vertical;min-height:82px;}
+  .form-help{font-size:11px;color:var(--muted);}
+  .form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;padding-top:16px;border-top:1px solid var(--line);}
+  .form-cancel,.form-submit{height:42px;padding:0 16px;border-radius:11px;font-size:13px;font-weight:700;}
+  .form-cancel{background:#f1f1ee;border:1px solid transparent;color:#555;}
+  .form-submit{background:var(--ink);border:1px solid var(--ink);color:#fff;}
+  @media(max-width:560px){.form-overlay{align-items:flex-end;padding:10px;}.form-dialog{border-radius:18px;padding:20px;max-height:90vh;}.form-dialog h2{font-size:20px;}}
   footer{ border-top:1px solid var(--line); padding:22px 0 34px; text-align:center; font-size:12px; color:#a3a6aa; }
   .powered-by{display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;color:#85898e;text-decoration:none;font-size:12px;font-weight:600;transition:color .15s;}
   .powered-by:hover{color:var(--text);}
@@ -247,7 +271,8 @@
     if(text != null) n.textContent = text;
     return n;
   }
-  function aisOf(p){ return AI_ORDER.filter(function(k){ return p.versions && p.versions[k]; }); }
+  function isAiDisabled(k){ return !!(DATA && DATA.disabledProviders && DATA.disabledProviders[k]); }
+  function aisOf(p){ return AI_ORDER.filter(function(k){ return p.versions && p.versions[k] && !isAiDisabled(k); }); }
 
   function aiBadges(p){
     var wrap = el('div','ais');
@@ -342,6 +367,8 @@
             copyText(ready, AI[k].name);
           }catch(err){ toast(err && err.message ? err.message : '기기 정보를 수집하지 못했어요.'); }
           finally{ m.disabled = false; }
+        }else if(p.form && Array.isArray(p.form.fields) && p.form.fields.length){
+          openPromptForm(p,k);
         }else copyText(p.versions[k], AI[k].name);
       });
       menu.appendChild(m);
@@ -361,6 +388,12 @@
     meta.appendChild(el('span','cat',p.category));
     meta.appendChild(aiBadges(p));
     detailView.appendChild(meta);
+    if(DATA.disabledProviders && DATA.disabledProviders.claude){
+      detailView.appendChild(el('p','provider-notice',DATA.disabledProviders.claude));
+    }
+    if(p.form && p.form.fields && p.form.fields.length){
+      detailView.appendChild(el('p','form-hint','이 프롬프트는 복사 전에 몇 가지 정보를 입력하면 내용이 자동으로 완성돼요.'));
+    }
 
     if(p.features && p.features.length){
       var s1 = el('section','section'); s1.appendChild(el('h3',null,'주요 기능'));
@@ -397,6 +430,95 @@
     pv.appendChild(tabs); pv.appendChild(body);
     s3.appendChild(pv); detailView.appendChild(s3);
     showTab(previewAi);
+  }
+
+  /* ---------- 반응형 프롬프트 입력 ---------- */
+  function openPromptForm(p, aiKey){
+    var overlay = el('div','form-overlay');
+    var dialog = el('section','form-dialog');
+    dialog.setAttribute('role','dialog');
+    dialog.setAttribute('aria-modal','true');
+    dialog.setAttribute('aria-labelledby','formTitle');
+    var top = el('div','form-dialog-top');
+    var heading = el('div');
+    heading.appendChild(el('div','form-eyebrow',AI[aiKey].name+'용 프롬프트 설정'));
+    var title = el('h2',null,p.form.title || '필요한 정보를 입력해 주세요');
+    title.id = 'formTitle';
+    heading.appendChild(title);
+    heading.appendChild(el('p','form-description',p.form.description || '입력한 내용은 프롬프트에 자동으로 반영됩니다.'));
+    var close = el('button','form-close','×');
+    close.type='button'; close.setAttribute('aria-label','닫기');
+    top.appendChild(heading); top.appendChild(close); dialog.appendChild(top);
+
+    var form = el('form','dynamic-form');
+    var controls = {};
+    (p.form.fields || []).forEach(function(field){
+      var group = el('label','form-field');
+      var label = el('span','form-label',field.label + (field.required ? ' *' : ''));
+      group.appendChild(label);
+      var control;
+      if(field.type === 'select'){
+        control = el('select','form-control');
+        (field.options || []).forEach(function(option){
+          var value = typeof option === 'string' ? option : option.value;
+          var caption = typeof option === 'string' ? option : option.label;
+          var opt = el('option',null,caption); opt.value=value; control.appendChild(opt);
+        });
+      }else if(field.type === 'textarea'){
+        control = el('textarea','form-control');
+        control.rows = field.rows || 3;
+      }else if(field.type === 'number'){
+        control = el('input','form-control'); control.type='number';
+        if(field.min != null) control.min=field.min;
+        if(field.max != null) control.max=field.max;
+      }else{
+        control = el('input','form-control'); control.type='text';
+      }
+      control.name=field.id;
+      if(field.placeholder) control.placeholder=field.placeholder;
+      if(field.default != null) control.value=field.default;
+      if(field.required) control.required=true;
+      if(field.help) group.appendChild(el('small','form-help',field.help));
+      group.appendChild(control);
+      form.appendChild(group);
+      controls[field.id]=control;
+    });
+    var actions=el('div','form-actions');
+    var cancel=el('button','form-cancel','취소'); cancel.type='button';
+    var submit=el('button','form-submit','완성해서 복사');
+    submit.type='submit';
+    actions.appendChild(cancel); actions.appendChild(submit);
+    form.appendChild(actions); dialog.appendChild(form); overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+    document.body.classList.add('modal-open');
+
+    function close(){
+      overlay.remove();
+      document.body.classList.remove('modal-open');
+      document.removeEventListener('keydown',onKey);
+    }
+    function onKey(e){ if(e.key==='Escape') close(); }
+    close.addEventListener('click',close);
+    cancel.addEventListener('click',close);
+    overlay.addEventListener('click',function(e){ if(e.target===overlay) close(); });
+    document.addEventListener('keydown',onKey);
+    var first=dialog.querySelector('input,select,textarea');
+    if(first) first.focus();
+
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(!form.reportValidity()) return;
+      var values={};
+      (p.form.fields || []).forEach(function(field){
+        var value=controls[field.id].value.trim();
+        values[field.token || field.id.toUpperCase()]=value || (field.default || '');
+      });
+      var ready=p.versions[aiKey].replace(/{{\\s*([A-Z0-9_]+)\\s*}}/g,function(match,key){
+        return Object.prototype.hasOwnProperty.call(values,key) ? values[key] : match;
+      });
+      close();
+      copyText(ready,AI[aiKey].name);
+    });
   }
 
   function closeMenu(){
