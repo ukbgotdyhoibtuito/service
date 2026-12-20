@@ -739,13 +739,10 @@ $('#mmt').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;mm
 const CNS=[
 {id:'ai-composer',n:'AI 작곡기',e:'🎵',c:'만들기',d:'한 줄 설명만 쓰면 AI가 곡을 만들어 줘요',u:'../ai-composer.html'},
 {id:'ai-video-maker',n:'AI 영상 제작기',e:'🎬',c:'만들기',d:'AI가 준 JSON으로 영상을 미리보고 MP4로 저장해요',u:'../ai-video-maker.html'},
-{id:'font-maker',n:'나만의 글씨체 만들기',e:'✍️',c:'만들기',d:'손글씨를 그리거나 사진으로 올려 폰트 파일(.otf)을 만들어요',u:'../font-maker.html'},
 {id:'my-prompts',n:'마이프롬프트',e:'📝',c:'만들기',d:'직접 만든 AI 프롬프트를 모아둔 라이브러리예요',u:'../my-prompts.html'},
 {id:'device-inspector',n:'Device Inspector',e:'🔍',c:'도구',d:'기기 사양 · 배터리 · 저장공간 · 네트워크를 AI가 확인해 줘요',t:1},
-{id:'hotpack',n:'Pocket Warmer',e:'🔥',c:'도구',d:'화면 부하로 기기를 따뜻하게 만들어요',u:'../hotpack.html'},
 {id:'tracklist',n:'트랙리스트',e:'🎧',c:'도구',d:'영상 타임테이블을 곡 단위로 나눠 재생해요',u:'../tracklist.html'},
 {id:'todaycard',n:'오늘의 조각들',e:'🌤️',c:'생활',d:'날씨 · 일출몰 · 미세먼지를 카드로 모아봐요',u:'../todaycard.html'},
-{id:'nature-canvas',n:'Nature Canvas',e:'🌿',c:'생활',d:'자연 풍경 힐링 갤러리, 전체화면 슬라이드쇼예요',u:'../nature-canvas.html'}];
 let cnOn=[];try{cnOn=JSON.parse(localStorage.getItem('lais_connectors')||'[]')}catch(e){}
 const cnSave=()=>{try{localStorage.setItem('lais_connectors',JSON.stringify(cnOn))}catch(e){}},cnTog=id=>{cnOn=cnOn.includes(id)?cnOn.filter(x=>x!==id):[...cnOn,id];cnSave()};
 const cn=document.createElement('section');cn.className='cnp';cn.id='cn';
