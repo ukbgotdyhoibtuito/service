@@ -413,10 +413,23 @@
     var tabs = el('div','tabs'); tabs.setAttribute('role','tablist');
     var body = el('div','prompt-body');
     body.tabIndex = 0;
-    function showTab(k){
+    function previewPrompt(p,k){
+    var source = p.versions[k] || '';
+    var labels = {};
+    (p.form && p.form.fields || []).forEach(function(field){
+      labels[field.token || field.id.toUpperCase()] = field.label;
+    });
+    labels.DEVICE_DATA = '실행 시 자동 수집되는 기기 정보';
+    labels.TARGET_ENVIRONMENT = '실행 환경';
+    return source.replace(/{{\\s*([A-Z0-9_]+)\\s*}}/g,function(match,key){
+      return labels[key] ? '[' + labels[key] + ']' : '[입력값]';
+    });
+  }
+
+  function showTab(k){
       previewAi = k;
       Array.prototype.forEach.call(tabs.children, function(t){ t.classList.toggle('on', t.dataset.ai === k); });
-      body.textContent = p.versions[k];
+      body.textContent = previewPrompt(p,k);
       body.scrollTop = 0;
     }
     ais.forEach(function(k){
