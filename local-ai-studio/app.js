@@ -89,6 +89,7 @@ if(isMobile)n=Math.min(n,1024);if((h.mem||4)<8&&m.gb>1.5)n=Math.min(n,1024);if(m
 return Math.max(512,n)}
 async function cacheUrls(){const a=[];try{for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys())a.push(r.url)}}catch(e){}return a}
 async function cached(m,urls){ // 브라우저 캐시에 모델 파일이 있는지 확인 (urls: 미리 읽어 둔 캐시 목록, 모델 목록 화면에서 한 번만 읽음)
+if(m.api)return true;
 if(m.engine==='zimage'){try{const r=await navigator.storage.getDirectory();for await(const [n] of r.entries())if(n.startsWith('zimage-')&&n.includes('transformer_model'))return true}catch(e){}return false}
 return (urls||await cacheUrls()).some(u=>u.includes('/'+m.repo+'/'))}
 async function removeModel(m){let n=0;
@@ -118,13 +119,60 @@ postMessage(d){
 if(d.type==='load')this.send({lais:1,t:'load',res:st.hw&&st.hw.tier==='high'?1024:512});
 else if(d.type==='image'){try{localStorage.setItem('lais_img_duty',String(d.duty||0))}catch(e){}this.send({lais:1,t:'gen',prompt:d.prompt,steps:9})}}
 terminate(){window.removeEventListener('message',this.h);this.f.remove()}}
-function spawn(z){if(z&&st.model&&st.model.engine==='zimage')return new ZWorker();const u=URL.createObjectURL(new Blob([window.LAIS_WK],{type:'text/javascript'}));
+
+// ---------- AI API 커넥터: 클라우드 모델을 같은 대화 화면에서 쓰는 어댑터 (키는 이 브라우저에만 저장) ----------
+const APIS=[
+{id:'gemini',n:'Google Gemini',e:'✨',f:'gemini',base:'https://generativelanguage.googleapis.com/v1beta',kl:'https://aistudio.google.com/apikey',d:'긴 글과 이미지까지 읽는 구글 모델. 무료 한도가 넉넉해요'},
+{id:'openrouter',n:'OpenRouter',e:'🔀',base:'https://openrouter.ai/api/v1',kl:'https://openrouter.ai/settings/keys',d:'키 하나로 여러 회사 모델을 써요. 무료(:free) 모델도 있어요',free:1},
+{id:'groq',n:'Groq',e:'⚡',base:'https://api.groq.com/openai/v1',kl:'https://console.groq.com/keys',d:'아주 빠른 속도로 오픈 모델을 돌려 줘요'},
+{id:'cerebras',n:'Cerebras',e:'🧠',base:'https://api.cerebras.ai/v1',kl:'https://cloud.cerebras.ai',d:'하루 토큰 한도가 큰 초고속 추론 서비스예요'},
+{id:'mistral',n:'Mistral',e:'🌬️',base:'https://api.mistral.ai/v1',kl:'https://console.mistral.ai/api-keys',d:'프랑스 Mistral의 공식 API예요'},
+{id:'nvidia',n:'NVIDIA NIM',e:'🟩',base:'https://integrate.api.nvidia.com/v1',kl:'https://build.nvidia.com',d:'NVIDIA가 호스팅하는 다양한 오픈 모델이에요'}];
+let AK={};try{AK=JSON.parse(localStorage.getItem('lais_apikeys')||'{}')}catch(e){}
+const akSave=()=>{try{localStorage.setItem('lais_apikeys',JSON.stringify(AK))}catch(e){}};
+function apiSync(){for(let i=MODELS.length-1;i>=0;i--)if(MODELS[i].api)MODELS.splice(i,1);
+ for(const p of APIS){const a=AK[p.id];if(!a||!a.key)continue;for(const x of a.models||[]){if(a.use&&!a.use.includes(x.id))continue;
+  MODELS.push({id:'api:'+p.id+':'+x.id,kind:'chat',engine:'api',api:p.id,mid:x.id,cpu:true,name:p.n+' / '+x.n,gb:0,minBuf:0,lang:'클라우드',desc:'클라우드 API',pri:200})}}}
+apiSync();
+const apiErr=(e,st)=>st===401||st===403?'API 키가 맞지 않거나 권한이 없어요. 커넥터에서 키를 다시 확인해 주세요.':st===429?'이 서비스의 사용 한도에 걸렸어요. 잠시 뒤에 다시 시도하거나 다른 모델을 써 보세요.':st===404?'이 모델을 찾을 수 없어요. 커넥터에서 다른 모델을 골라 주세요.':st?'서비스에서 오류가 났어요 ('+st+')'+(e?': '+e:''):'이 서비스에 연결하지 못했어요. 인터넷 연결이 없거나, 서비스가 브라우저에서 바로 호출하는 것(CORS)을 막고 있을 수 있어요.';
+// 연결 확인 겸 모델 목록 가져오기
+async function apiList(p,key){let r;try{r=await fetch(p.f==='gemini'?p.base+'/models?pageSize=200':p.base+'/models',{headers:p.f==='gemini'?{'x-goog-api-key':key}:{Authorization:'Bearer '+key}})}catch(e){throw new Error(apiErr('',0))}
+ if(!r.ok){let t='';try{t=(await r.json()).error.message||''}catch(e){}throw new Error(apiErr(t.slice(0,120),r.status))}
+ const j=await r.json(),bad=/embed|whisper|tts|guard|moderation|rerank|image|imagen|veo|live|audio|vision-preview|ocr|transcribe|safety|aqa/i;let a;
+ if(p.f==='gemini')a=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/(gemini|gemma)/.test(m.name)&&!bad.test(m.name)).map(m=>({id:m.name.replace('models/',''),n:m.displayName||m.name.replace('models/','')}));
+ else a=(j.data||[]).filter(m=>m.id&&!bad.test(m.id)&&(!p.free||/:free$/.test(m.id))).map(m=>({id:m.id,n:String(m.name||m.id).replace(/^[^:]*:\s*/,'').replace(/ \(free\)$/i,'')}));
+ a.sort((x,y)=>x.id<y.id?-1:1);if(!a.length)throw new Error('쓸 수 있는 대화 모델이 없어요');return a.slice(0,60)}
+class APIWorker{
+constructor(m){this.m=m;this.onmessage=null;this.onerror=null;this.ac=null;setTimeout(()=>this.emit({type:'ready'}),0)}
+emit(d){this.onmessage&&this.onmessage({data:d})}
+terminate(){try{this.ac&&this.ac.abort()}catch(e){}this.dead=true}
+postMessage(d){if(d.type==='stop'){try{this.ac&&this.ac.abort()}catch(e){}}
+ else if(d.type==='count'){const t=(d.messages||[]).reduce((a,x)=>a+String(typeof x.content==='string'?x.content:'').length,0)+(d.draft||'').length;this.emit({type:'cnt',n:Math.ceil(t/2.6)})}
+ else if(d.type==='chat')this.chat(d)}
+async chat(d){const m=this.m,p=APIS.find(x=>x.id===m.api),a=AK[m.api];if(!p||!a||!a.key)return this.emit({type:'err',msg:'API 키가 없어요. 커넥터에서 다시 연결해 주세요.'});
+ const ac=this.ac=new AbortController(),tx=c=>typeof c==='string'?c:Array.isArray(c)?c.map(x=>x.text||'').join(''):'',max=Math.max(d.max||1024,2048);let cut=false;
+ try{let r;
+  if(p.f==='gemini'){const sys=d.messages.filter(x=>x.role==='system').map(x=>tx(x.content)).join('\n\n'),cs=[];
+   for(const x of d.messages){if(x.role==='system')continue;const ro=x.role==='assistant'?'model':'user',t=tx(x.content);if(cs.length&&cs.at(-1).role===ro)cs.at(-1).parts[0].text+='\n\n'+t;else cs.push({role:ro,parts:[{text:t}]})}
+   r=await fetch(p.base+'/models/'+m.mid+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':a.key},body:JSON.stringify({...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents:cs,generationConfig:{maxOutputTokens:max,temperature:d.temp??.7,topP:d.topp??.9}})})}
+  else r=await fetch(p.base+'/chat/completions',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.key},body:JSON.stringify({model:m.mid,stream:true,max_tokens:max,temperature:d.temp??.7,top_p:d.topp??.9,messages:d.messages.map(x=>({role:x.role,content:tx(x.content)}))})});
+  if(!r.ok){let t='';try{t=(await r.json());t=(t.error&&t.error.message)||(Array.isArray(t)&&t[0].error&&t[0].error.message)||''}catch(e){}return this.emit({type:'err',msg:apiErr(String(t).slice(0,140),r.status)})}
+  const rd=r.body.getReader(),dc=new TextDecoder();let buf='';
+  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;
+   while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!ln.startsWith('data:'))continue;const js=ln.slice(5).trim();if(!js||js==='[DONE]')continue;
+    try{const j=JSON.parse(js);let t='';
+     if(p.f==='gemini'){const c=j.candidates&&j.candidates[0];if(c){for(const q of(c.content&&c.content.parts)||[])if(q.text&&!q.thought)t+=q.text;if(c.finishReason==='MAX_TOKENS')cut=true}}
+     else{const c=j.choices&&j.choices[0];if(c){t=(c.delta&&c.delta.content)||'';if(c.finish_reason==='length')cut=true}}
+     if(t)this.emit({type:'tok',t})}catch(e){}}}
+  this.emit({type:'done',cut})
+ }catch(e){if(ac.signal.aborted)this.emit({type:'done',cut:false});else this.emit({type:'err',msg:apiErr('',0)})}}}
+function spawn(z){if(z&&st.model&&st.model.engine==='api')return new APIWorker(st.model);if(z&&st.model&&st.model.engine==='zimage')return new ZWorker();const u=URL.createObjectURL(new Blob([window.LAIS_WK],{type:'text/javascript'}));
 return new Worker(u,{type:'module'})}
 // ===== 화면 =====
 async function home(){
 killWorker();st.kind=st.model=null;
 if(!st.hw)await detect();const h=st.hw;
-const urls=await cacheUrls(),rows=[];for(const m of MODELS)rows.push({m,c:await cached(m,urls),f:fit(m)});
+const urls=await cacheUrls(),rows=[];for(const m of MODELS.filter(x=>!x.api))rows.push({m,c:await cached(m,urls),f:fit(m)});
 let pk='all';const MMT=[['all','모두'],['have','설치됨'],['chat','대화'],['image','이미지 생성'],['tool','이미지 처리'],['sub','자막 추출']];
 app.innerHTML=`<div class="ag mmv pgx"><section class="mdp"><div class="lbi"><div class="lbh"><h2>모델 체험</h2><span class="grow"></span><span id="mms"></span><button class="btn ghost" id="ag">← 에이전트</button><button class="btn ghost" id="gs">설정</button></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div></section></div>`;
 const draw=()=>{
@@ -700,7 +748,7 @@ $('.ag').append(mm);
 let mmk='all',mmn=0;
 const MMT=[['all','모두'],['have','설치됨'],['chat','대화'],['image','이미지 생성'],['tool','이미지 처리'],['sub','자막 추출']];
 async function drawMM(){const n=++mmn,urls=await cacheUrls(),cur=chatModel(),rows=[];
- for(const m of MODELS)rows.push({m,c:await cached(m,urls),f:fit(m)});
+ for(const m of MODELS.filter(x=>!x.api))rows.push({m,c:await cached(m,urls),f:fit(m)});
  if(n!==mmn)return;
  const have=rows.filter(x=>x.c),sum=have.reduce((a,x)=>a+x.m.gb,0);
  $('#mms').textContent=have.length?`설치된 모델 ${have.length}개 · 약 ${fmt(sum)}`:'설치된 모델 없음';
@@ -744,32 +792,43 @@ const CNS=[
 {id:'my-prompts',n:'마이프롬프트',e:'📝',c:'만들기',d:'직접 만든 AI 프롬프트를 모아둔 라이브러리예요',u:'../my-prompts.html'},
 {id:'device-inspector',n:'Device Inspector',e:'🔍',c:'도구',d:'기기 사양 · 배터리 · 저장공간 · 네트워크를 AI가 확인해 줘요',t:1},
 {id:'tracklist',n:'트랙리스트',e:'🎧',c:'도구',d:'영상 타임테이블을 곡 단위로 나눠 재생해요',u:'../tracklist.html'},
-{id:'todaycard',n:'오늘의 조각들',e:'🌤️',c:'생활',d:'날씨 · 일출몰 · 미세먼지를 카드로 모아봐요',u:'../todaycard.html'}];
+{id:'todaycard',n:'오늘의 조각들',e:'🌤️',c:'생활',d:'날씨 · 일출몰 · 미세먼지를 카드로 모아봐요',u:'../todaycard.html'},
+...APIS.map(p=>({id:'api-'+p.id,pid:p.id,n:p.n,e:p.e,c:'AI API',d:p.d,a:1}))];
 let cnOn=[];try{cnOn=JSON.parse(localStorage.getItem('lais_connectors')||'[]')}catch(e){}
 const cnSave=()=>{try{localStorage.setItem('lais_connectors',JSON.stringify(cnOn))}catch(e){}},cnTog=id=>{cnOn=cnOn.includes(id)?cnOn.filter(x=>x!==id):[...cnOn,id];cnSave()};
 const cn=document.createElement('section');cn.className='cnp';cn.id='cn';
 cn.innerHTML='<div class="lbi"><div class="lbh"><button class="btn ghost" id="cnb" aria-label="채팅 목록">☰</button><h2>커넥터</h2><span class="grow"></span><span id="cns"></span><input id="cnq" type="search" placeholder="커넥터 검색" autocomplete="off"></div><div class="lbt" id="cnt"></div><div id="cnl"></div></div>';
 $('.ag').append(cn);
-let cnQ='',cnV=null,cnT='모두';
-const cnIs=x=>!!x.t&&cnOn.includes(x.id);
-function drawCN(){const L=$('#cnl'),n=CNS.filter(cnIs).length;$('#cnt').style.display=cnV?'none':'';$('#cnt').innerHTML=['모두','연결됨','만들기','도구','생활'].map(t=>`<button data-t="${t}" class="${t===cnT?'on':''}">${t}</button>`).join('');$('#cns').textContent=n?`연결된 커넥터 ${n}개`:'연결된 커넥터 없음';
+let cnQ='',cnV=null,cnT='모두',cnMsg='',cnBusy=false;
+const cnIs=x=>x.a?!!(AK[x.pid]&&AK[x.pid].key):!!x.t&&cnOn.includes(x.id);
+function drawCN(){const L=$('#cnl'),n=CNS.filter(cnIs).length;$('#cnt').style.display=cnV?'none':'';$('#cnt').innerHTML=['모두','연결됨','AI API','만들기','도구','생활'].map(t=>`<button data-t="${t}" class="${t===cnT?'on':''}">${t}</button>`).join('');$('#cns').textContent=n?`연결된 커넥터 ${n}개`:'연결된 커넥터 없음';
+ if(cnV&&CNS.find(y=>y.id===cnV).a){const x=CNS.find(y=>y.id===cnV),p=APIS.find(y=>y.id===x.pid),o=cnIs(x),a=AK[p.id]||{},on=a.use||(a.models||[]).map(m=>m.id);
+  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${x.e}</span><div class="cndt"><h3>${x.n}</h3><p>${x.d}</p></div>${o?'<button class="btn ghost bad" data-a="dc">연결 해제</button>':''}</div>
+  ${o?`<div class="mdh">사용할 모델</div><div class="cnm">${(a.models||[]).map(m=>`<label><input type="checkbox" data-a="mt" data-m="${m.id.replace(/"/g,'&quot;')}" ${on.includes(m.id)?'checked':''}><span>${m.n}</span></label>`).join('')}</div><p class="cnx">고른 모델은 채팅 위쪽 모델 목록에 나와요. API 키는 이 브라우저에만 저장돼요.</p>`
+  :`<div class="mdh">API 키</div><div class="cnk"><input id="cnk" type="password" placeholder="API 키를 붙여넣으세요" autocomplete="off" spellcheck="false"><button class="btn" data-a="ak" ${cnBusy?'disabled':''}>${cnBusy?'확인 중…':'연결'}</button></div><div class="cnms">${cnMsg||''}</div><p class="cnx"><a href="${p.kl}" target="_blank" rel="noopener">키 발급받기</a> · 키는 이 브라우저에만 저장되고, 요청은 이 서비스로 바로 가요.</p>`}</div>`;return}
  if(cnV){const x=CNS.find(y=>y.id===cnV),o=cnIs(x);
   L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${x.e}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="tg" data-id="${x.id}">${o?'연결 해제':'연결'}</button></div>
   <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b></div>
   <div class="mdh">사용</div><p class="cnx">연결하면 로컬 AI 모델이 기기 사양이나 상태를 물을 때 이 커넥터로 확인한 뒤 답해요. 정보는 이 브라우저 안에서만 읽고 밖으로 보내지 않아요. 연결을 끄면 모델은 기기 정보를 확인할 수 없어요.</p></div>`;return}
  const q=cnQ.trim().toLowerCase(),a=[...CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q))].sort((p,r)=>(r.t||0)-(p.t||0));
  if(!a.length){L.innerHTML='<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
- const row=x=>x.t?`<div class="cnr" data-a="op" data-id="${x.id}"><span class="cni">${x.e}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnIs(x)?'on':''}" data-a="tg" data-id="${x.id}" title="${cnIs(x)?'연결 해제':'연결'}">${cnIs(x)?'✓':'＋'}</button></div>`:`<div class="cnr off" aria-disabled="true"><span class="cni">${x.e}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><i class="mdt">준비 중</i></div>`;
+ const row=x=>x.t||x.a?`<div class="cnr" data-a="op" data-id="${x.id}"><span class="cni">${x.e}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnIs(x)?'on':''}" data-a="${x.a?'op':'tg'}" data-id="${x.id}" title="${cnIs(x)?'연결됨':'연결'}">${cnIs(x)?'✓':'＋'}</button></div>`:`<div class="cnr off" aria-disabled="true"><span class="cni">${x.e}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><i class="mdt">준비 중</i></div>`;
  const have=a.filter(cnIs);let h='';
  if(cnT==='연결됨'&&!have.length){L.innerHTML='<div class="lbe">연결된 커넥터가 없어요<small>목록에서 ＋를 눌러 연결해 보세요</small></div>';return}
  if((cnT==='모두'||cnT==='연결됨')&&have.length)h+=`<div class="mdh">연결됨</div><div class="cng">${have.map(row).join('')}</div>`;
- if(cnT!=='연결됨')for(const c of ['만들기','도구','생활']){if(cnT!=='모두'&&cnT!==c)continue;const b=a.filter(x=>x.c===c&&!cnIs(x));if(b.length)h+=`<div class="mdh">${c}</div><div class="cng">${b.map(row).join('')}</div>`}
+ if(cnT!=='연결됨')for(const c of ['AI API','만들기','도구','생활']){if(cnT!=='모두'&&cnT!==c)continue;const b=a.filter(x=>x.c===c&&!cnIs(x));if(b.length)h+=`<div class="mdh">${c}</div><div class="cng">${b.map(row).join('')}</div>`}
  L.innerHTML=h}
 function closeCN(){$('.ag').classList.remove('cnv');$('#ncn').classList.remove('on')}
 function showCN(){$('.ag').classList.remove('lbv','mmv');$('#nl').classList.remove('on');$('#nmm').classList.remove('on');$('.ag').classList.add('cnv');$('#ncn').classList.add('on');$('#as').classList.remove('on');cnV=null;cnQ='';cnT='모두';$('#cnq').value='';drawCN()}
 $('#ncn').onclick=()=>$('.ag').classList.contains('cnv')?closeCN():showCN();$('#cnb').onclick=()=>$('#as').classList.toggle('on');$('#cnq').oninput=e=>{cnQ=e.target.value;drawCN()};
 $('#cnt').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;cnT=b.dataset.t;drawCN()};
-$('#cnl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='tg')cnTog(b.dataset.id);else if(a==='op')cnV=b.dataset.id;else if(a==='bk')cnV=null;drawCN()};
+$('#cnl').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.type==='checkbox')return;e.stopPropagation();const a=b.dataset.a;
+ if(a==='tg')cnTog(b.dataset.id);else if(a==='op'){cnV=b.dataset.id;cnMsg=''}else if(a==='bk')cnV=null;
+ else if(a==='ak'){const x=CNS.find(y=>y.id===cnV),p=APIS.find(y=>y.id===x.pid),k=($('#cnk')||{}).value.trim();if(!k){cnMsg='API 키를 입력해 주세요';drawCN();return}
+  cnBusy=true;cnMsg='';drawCN();try{const ms=await apiList(p,k);AK[p.id]={key:k,models:ms,use:ms.slice(0,12).map(m=>m.id),at:Date.now()};akSave();apiSync();drawModels()}catch(er){cnMsg=er.message}cnBusy=false}
+ else if(a==='dc'){const x=CNS.find(y=>y.id===cnV);if(!confirm(x.n+' 연결을 해제할까요?\n저장된 API 키가 이 브라우저에서 지워져요.'))return;delete AK[x.pid];akSave();const c=chatModel();apiSync();if(S.model&&String(S.model).startsWith('api:'+x.pid+':')){S.model=null;save()}drawModels()}
+ drawCN()};
+$('#cnl').onchange=e=>{const b=e.target;if(b.dataset.a!=='mt')return;const x=CNS.find(y=>y.id===cnV),a=AK[x.pid];if(!a)return;const cur=a.use||a.models.map(m=>m.id);a.use=b.checked?[...cur,b.dataset.m]:cur.filter(i=>i!==b.dataset.m);akSave();apiSync();drawModels()};
 $('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!m)return;
  const k=m.kind==='chat'?'c':'x';
  if(a==='use'){setModel(m);drawMM();return}
@@ -1052,7 +1111,7 @@ const a=document.createElement('div');a.className='acts';a.append(copyBtn(lm,x=>
 a.append(ib('rt','다시 생성',regen),tmEl(lm));box.append(a);sb()}
 function errCard(msg){const d=put('m a');d.textContent='오류: '+msg;const r=document.createElement('div');r.className='ea';d.append(r);
 const rb=document.createElement('button');rb.className='btn';rb.textContent='다시 시도';rb.onclick=()=>{if(!busy)regen()};r.append(rb);
-const cm=chatModel(),sm=cm?MODELS.filter(x=>x.kind==='chat'&&x.gb<cm.gb&&(fit(x)==='ok'||(fit(x)==='low'&&st.hw.ok))).sort((a,b)=>b.gb-a.gb)[0]:null;
+const cm=chatModel(),sm=cm?MODELS.filter(x=>x.kind==='chat'&&!x.api&&x.gb<cm.gb&&(fit(x)==='ok'||(fit(x)==='low'&&st.hw.ok))).sort((a,b)=>b.gb-a.gb)[0]:null;
 if(sm){const b=document.createElement('button');b.className='btn ghost';b.textContent='더 가벼운 모델로 바꾸기 · '+sm.name;b.onclick=async()=>{if(busy)return;if(await cached(sm))setModel(sm);else if(!await pickDl(sm))return;regen()};r.append(b)}sb()}
 async function runTurn(){try{await turn()}catch(e){if(stopped)put('tl','중단했어요');else{errCard(errText(e.message));if(/GPU 연결이 끊겼/.test(errText(e.message))){for(const k of ['c','x'])if(W[k]){try{W[k].terminate()}catch(_){}W[k]=null;W[k+'m']=null}}}}
 {const n=Date.now();for(let k=chat?chat.msgs.length-1:-1;k>=0&&chat.msgs[k].r!=='u';k--)if(!chat.msgs[k].at)chat.msgs[k].at=n}busy=false;$('#sd').textContent='↑';save();drawList();addActs();autoArt();if(PF.noti&&document.hidden&&!stopped&&window.Notification&&Notification.permission==='granted'){try{new Notification('Local AI Studio',{body:(()=>{const u=chat.msgs.map(x=>x.r).lastIndexOf('u'),nm=chat.msgs.slice(u+1).filter(x=>x.r==='tool'&&x.nm).map(x=>x.nm);return nm.includes('image_generate')?'이미지를 다 그렸어요':nm.includes('remove_background')?'배경 지우기를 마쳤어요':nm.includes('upscale_image')?'이미지 확대를 마쳤어요':nm.includes('transcribe')?'받아쓰기를 마쳤어요':nm.includes('run_js')?'코드 실행 결과가 나왔어요':'답변이 도착했어요'})()})}catch(e){}}}
@@ -1062,7 +1121,7 @@ chat.msgs=chat.msgs.slice(0,i);pend=[];for(const n of m.att||[]){const a=ATT[cha
 const inp=$('#in');inp.value=m.t==='(첨부 파일)'?'':m.t;drawPend();save();renderChat();inp.oninput({target:inp});inp.focus()}
 const send=async()=>{if(busy){const first=!stopped;stopped=true;W.c&&W.c.postMessage({type:'stop'});abortAct();if(first)put('tl','중단하는 중…');return}
 const t=$('#in').value.trim();if(!t&&!pend.length)return;box.querySelectorAll('.acts').forEach(x=>x.remove());
-let m=chatModel();if(!m){const h=st.hw||{},ok=MODELS.filter(x=>x.kind==='chat'&&fit(x)==='ok'),rec=ok.filter(x=>x.gb<=(h.cap||1.5)).pop()||ok[0];if(!rec){put('tl','이 기기에서 쓸 수 있는 대화 모델이 없어요. (WebGPU가 필요해요)');return}if(!(await pickDl(rec)))return;m=chatModel();if(!m)return}
+let m=chatModel();if(!m){const h=st.hw||{},ok=MODELS.filter(x=>x.kind==='chat'&&!x.api&&fit(x)==='ok'),rec=ok.filter(x=>x.gb<=(h.cap||1.5)).pop()||ok[0];if(!rec){put('tl','이 기기에서 쓸 수 있는 대화 모델이 없어요. (WebGPU가 필요해요)');return}if(!(await pickDl(rec)))return;m=chatModel();if(!m)return}
 busy=true;stopped=false;$('#sd').textContent='■';
 if(!chat){chat={id:uid(),title:'새 채팅',msgs:[],model:m.id,an:0,inc:incNext};incNext=false;S.chats.unshift(chat);S.cur=chat.id}else chat.model=m.id;
 if(box.querySelector('.empty'))box.innerHTML='';
@@ -1128,7 +1187,7 @@ renderChat();
 (async()=>{try{
  const SK='lais_clean_skip';let skip=0;try{skip=+localStorage.getItem(SK)||0}catch(e){}if(Date.now()-skip<7*864e5)return;
  await new Promise(r=>setTimeout(r,2500));
- const known=[AGK,MK,SKK,CUK,PHK,'lais_agent_prefs','lais_connectors','lais_safe','lais_img_duty','lais-artw',SK],lk=[];
+ const known=[AGK,MK,SKK,CUK,PHK,'lais_agent_prefs','lais_connectors','lais_apikeys','lais_safe','lais_img_duty','lais-artw',SK],lk=[];
  try{for(let n=0;n<localStorage.length;n++){const k=localStorage.key(n);if(/^lais[-_]/.test(k)&&!known.includes(k)&&!k.startsWith('lais_gf_')&&(k!=='lais_memory_v1'||localStorage.getItem(MK)))lk.push(k)}}catch(e){}
  const have=u=>u.includes('/Xenova/clip-vit-base-patch16/')||MODELS.some(m=>u.includes('/'+m.repo+'/')),old=[];let bytes=0;
  try{for(const k of await caches.keys()){const c=await caches.open(k);for(const r of await c.keys()){if(/huggingface\.co\//.test(r.url)&&!have(r.url))old.push([k,r]);}}}catch(e){}
