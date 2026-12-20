@@ -752,7 +752,7 @@ let cnQ='',cnV=null,cnT='모두';
 const cnIs=x=>!!x.t&&cnOn.includes(x.id);
 function drawCN(){const L=$('#cnl'),n=CNS.filter(cnIs).length;$('#cnt').style.display=cnV?'none':'';$('#cnt').innerHTML=['모두','연결됨','만들기','도구','생활'].map(t=>`<button data-t="${t}" class="${t===cnT?'on':''}">${t}</button>`).join('');$('#cns').textContent=n?`연결된 커넥터 ${n}개`:'연결된 커넥터 없음';
  if(cnV){const x=CNS.find(y=>y.id===cnV),o=cnIs(x);
-  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">커넥터 <span>›</span></button><div class="cnd"><span class="cni big">${x.e}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="tg" data-id="${x.id}">${o?'연결 해제':'연결'}</button></div>
+  L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${x.e}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="tg" data-id="${x.id}">${o?'연결 해제':'연결'}</button></div>
   <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b></div>
   <div class="mdh">사용</div><p class="cnx">연결하면 로컬 AI 모델이 기기 사양이나 상태를 물을 때 이 커넥터로 확인한 뒤 답해요. 정보는 이 브라우저 안에서만 읽고 밖으로 보내지 않아요. 연결을 끄면 모델은 기기 정보를 확인할 수 없어요.</p></div>`;return}
  const q=cnQ.trim().toLowerCase(),a=[...CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q))].sort((p,r)=>(r.t||0)-(p.t||0));
