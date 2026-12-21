@@ -545,3 +545,4 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 
 .cnrt span:empty,.cndt p:empty{display:none}
 .tc.image-result .fchip{max-width:min(100%,420px)}
+.cnm label span{min-width:0;overflow-wrap:anywhere}.cmn button .cn{white-space:normal;overflow-wrap:anywhere}

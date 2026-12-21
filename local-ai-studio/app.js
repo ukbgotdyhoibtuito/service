@@ -122,7 +122,7 @@ terminate(){window.removeEventListener('message',this.h);this.f.remove()}}
 
 // ---------- AI API 커넥터: 클라우드 모델을 같은 대화 화면에서 쓰는 어댑터 (키는 이 브라우저에만 저장) ----------
 const APIS=[
-{id:'gemini',dom:'gemini.google.com',n:'Google Gemini',e:'✨',f:'gemini',base:'https://generativelanguage.googleapis.com/v1beta',kl:'https://aistudio.google.com/apikey',d:'긴 글과 이미지까지 읽는 구글 모델. 무료 한도가 넉넉해요'},
+{id:'gemini',dom:'aistudio.google.com',n:'Google AI Studio',e:'✨',f:'gemini',base:'https://generativelanguage.googleapis.com/v1beta',kl:'https://aistudio.google.com/apikey',d:'긴 글과 이미지까지 읽는 구글 모델. 무료 한도가 넉넉해요'},
 {id:'openrouter',dom:'openrouter.ai',n:'OpenRouter',e:'🔀',base:'https://openrouter.ai/api/v1',kl:'https://openrouter.ai/settings/keys',d:'키 하나로 여러 회사 모델을 써요. 무료(:free) 모델도 있어요',free:1},
 {id:'groq',dom:'groq.com',n:'Groq',e:'⚡',base:'https://api.groq.com/openai/v1',kl:'https://console.groq.com/keys',d:'아주 빠른 속도로 오픈 모델을 돌려 줘요'},
 {id:'cerebras',dom:'cerebras.ai',n:'Cerebras',e:'🧠',base:'https://api.cerebras.ai/v1',kl:'https://cloud.cerebras.ai',d:'하루 토큰 한도가 큰 초고속 추론 서비스예요'},
