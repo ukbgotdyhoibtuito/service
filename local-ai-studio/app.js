@@ -805,12 +805,12 @@ const cnIs=x=>x.a?!!(AK[x.pid]&&AK[x.pid].key):!!x.t&&cnOn.includes(x.id);
 function drawCN(){const L=$('#cnl'),n=CNS.filter(cnIs).length;$('#cnt').style.display=cnV?'none':'';$('#cnt').innerHTML=['모두','연결됨','만들기','도구','생활','AI API'].map(t=>`<button data-t="${t}" class="${t===cnT?'on':''}">${t}</button>`).join('');$('#cns').textContent=n?`연결된 커넥터 ${n}개`:'연결된 커넥터 없음';
  if(cnV&&CNS.find(y=>y.id===cnV).a){const x=CNS.find(y=>y.id===cnV),p=APIS.find(y=>y.id===x.pid),o=cnIs(x),a=AK[p.id]||{},on=a.use||(a.models||[]).map(m=>m.id);
   L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${cnIc(x)}</span><div class="cndt"><h3>${x.n}</h3><p>${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="${o?'dc':'ak'}" ${cnBusy?'disabled':''}>${o?'연결 해제':cnBusy?'확인 중…':'연결'}</button></div>
-  <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b>${o?`<span>모델</span><b>${on.length}개 사용 중</b>`:''}</div>
-  ${o?`<div class="mdh">사용할 모델</div><div class="cnm">${(a.models||[]).map(m=>`<label><input type="checkbox" data-a="mt" data-m="${m.id.replace(/"/g,'&quot;')}" ${on.includes(m.id)?'checked':''}><span>${m.n}</span></label>`).join('')}</div><p class="cnx">고른 모델은 채팅 위쪽 모델 목록에 나와요. API 키는 이 브라우저에만 저장되고, 요청은 이 서비스로 바로 가요.</p>`
-  :`<div class="mdh">API 키</div><div class="cnk"><input id="cnk" type="password" placeholder="API 키를 붙여넣으세요" autocomplete="off" spellcheck="false"></div><div class="cnms">${cnMsg||''}</div><p class="cnx"><a href="${p.kl}" target="_blank" rel="noopener">키 발급받기</a> · 키를 넣고 연결하면 쓸 수 있는 모델 목록을 가져와요. 키는 이 브라우저에만 저장되고, 요청은 이 서비스로 바로 가요.</p>`}</div>`;return}
+  <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b>${o?`<span>모델</span><b>${on.length}개 사용 중</b>`:''}<span>데이터 전송</span><b>${o?new URL(p.base).host+' · 이 서비스의 모델로 대화할 때 대화 내용을 보내 답변을 받아요':'없음'}</b></div>
+  ${o?`<div class="mdh">사용할 모델</div><div class="cnm">${(a.models||[]).map(m=>`<label><input type="checkbox" data-a="mt" data-m="${m.id.replace(/"/g,'&quot;')}" ${on.includes(m.id)?'checked':''}><span>${m.n}</span></label>`).join('')}</div><p class="cnx">고른 모델은 채팅 위쪽 모델 목록에 ☁ 표시와 함께 나와요. 이 모델로 나눈 대화는 이 서비스 서버로 전송돼요. API 키는 이 브라우저에만 저장돼요.</p>`
+  :`<div class="mdh">API 키</div><div class="cnk"><input id="cnk" type="password" placeholder="API 키를 붙여넣으세요" autocomplete="off" spellcheck="false"></div><div class="cnms">${cnMsg||''}</div><p class="cnx"><a href="${p.kl}" target="_blank" rel="noopener">키 발급받기</a> · 키를 넣고 연결하면 쓸 수 있는 모델 목록을 가져와요. 키는 이 브라우저에만 저장돼요. 연결만 해서는 대화 내용이 전송되지 않아요.</p>`}</div>`;return}
  if(cnV){const x=CNS.find(y=>y.id===cnV),o=cnIs(x);
   L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${cnIc(x)}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="tg" data-id="${x.id}">${o?'연결 해제':'연결'}</button></div>
-  <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b></div>
+  <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b><span>데이터 전송</span><b>없음</b></div>
   <div class="mdh">사용</div><p class="cnx">연결하면 로컬 AI 모델이 기기 사양이나 상태를 물을 때 이 커넥터로 확인한 뒤 답해요. 정보는 이 브라우저 안에서만 읽고 밖으로 보내지 않아요. 연결을 끄면 모델은 기기 정보를 확인할 수 없어요.</p></div>`;return}
  const q=cnQ.trim().toLowerCase(),a=[...CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q))].sort((p,r)=>(r.t||0)-(p.t||0));
  if(!a.length){L.innerHTML='<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
@@ -846,12 +846,13 @@ $('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)ret
 // ---------- 모델 ----------
 let think=false;const canThink=m=>!!m&&/^qwen/.test(m.id);
 const drawThink=()=>{const b=$('#tk2');if(!b)return;const ok=canThink(chatModel());b.hidden=!ok;b.classList.toggle('on',ok&&think)};
+const CLD='<svg class="cld" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="클라우드"><path d="M17.5 19a4.5 4.5 0 100-9 6 6 0 00-11.7 1.5A4 4 0 006.5 19z"/></svg>';
 function cdd(sel){if(sel._cdd)return;sel._cdd=1;const b=document.createElement('button');b.type='button';b.className='cdd';b.innerHTML='<span></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';sel.style.display='none';sel.after(b);
-const lab=()=>{const o=sel.options[sel.selectedIndex];b.firstChild.textContent=o?o.text.split(' · ')[0]:''};lab();new MutationObserver(lab).observe(sel,{childList:true,subtree:true,attributes:true});sel.addEventListener('change',lab);
+const lab=()=>{const o=sel.options[sel.selectedIndex];const t=o?o.text.split(' · ')[0]:'';b.firstChild.innerHTML=o&&o.dataset.cloud?CLD:'';b.firstChild.append(t)};lab();new MutationObserver(lab).observe(sel,{childList:true,subtree:true,attributes:true});sel.addEventListener('change',lab);
 const close=()=>{const m=document.querySelector('.cmn');if(m)m.remove();document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',key,true);window.removeEventListener('resize',close)};
 const out=e=>{const m=document.querySelector('.cmn');if(m&&!m.contains(e.target)&&!b.contains(e.target))close()},key=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
 b.onclick=()=>{if(document.querySelector('.cmn')){close();return}const m=document.createElement('div');m.className='cmn';
-[...sel.options].forEach((o,i)=>{const r=document.createElement('button');r.type='button';r.disabled=o.disabled;const [n,...rest]=o.text.split(' · ');r.innerHTML='<span class="cn"></span><small></small><i></i>';r.querySelector('.cn').textContent=n;r.querySelector('small').textContent=rest.join(' · ');if(o.classList.contains('nx'))r.classList.add('nx');if(i===sel.selectedIndex){r.classList.add('on');r.lastChild.textContent='✓'}
+[...sel.options].forEach((o,i)=>{const r=document.createElement('button');r.type='button';r.disabled=o.disabled;const [n,...rest]=o.text.split(' · ');r.innerHTML='<span class="cn"></span><small></small><i></i>';const cn=r.querySelector('.cn');if(o.dataset.cloud)cn.innerHTML=CLD;cn.append(n);r.querySelector('small').textContent=rest.join(' · ');if(o.classList.contains('nx'))r.classList.add('nx');if(i===sel.selectedIndex){r.classList.add('on');r.lastChild.textContent='✓'}
 r.onclick=()=>{close();if(i!==sel.selectedIndex){sel.selectedIndex=i;lab();sel.dispatchEvent(new Event('change',{bubbles:true}))}};m.append(r)});
 (sel.closest('dialog')||document.body).append(m);const R=b.getBoundingClientRect(),H=m.offsetHeight,W=Math.max(m.offsetWidth,R.width),below=innerHeight-R.bottom,top=below>=H+12||below>R.top?R.bottom+6:R.top-H-6;
 m.style.top=Math.max(8,top)+'px';m.style.maxHeight=Math.max(160,(below>=H+12||below>R.top?below:R.top)-18)+'px';
@@ -861,7 +862,7 @@ const chatModel=()=>{const id=(chat&&chat.model)||S.model;return MODELS.find(m=>
 async function drawModels(){const sel=$('#ms'),urls=await cacheUrls(),cur=chatModel(),rows=[];
 for(const m of MODELS.filter(x=>x.kind==='chat'))rows.push({m,c:await cached(m,urls),f:fit(m)});
 const can=r=>r.f==='ok'||(r.f==='low'&&st.hw.ok);
-sel.innerHTML=(cur?'':'<option value="" disabled selected>모델 선택</option>')+rows.map(r=>`<option value="${r.m.id}" class="${r.c?'':'nx'}" ${cur&&cur.id===r.m.id?'selected':''} ${can(r)||r.c?'':'disabled'}>${r.m.name}${r.c?'':' · '+(can(r)?fmt(r.m.gb)+' · 미설치':'이 기기에선 어려움')}</option>`).join('');
+sel.innerHTML=(cur?'':'<option value="" disabled selected>모델 선택</option>')+rows.map(r=>`<option value="${r.m.id}" ${r.m.api?'data-cloud="1"':''} class="${r.c?'':'nx'}" ${cur&&cur.id===r.m.id?'selected':''} ${can(r)||r.c?'':'disabled'}>${r.m.name}${r.c?'':' · '+(can(r)?fmt(r.m.gb)+' · 미설치':'이 기기에선 어려움')}</option>`).join('');
 const have=rows.filter(r=>r.c).map(r=>r.m);
 if(!cur&&have.length){const h=st.hw||{},b=have.filter(m=>m.gb<=(h.cap||1.5)).pop()||have[0];setModel(b)}}
 function setModel(m){S.model=m.id;if(chat)chat.model=m.id;save();drawModels();drawThink()}
