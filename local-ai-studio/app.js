@@ -443,7 +443,7 @@ rg('Temperature','낮을수록 차분하게, 높을수록 창의적으로','temp
 rg('Top P','낮추면 더 안전한 단어만 써요','topp',.9,.1,1,.05);
 const n=document.createElement('input');n.type='number';n.min=64;n.max=8192;n.step=64;n.placeholder='기기 사양 기준';n.value=PF.max||'';
 n.onchange=()=>{const x=+n.value;if(!x){delete PF.max;st.maxUser=false}else{PF.max=Math.min(8192,Math.max(64,x));n.value=PF.max;st.maxUser=true;st.max=PF.max}savePf()};
-b.append(fld('최대 답변 길이','비워 두면 기기 사양에 맞춰 정해져요 (모델이 정하는 값이 아니에요). 클라우드(API) 모델에는 적용되지 않아요',n));
+b.append(fld('최대 답변 길이','비워 두면 기기 사양에 맞춰요. 클라우드(API) 모델엔 적용 안 돼요',n));
 const r=document.createElement('button');r.className='btn ghost';r.textContent='기본값으로 되돌리기';r.style.cssText='margin-top:14px;min-height:0;padding:6px 14px;font-size:13px';
 r.onclick=()=>{delete PF.temp;delete PF.topp;delete PF.max;st.maxUser=false;savePf();draw()};b.append(r)}
 function tabLook(b){secH(b,'화면');b.lastChild.style.marginTop='4px';
