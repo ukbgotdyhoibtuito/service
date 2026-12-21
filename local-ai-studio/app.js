@@ -150,12 +150,12 @@ postMessage(d){if(d.type==='stop'){try{this.ac&&this.ac.abort()}catch(e){}}
  else if(d.type==='count'){const t=(d.messages||[]).reduce((a,x)=>a+String(typeof x.content==='string'?x.content:'').length,0)+(d.draft||'').length;this.emit({type:'cnt',n:Math.ceil(t/2.6)})}
  else if(d.type==='chat')this.chat(d)}
 async chat(d){const m=this.m,p=APIS.find(x=>x.id===m.api),a=AK[m.api];if(!p||!a||!a.key)return this.emit({type:'err',msg:'API 키가 없어요. 커넥터에서 다시 연결해 주세요.'});
- const ac=this.ac=new AbortController(),tx=c=>typeof c==='string'?c:Array.isArray(c)?c.map(x=>x.text||'').join(''):'',max=(d.max||0)>300?(p.f==='gemini'?16384:8192):Math.max(d.max||1024,2048);let cut=false; // 로컬 모델용 짧은 상한(자동 길이)은 클라우드에 맞지 않아 일반 대화는 넉넉히, 짧은 보조 호출(≤300)만 유지
+ const ac=this.ac=new AbortController(),tx=c=>typeof c==='string'?c:Array.isArray(c)?c.map(x=>x.text||'').join(''):'',max=(d.max||0)>300?0:Math.max(d.max||1024,2048),mx=max?{[p.f==='gemini'?'maxOutputTokens':'max_tokens']:max}:{};let cut=false; // 로컬 모델용 짧은 상한(자동 길이)은 클라우드에 맞지 않아 일반 대화는 넉넉히, 짧은 보조 호출(≤300)만 유지
  try{let r;
   if(p.f==='gemini'){const sys=d.messages.filter(x=>x.role==='system').map(x=>tx(x.content)).join('\n\n'),cs=[];
    for(const x of d.messages){if(x.role==='system')continue;const ro=x.role==='assistant'?'model':'user',t=tx(x.content);if(cs.length&&cs.at(-1).role===ro)cs.at(-1).parts[0].text+='\n\n'+t;else cs.push({role:ro,parts:[{text:t}]})}
-   r=await fetch(p.base+'/models/'+m.mid+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':a.key},body:JSON.stringify({...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents:cs,generationConfig:{maxOutputTokens:max,temperature:d.temp??.7,topP:d.topp??.9}})})}
-  else r=await fetch(p.base+'/chat/completions',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.key},body:JSON.stringify({model:m.mid,stream:true,max_tokens:max,temperature:d.temp??.7,top_p:d.topp??.9,messages:d.messages.map(x=>({role:x.role,content:tx(x.content)}))})});
+   r=await fetch(p.base+'/models/'+m.mid+':streamGenerateContent?alt=sse',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':a.key},body:JSON.stringify({...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents:cs,generationConfig:{...mx,temperature:d.temp??.7,topP:d.topp??.9}})})}
+  else r=await fetch(p.base+'/chat/completions',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.key},body:JSON.stringify({model:m.mid,stream:true,...mx,temperature:d.temp??.7,top_p:d.topp??.9,messages:d.messages.map(x=>({role:x.role,content:tx(x.content)}))})});
   if(!r.ok){let t='';try{t=(await r.json());t=(t.error&&t.error.message)||(Array.isArray(t)&&t[0].error&&t[0].error.message)||''}catch(e){}return this.emit({type:'err',msg:apiErr(String(t).slice(0,140),r.status)})}
   const rd=r.body.getReader(),dc=new TextDecoder();let buf='';
   for(;;){const {done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;
