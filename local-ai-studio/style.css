@@ -544,3 +544,4 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 .cdd .cld,.cmn .cld{vertical-align:-2px;margin-right:5px;opacity:.75;flex:none}
 
 .cnrt span:empty,.cndt p:empty{display:none}
+.tc.image-result .fchip{max-width:min(100%,420px)}

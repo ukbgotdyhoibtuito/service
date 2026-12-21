@@ -659,7 +659,7 @@ function drawMem(m){const d=document.createElement('div');d.className='mc';const
 s.textContent=m.k==='upd'?'🧠 메모리를 고쳤어요: '+m.items.map(x=>x.o+' → '+x.d.t).join(' / '):(m.k==='add'?'🧠 메모리에 저장했어요: ':'🧠 메모리에서 지웠어요: ')+m.items.map(x=>x.d?x.d.t:x.t).join(' / ');d.append(s);return d}
 function drawMsg(m){if(m.r==='u')return drawUser(m);if(m.r==='tool'&&m.items&&m.items.length)return drawMem(m);if(m.r==='mem')return drawMem(m);let d=document.createElement('div');
 if(m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||'')){
-if(m.nm==='image_generate'){d.className='tc image-result';let sz='';for(const n of m.att){const a=ATT[chat.id+':'+n];if(a&&a.w&&!sz)sz=a.w+'×'+a.h;drawAtt(d,a)}
+if(['image_generate','remove_background','upscale_image','transcribe'].includes(m.nm)){d.className='tc image-result';let sz='';for(const n of m.att){const a=ATT[chat.id+':'+n];if(a&&a.w&&!sz)sz=a.w+'×'+a.h;drawAtt(d,a)}
 const dt=document.createElement('details');dt.className='irm';dt.innerHTML='<summary></summary><pre></pre>';dt.firstChild.textContent=[m.mdl,sz].filter(Boolean).join(' · ')||'세부 정보';dt.lastChild.textContent=m.t;d.append(dt);return d}
 d.className='tc';const LAB={image_generate:'🎨 이미지 생성',remove_background:'✂️ 배경 제거',upscale_image:'🔍 업스케일',transcribe:'📝 자막 추출'};
 const h=document.createElement('div');h.className='th2';h.innerHTML='<i>✓</i> ';h.append((LAB[m.nm]||m.nm)+(m.mdl?' · '+m.mdl:''));d.append(h);
