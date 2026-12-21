@@ -542,3 +542,5 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 .cnk{margin:2px 0 4px}.cnk .btn{display:none}
 
 .cdd .cld,.cmn .cld{vertical-align:-2px;margin-right:5px;opacity:.75;flex:none}
+
+.cnrt span:empty,.cndt p:empty{display:none}
