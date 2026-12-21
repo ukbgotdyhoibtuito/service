@@ -546,3 +546,8 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 .cnrt span:empty,.cndt p:empty{display:none}
 .tc.image-result .fchip{max-width:min(100%,420px)}
 .cnm label span{min-width:0;overflow-wrap:anywhere}.cmn button .cn{white-space:normal;overflow-wrap:anywhere}
+.rgw input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;outline:0;background:linear-gradient(to right,#2f7de1 var(--p,50%),color-mix(in srgb,var(--tx) 16%,transparent) var(--p,50%));cursor:pointer}
+.rgw input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);border:0}
+.rgw input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);border:0}
+.rgw input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:color-mix(in srgb,var(--tx) 16%,transparent)}.rgw input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:#2f7de1}
+.fld input[type=number]{width:150px}

@@ -438,14 +438,13 @@ b.append(fld('하는 일','',sel([['','선택 안 함'],...JOBS.map(x=>[x,x])],P
 }
 function tabGset(b){secH(b,'생성 설정');b.lastChild.style.marginTop='4px';
 const rg=(lab,sub,key,def,min,max,step)=>{const w=document.createElement('div');w.className='rgw';const v=document.createElement('span');v.className='rgv';const i=document.createElement('input');i.type='range';i.min=min;i.max=max;i.step=step;i.value=PF[key]??def;v.textContent=(+i.value).toFixed(2);
-i.oninput=()=>{PF[key]=+i.value;v.textContent=(+i.value).toFixed(2);savePf()};w.append(i,v);b.append(fld(lab,sub,w))};
+const pc=()=>i.style.setProperty('--p',((i.value-min)/(max-min)*100)+'%');pc();i.oninput=()=>{PF[key]=+i.value;v.textContent=(+i.value).toFixed(2);pc();savePf()};w.append(i,v);b.append(fld(lab,sub,w))};
 rg('Temperature','낮을수록 차분하게, 높을수록 창의적으로','temp',.7,0,1.5,.05);
 rg('Top P','낮추면 더 안전한 단어만 써요','topp',.9,.1,1,.05);
 const n=document.createElement('input');n.type='number';n.min=64;n.max=8192;n.step=64;n.placeholder='기기 사양 기준';n.value=PF.max||'';
 n.onchange=()=>{const x=+n.value;if(!x){delete PF.max;st.maxUser=false}else{PF.max=Math.min(8192,Math.max(64,x));n.value=PF.max;st.maxUser=true;st.max=PF.max}savePf()};
-b.append(fld('최대 답변 길이','비워 두면 기기 사양에 맞춰 정해져요 (모델이 정하는 값이 아니에요). 클라우드(API) 모델에는 적용되지 않아요',n));
-const r=document.createElement('button');r.className='btn ghost';r.textContent='기본값으로 되돌리기';r.style.cssText='margin-top:14px;min-height:0;padding:6px 14px;font-size:13px';
-r.onclick=()=>{delete PF.temp;delete PF.topp;delete PF.max;st.maxUser=false;savePf();draw()};b.append(r)}
+b.append(fld('최대 답변 길이','비워 두면 기기 사양에 맞춰요. 클라우드(API) 모델엔 적용 안 돼요',n));
+const r=pbtn('기본값으로 되돌리기',()=>{delete PF.temp;delete PF.topp;delete PF.max;st.maxUser=false;savePf();draw()});r.style.marginTop='14px';b.append(r)}
 function tabLook(b){secH(b,'화면');b.lastChild.style.marginTop='4px';
 const IC={'':'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',dark:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>'};
 const sg=document.createElement('div');sg.className='seg';sg.innerHTML=Object.entries(IC).map(([k,d])=>`<button data-k="${k}" title="${{'':'시스템',light:'라이트',dark:'다크'}[k]}" class="${(PF.th||'')===k?'on':''}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg></button>`).join('');
