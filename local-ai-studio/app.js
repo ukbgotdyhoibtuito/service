@@ -150,7 +150,7 @@ postMessage(d){if(d.type==='stop'){try{this.ac&&this.ac.abort()}catch(e){}}
  else if(d.type==='count'){const t=(d.messages||[]).reduce((a,x)=>a+String(typeof x.content==='string'?x.content:'').length,0)+(d.draft||'').length;this.emit({type:'cnt',n:Math.ceil(t/2.6)})}
  else if(d.type==='chat')this.chat(d)}
 async chat(d){const m=this.m,p=APIS.find(x=>x.id===m.api),a=AK[m.api];if(!p||!a||!a.key)return this.emit({type:'err',msg:'API 키가 없어요. 커넥터에서 다시 연결해 주세요.'});
- const ac=this.ac=new AbortController(),tx=c=>typeof c==='string'?c:Array.isArray(c)?c.map(x=>x.text||'').join(''):'',max=Math.max(d.max||1024,2048);let cut=false;
+ const ac=this.ac=new AbortController(),tx=c=>typeof c==='string'?c:Array.isArray(c)?c.map(x=>x.text||'').join(''):'',max=(d.max||0)>300?(p.f==='gemini'?16384:8192):Math.max(d.max||1024,2048);let cut=false; // 로컬 모델용 짧은 상한(자동 길이)은 클라우드에 맞지 않아 일반 대화는 넉넉히, 짧은 보조 호출(≤300)만 유지
  try{let r;
   if(p.f==='gemini'){const sys=d.messages.filter(x=>x.role==='system').map(x=>tx(x.content)).join('\n\n'),cs=[];
    for(const x of d.messages){if(x.role==='system')continue;const ro=x.role==='assistant'?'model':'user',t=tx(x.content);if(cs.length&&cs.at(-1).role===ro)cs.at(-1).parts[0].text+='\n\n'+t;else cs.push({role:ro,parts:[{text:t}]})}
