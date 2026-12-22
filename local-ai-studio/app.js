@@ -803,9 +803,27 @@ const CNS=[
  send:'없음',use:'연결하면 로컬 AI 모델이 기기 사양이나 상태를 물을 때 이 커넥터로 확인한 뒤 답해요. 정보는 이 브라우저 안에서만 읽고 밖으로 보내지 않아요. 연결을 끄면 모델은 기기 정보를 확인할 수 없어요.',
  hint:'기기 사양·배터리·저장공간·네트워크 확인',rule:'기기 사양·배터리·네트워크처럼 이 기기에 관한 질문은 device_inspector 도구로 확인한 값만 근거로 답하고, 확인되지 않은 정보는 추측하거나 지어내지 말고 모른다고 답하세요.',
  tools:{device_inspector:{label:'Device Inspector',wait:'기기 정보 확인 중',safe:1,a:'{}',d:'Device Inspector 커넥터: 이 기기의 운영체제·CPU·메모리·GPU·화면·배터리·저장공간·네트워크·브라우저 기능 정보를 읽어 옴. 사용자가 기기 사양이나 상태를 물을 때만 사용',run:async()=>JSON.stringify(await DEV.collect())}}},
+{id:'weather',n:'날씨',e:'⛅',c:'생활',d:'지역을 말하면 지금 날씨와 7일 예보를 확인해 줘요',t:1,
+ send:'Open-Meteo 서버 · 날씨를 확인할 때 말한 지역 이름을 보내요',use:'"서울 내일 비 와?"처럼 지역을 말해 물어보세요. 위치는 자동으로 가져오지 않아서, 지역을 말하지 않으면 AI가 되물어요. 날씨 데이터: Open-Meteo.com',
+ hint:'지역의 현재 날씨·예보',rule:'날씨 질문은 get_weather 도구 결과만 근거로 답하세요. 사용자가 이번 대화에서 지역을 말하지 않았으면 시간대 등으로 짐작하지 말고 어느 지역인지 물어보세요.',
+ tools:{get_weather:{label:'날씨',wait:'날씨 확인 중',safe:1,a:'{"city":"영어 도시 이름(예: Seoul)"}',d:'날씨 커넥터: 도시의 현재 날씨와 7일 예보',run:a=>getWeather(a.city)}}},
+{id:'web-search',n:'웹 검색',e:'🌐',c:'도구',d:'최신 정보를 인터넷에서 찾아 답해 줘요',t:1,key:{sid:'tavily',link:'https://app.tavily.com'},
+ send:'Tavily 서버 · 검색할 때 검색어를 보내요',use:'최신 소식이나 모르는 내용을 물으면 AI가 검색해서 답해요. 키 없이도 쓸 수 있고, 한도에 걸리면 아래에 Tavily API 키를 넣어 주세요.',
+ hint:'인터넷 최신 정보 검색',rule:'최신 정보나 확실하지 않은 사실은 web_search로 찾고, 답에 출처 주소를 적으세요. 검색어에 사용자의 개인 정보를 넣지 마세요.',
+ tools:{web_search:{label:'웹 검색',wait:'웹 검색 중',safe:0,a:'{"query":"검색어"}',d:'웹 검색 커넥터: 인터넷에서 검색해 상위 결과의 제목·주소·요약을 가져옴',run:a=>webSearch(a.query)}}},
 {id:'tracklist',n:'트랙리스트',e:'🎧',c:'도구',d:'영상 타임테이블을 곡 단위로 나눠 재생해요',u:'../tracklist.html'},
 {id:'todaycard',n:'오늘의 조각들',e:'🌤️',c:'생활',d:'날씨 · 일출몰 · 미세먼지를 카드로 모아봐요',u:'../todaycard.html'},
 ...APIS.map(p=>({id:'api-'+p.id,pid:p.id,n:p.n,e:p.e,dom:p.dom,c:'AI API',d:'',a:1}))];
+const netJson=async(url,opt)=>{let r;try{r=await fetch(url,{...opt,signal:AbortSignal.timeout(15000)})}catch(e){throw new Error('서버에 연결하지 못했어요')}if(!r.ok)throw new Error(r.status===429?'사용 한도에 걸렸어요':r.status===401||r.status===403?'키가 없거나 맞지 않아 거절됐어요':'서버 오류 '+r.status);return r.json()};
+const WMO={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',51:'약한 이슬비',53:'이슬비',55:'강한 이슬비',56:'어는 이슬비',57:'어는 이슬비',61:'약한 비',63:'비',65:'강한 비',66:'어는 비',67:'어는 비',71:'약한 눈',73:'눈',75:'강한 눈',77:'싸락눈',80:'약한 소나기',81:'소나기',82:'강한 소나기',85:'눈 소나기',86:'강한 눈 소나기',95:'뇌우',96:'우박 동반 뇌우',99:'우박 동반 뇌우'};
+async function getWeather(city){city=String(city||'').trim();if(!city)throw new Error('지역 이름이 없어요. 사용자에게 어느 지역인지 물어보세요');
+ const g=await netJson('https://geocoding-api.open-meteo.com/v1/search?count=1&language=ko&name='+encodeURIComponent(city)),p=g.results&&g.results[0];if(!p)throw new Error(`"${city}" 지역을 못 찾았어요. 영어 도시 이름으로 다시 시도하세요`);
+ const j=await netJson(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&forecast_days=7&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max`),c=j.current,d=j.daily;
+ return [`${p.name}${p.country?', '+p.country:''} (현지 ${c.time.replace('T',' ')} 기준)`,`지금: ${WMO[c.weather_code]||'알 수 없음'}, 기온 ${c.temperature_2m}°C(체감 ${c.apparent_temperature}°C), 습도 ${c.relative_humidity_2m}%, 강수 ${c.precipitation}mm, 바람 ${c.wind_speed_10m}km/h`,
+  ...d.time.map((t,i)=>`${t}: ${WMO[d.weather_code[i]]||''} ${d.temperature_2m_min[i]}~${d.temperature_2m_max[i]}°C, 강수 확률 ${d.precipitation_probability_max[i]??'?'}%`)].join('\n')}
+async function webSearch(query){query=String(query||'').trim();if(!query)throw new Error('검색어가 없어요');const k=AK.tavily&&AK.tavily.key;
+ const j=await netJson('https://api.tavily.com/search',{method:'POST',headers:{'Content-Type':'application/json',...(k?{Authorization:'Bearer '+k}:{'X-Tavily-Access-Mode':'keyless'})},body:JSON.stringify({query,max_results:4})});
+ const a=(j.results||[]).map((x,i)=>`${i+1}. ${x.title}\n${x.url}\n${String(x.content||'').slice(0,500)}`);return a.length?a.join('\n\n'):'검색 결과가 없어요'}
 let cnOn=[];try{cnOn=JSON.parse(localStorage.getItem('lais_connectors')||'[]')}catch(e){}
 const cnSave=()=>{try{localStorage.setItem('lais_connectors',JSON.stringify(cnOn))}catch(e){}},cnTog=id=>{cnOn=cnOn.includes(id)?cnOn.filter(x=>x!==id):[...cnOn,id];cnSave()};
 const cn=document.createElement('section');cn.className='cnp';cn.id='cn';
@@ -823,7 +841,7 @@ function drawCN(){const L=$('#cnl'),n=CNS.filter(cnIs).length;$('#cnt').style.di
  if(cnV){const x=CNS.find(y=>y.id===cnV),o=cnIs(x);
   L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${cnIc(x)}</span><div class="cndt"><h3>${x.n}</h3><p>Dutkyobot 제공 · ${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="tg" data-id="${x.id}">${o?'연결 해제':'연결'}</button></div>
   <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b><span>데이터 전송</span><b>${x.send||'없음'}</b></div>
-  <div class="mdh">사용</div><p class="cnx">${x.use||''}</p></div>`;return}
+  <div class="mdh">사용</div><p class="cnx">${x.use||''}</p>${x.key?`<div class="mdh">API 키 (선택)</div><div class="cnk"><input id="cnk" type="password" placeholder="${AK[x.key.sid]?'저장된 키가 있어요. 비우고 저장하면 지워져요':'없어도 쓸 수 있어요'}" autocomplete="off" spellcheck="false"></div><div class="cnms"></div><p class="cnx"><button class="btn ghost" data-a="sk">키 저장</button> <a href="${x.key.link}" target="_blank" rel="noopener">키 발급받기</a> · 키는 이 브라우저에만 저장돼요.</p>`:''}</div>`;return}
  const q=cnQ.trim().toLowerCase(),a=[...CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q))].sort((p,r)=>(r.t||0)-(p.t||0));
  if(!a.length){L.innerHTML='<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
  const row=x=>x.t||x.a?`<div class="cnr" data-a="op" data-id="${x.id}"><span class="cni">${cnIc(x)}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnIs(x)?'on':''}" data-a="${x.a?'op':'tg'}" data-id="${x.id}" title="${cnIs(x)?'연결됨':'연결'}">${cnIs(x)?'✓':'＋'}</button></div>`:`<div class="cnr off" aria-disabled="true"><span class="cni">${cnIc(x)}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><i class="mdt">준비 중</i></div>`;
@@ -838,11 +856,12 @@ $('#ncn').onclick=()=>$('.ag').classList.contains('cnv')?closeCN():showCN();$('#
 $('#cnt').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;cnT=b.dataset.t;drawCN()};
 $('#cnl').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.type==='checkbox')return;e.stopPropagation();const a=b.dataset.a;
  if(a==='tg')cnTog(b.dataset.id);else if(a==='op'){cnV=b.dataset.id;cnMsg=''}else if(a==='bk')cnV=null;
+ else if(a==='sk'){const x=CNS.find(y=>y.id===cnV),k=$('#cnk').value.trim();if(k)AK[x.key.sid]={key:k,v:2};else delete AK[x.key.sid];akSave()}
  else if(a==='ak'){const x=CNS.find(y=>y.id===cnV),p=APIS.find(y=>y.id===x.pid),k=($('#cnk')||{}).value.trim();if(!k){cnMsg='API 키를 입력해 주세요';drawCN();return}
   cnBusy=true;cnMsg='';drawCN();try{const ms=await apiList(p,k);AK[p.id]={key:k,models:ms,use:ms.slice(0,4).map(m=>m.id),at:Date.now(),v:2};akSave();apiSync();drawModels()}catch(er){cnMsg=er.message}cnBusy=false}
  else if(a==='dc'){const x=CNS.find(y=>y.id===cnV);if(!confirm(x.n+' 연결을 해제할까요?\n저장된 API 키가 이 브라우저에서 지워져요.'))return;delete AK[x.pid];akSave();const c=chatModel();apiSync();if(S.model&&String(S.model).startsWith('api:'+x.pid+':')){S.model=null;save()}drawModels()}
  drawCN()};
-$('#cnl').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='cnk'){const b=$('#cnl button[data-a="ak"]');b&&b.click()}};
+$('#cnl').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='cnk'){const b=$('#cnl button[data-a="ak"],#cnl button[data-a="sk"]');b&&b.click()}};
 $('#cnl').onchange=e=>{const b=e.target;if(b.dataset.a!=='mt')return;const x=CNS.find(y=>y.id===cnV),a=AK[x.pid];if(!a)return;const cur=a.use||a.models.map(m=>m.id);a.use=b.checked?[...cur,b.dataset.m]:cur.filter(i=>i!==b.dataset.m);akSave();apiSync();drawModels()};
 $('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!m)return;
  const k=m.kind==='chat'?'c':'x';
