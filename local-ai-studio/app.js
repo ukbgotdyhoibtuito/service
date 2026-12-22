@@ -131,12 +131,12 @@ const APIS=[
 let AK={};try{AK=JSON.parse(localStorage.getItem('lais_apikeys')||'{}')}catch(e){}
 const akSave=()=>{try{localStorage.setItem('lais_apikeys',JSON.stringify(AK))}catch(e){}};
 // 추천 모델: 서비스별 대표 대화 모델 계열에서 버전이 가장 높은 것 하나씩 골라 목록 맨 앞에 두고, 앞의 4개를 기본으로 켬 (버전 이름이 바뀌어도 동작)
-const REC={gemini:[/^gemini-[\d.]+-flash$/,/^gemini-[\d.]+-flash-lite$/,/^gemini-[\d.]+-pro$/,/^gemma-.*-it$/],openrouter:[/deepseek/,/qwen/,/llama/,/gpt-oss|gemma|mistral/],groq:[/llama.*versatile/,/gpt-oss-120b/,/qwen/,/kimi|llama.*instant/],cerebras:[/gpt-oss/,/qwen/,/llama/,/glm/],mistral:[/^mistral-large-latest$/,/^mistral-medium-latest$/,/^mistral-small-latest$/,/^codestral-latest$/],nvidia:[/^meta\/llama.*instruct/,/^deepseek-ai\//,/^qwen\//,/^openai\/gpt-oss/]};
+const REC={gemini:[/^gemini-[\d.]+-(hydrogen|helium)$/,/^gemini-[\d.]+-flash$/,/^gemini-[\d.]+-flash-lite$/,/^gemma-.*-it$/],openrouter:[/deepseek/,/qwen/,/llama/,/gpt-oss|gemma|mistral/],groq:[/llama.*versatile/,/gpt-oss-120b/,/qwen/,/kimi|llama.*instant/],cerebras:[/gpt-oss/,/qwen/,/llama/,/glm/],mistral:[/^mistral-large-latest$/,/^mistral-medium-latest$/,/^mistral-small-latest$/,/^codestral-latest$/],nvidia:[/^meta\/llama.*instruct/,/^deepseek-ai\//,/^qwen\//,/^openai\/gpt-oss/]};
 function apiRank(pid,ms){const top=[],ver=m=>parseFloat((m.id.split('/').pop().match(/\d+(\.\d+)?/)||[0])[0]);
  for(const re of REC[pid]||[]){const c=ms.filter(m=>!top.includes(m)&&re.test(m.id)&&!/preview|exp\b|-exp|beta|vision|coder-|distill/i.test(m.id)).sort((a,b)=>ver(b)-ver(a));if(c.length)top.push(c[0])}
  return [...top,...ms.filter(m=>!top.includes(m))]}
 // 예전 방식(목록 앞에서부터)으로 켜진 채 손대지 않은 연결은 추천 4개로 바꿈
-for(const [pid,a] of Object.entries(AK)){const ms=a.models||[],u=(a.use||[]).join('\n');if(!a.v&&[4,12].some(n=>u===ms.slice(0,n).map(m=>m.id).join('\n'))){a.models=apiRank(pid,ms);a.use=a.models.slice(0,4).map(m=>m.id)}a.v=1;akSave()}
+for(const [pid,a] of Object.entries(AK)){const ms=a.models||[],u=(a.use||[]).join('\n');if(a.v!==2&&[4,12].some(n=>u===ms.slice(0,n).map(m=>m.id).join('\n'))){a.models=apiRank(pid,ms);a.use=a.models.slice(0,4).map(m=>m.id)}a.v=2;akSave()}
 function apiSync(){for(let i=MODELS.length-1;i>=0;i--)if(MODELS[i].api)MODELS.splice(i,1);
  for(const p of APIS){const a=AK[p.id];if(!a||!a.key)continue;for(const x of a.models||[]){if(a.use&&!a.use.includes(x.id))continue;
   MODELS.push({id:'api:'+p.id+':'+x.id,kind:'chat',engine:'api',api:p.id,mid:x.id,cpu:true,name:p.n+' / '+x.n,gb:0,minBuf:0,lang:'클라우드',desc:'클라우드 API',pri:200})}}}
@@ -838,7 +838,7 @@ $('#cnt').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;cn
 $('#cnl').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.type==='checkbox')return;e.stopPropagation();const a=b.dataset.a;
  if(a==='tg')cnTog(b.dataset.id);else if(a==='op'){cnV=b.dataset.id;cnMsg=''}else if(a==='bk')cnV=null;
  else if(a==='ak'){const x=CNS.find(y=>y.id===cnV),p=APIS.find(y=>y.id===x.pid),k=($('#cnk')||{}).value.trim();if(!k){cnMsg='API 키를 입력해 주세요';drawCN();return}
-  cnBusy=true;cnMsg='';drawCN();try{const ms=await apiList(p,k);AK[p.id]={key:k,models:ms,use:ms.slice(0,4).map(m=>m.id),at:Date.now(),v:1};akSave();apiSync();drawModels()}catch(er){cnMsg=er.message}cnBusy=false}
+  cnBusy=true;cnMsg='';drawCN();try{const ms=await apiList(p,k);AK[p.id]={key:k,models:ms,use:ms.slice(0,4).map(m=>m.id),at:Date.now(),v:2};akSave();apiSync();drawModels()}catch(er){cnMsg=er.message}cnBusy=false}
  else if(a==='dc'){const x=CNS.find(y=>y.id===cnV);if(!confirm(x.n+' 연결을 해제할까요?\n저장된 API 키가 이 브라우저에서 지워져요.'))return;delete AK[x.pid];akSave();const c=chatModel();apiSync();if(S.model&&String(S.model).startsWith('api:'+x.pid+':')){S.model=null;save()}drawModels()}
  drawCN()};
 $('#cnl').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='cnk'){const b=$('#cnl button[data-a="ak"]');b&&b.click()}};
