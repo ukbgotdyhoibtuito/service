@@ -131,12 +131,13 @@ const APIS=[
 let AK={};try{AK=JSON.parse(localStorage.getItem('lais_apikeys')||'{}')}catch(e){}
 const akSave=()=>{try{localStorage.setItem('lais_apikeys',JSON.stringify(AK))}catch(e){}};
 // 추천 모델: 서비스별 대표 대화 모델 계열에서 버전이 가장 높은 것 하나씩 골라 목록 맨 앞에 두고, 앞의 4개를 기본으로 켬 (버전 이름이 바뀌어도 동작)
-const REC={gemini:[/^gemini-[\d.]+-(hydrogen|helium)$/,/^gemini-[\d.]+-flash$/,/^gemini-[\d.]+-flash-lite$/,/^gemma-.*-it$/],openrouter:[/deepseek/,/qwen/,/llama/,/gpt-oss|gemma|mistral/],groq:[/llama.*versatile/,/gpt-oss-120b/,/qwen/,/kimi|llama.*instant/],cerebras:[/gpt-oss/,/qwen/,/llama/,/glm/],mistral:[/^mistral-large-latest$/,/^mistral-medium-latest$/,/^mistral-small-latest$/,/^codestral-latest$/],nvidia:[/^meta\/llama.*instruct/,/^deepseek-ai\//,/^qwen\//,/^openai\/gpt-oss/]};
+const REC={gemini:[/^gemini-[\d.]+-(hydrogen|helium)$/,/^gemini-[\d.]+-flash$/,/^gemini-[\d.]+-flash-lite$/,/^gemma-.*-it$/],openrouter:[/deepseek/,/qwen/,/llama/,/gpt-oss|gemma|mistral/],groq:[/llama.*versatile/,/gpt-oss-120b/,/qwen/,/gpt-oss-20b|kimi|llama.*instant/],cerebras:[/gpt-oss/,/qwen/,/llama/,/glm/],mistral:[/^mistral-large-latest$/,/^mistral-medium-latest$/,/^mistral-small-latest$/,/^codestral-latest$/],nvidia:[/^meta\/llama.*instruct/,/^deepseek-ai\//,/^qwen\//,/^openai\/gpt-oss/]};
 function apiRank(pid,ms){const top=[],ver=m=>parseFloat((m.id.split('/').pop().match(/\d+(\.\d+)?/)||[0])[0]);
  for(const re of REC[pid]||[]){const c=ms.filter(m=>!top.includes(m)&&re.test(m.id)&&!/preview|exp\b|-exp|beta|vision|coder-|distill/i.test(m.id)).sort((a,b)=>ver(b)-ver(a));if(c.length)top.push(c[0])}
- return [...top,...ms.filter(m=>!top.includes(m))]}
+ return [...top,...ms.filter(m=>!top.includes(m)).sort((a,b)=>/allam/i.test(a.id)-/allam/i.test(b.id))]}
+const shortName=n=>String(n).replace(/^[\w.-]+\//,''); // 'Qwen/Qwen3.8-27B' → 'Qwen3.8-27B'
 // 예전 방식(목록 앞에서부터)으로 켜진 채 손대지 않은 연결은 추천 4개로 바꿈
-for(const [pid,a] of Object.entries(AK)){const ms=a.models||[],u=(a.use||[]).join('\n');if(a.v!==2&&[4,12].some(n=>u===ms.slice(0,n).map(m=>m.id).join('\n'))){a.models=apiRank(pid,ms);a.use=a.models.slice(0,4).map(m=>m.id)}a.v=2;akSave()}
+for(const [pid,a] of Object.entries(AK)){const tts=id=>/orpheus|playai/i.test(id);if(a.models)a.models=a.models.filter(m=>!tts(m.id)).map(m=>({...m,n:shortName(m.n)}));if(a.use)a.use=a.use.filter(id=>!tts(id));const ms=a.models||[],u=(a.use||[]).join('\n');if(a.v!==2&&[4,12].some(n=>u===ms.slice(0,n).map(m=>m.id).join('\n'))){a.models=apiRank(pid,ms);a.use=a.models.slice(0,4).map(m=>m.id)}a.v=2;akSave()}
 function apiSync(){for(let i=MODELS.length-1;i>=0;i--)if(MODELS[i].api)MODELS.splice(i,1);
  for(const p of APIS){const a=AK[p.id];if(!a||!a.key)continue;for(const x of a.models||[]){if(a.use&&!a.use.includes(x.id))continue;
   MODELS.push({id:'api:'+p.id+':'+x.id,kind:'chat',engine:'api',api:p.id,mid:x.id,cpu:true,name:p.n+' / '+x.n,gb:0,minBuf:0,lang:'클라우드',desc:'클라우드 API',pri:200})}}}
@@ -145,10 +146,10 @@ const apiErr=(e,st)=>st===401||st===403?'API 키가 맞지 않거나 권한이 �
 // 연결 확인 겸 모델 목록 가져오기
 async function apiList(p,key){let r;try{r=await fetch(p.f==='gemini'?p.base+'/models?pageSize=200':p.base+'/models',{headers:p.f==='gemini'?{'x-goog-api-key':key}:{Authorization:'Bearer '+key}})}catch(e){throw new Error(apiErr('',0))}
  if(!r.ok){let t='';try{t=(await r.json()).error.message||''}catch(e){}throw new Error(apiErr(t.slice(0,120),r.status))}
- const j=await r.json(),bad=/embed|whisper|tts|guard|moderation|rerank|image|imagen|veo|live|audio|vision-preview|ocr|transcribe|safety|aqa/i;let a;
+ const j=await r.json(),bad=/embed|whisper|tts|guard|moderation|rerank|image|imagen|veo|live|audio|vision-preview|ocr|transcribe|safety|aqa|orpheus|playai/i;let a;
  if(p.f==='gemini')a=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/(gemini|gemma)/.test(m.name)&&!bad.test(m.name)).map(m=>({id:m.name.replace('models/',''),n:m.displayName||m.name.replace('models/','')}));
  else a=(j.data||[]).filter(m=>m.id&&!bad.test(m.id)&&(!p.free||/:free$/.test(m.id))).map(m=>({id:m.id,n:String(m.name||m.id).replace(/^[^:]*:\s*/,'').replace(/ \(free\)$/i,'')}));
- a.sort((x,y)=>x.id<y.id?-1:1);if(!a.length)throw new Error('쓸 수 있는 대화 모델이 없어요');return apiRank(p.id,a).slice(0,60)}
+ a.sort((x,y)=>x.id<y.id?-1:1);if(!a.length)throw new Error('쓸 수 있는 대화 모델이 없어요');return apiRank(p.id,a.map(m=>({...m,n:shortName(m.n)}))).slice(0,60)}
 class APIWorker{
 constructor(m){this.m=m;this.onmessage=null;this.onerror=null;this.ac=null;setTimeout(()=>this.emit({type:'ready'}),0)}
 emit(d){this.onmessage&&this.onmessage({data:d})}
