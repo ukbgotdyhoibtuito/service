@@ -831,7 +831,7 @@ $('#cnt').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;cn
 $('#cnl').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.type==='checkbox')return;e.stopPropagation();const a=b.dataset.a;
  if(a==='tg')cnTog(b.dataset.id);else if(a==='op'){cnV=b.dataset.id;cnMsg=''}else if(a==='bk')cnV=null;
  else if(a==='ak'){const x=CNS.find(y=>y.id===cnV),p=APIS.find(y=>y.id===x.pid),k=($('#cnk')||{}).value.trim();if(!k){cnMsg='API 키를 입력해 주세요';drawCN();return}
-  cnBusy=true;cnMsg='';drawCN();try{const ms=await apiList(p,k);AK[p.id]={key:k,models:ms,use:ms.slice(0,12).map(m=>m.id),at:Date.now()};akSave();apiSync();drawModels()}catch(er){cnMsg=er.message}cnBusy=false}
+  cnBusy=true;cnMsg='';drawCN();try{const ms=await apiList(p,k);AK[p.id]={key:k,models:ms,use:ms.slice(0,4).map(m=>m.id),at:Date.now()};akSave();apiSync();drawModels()}catch(er){cnMsg=er.message}cnBusy=false}
  else if(a==='dc'){const x=CNS.find(y=>y.id===cnV);if(!confirm(x.n+' 연결을 해제할까요?\n저장된 API 키가 이 브라우저에서 지워져요.'))return;delete AK[x.pid];akSave();const c=chatModel();apiSync();if(S.model&&String(S.model).startsWith('api:'+x.pid+':')){S.model=null;save()}drawModels()}
  drawCN()};
 $('#cnl').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='cnk'){const b=$('#cnl button[data-a="ak"]');b&&b.click()}};
