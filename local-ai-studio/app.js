@@ -856,8 +856,13 @@ const lab=()=>{const o=sel.options[sel.selectedIndex];const t=o?o.text.split(' �
 const close=()=>{const m=document.querySelector('.cmn');if(m)m.remove();document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',key,true);window.removeEventListener('resize',close)};
 const out=e=>{const m=document.querySelector('.cmn');if(m&&!m.contains(e.target)&&!b.contains(e.target))close()},key=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
 b.onclick=()=>{if(document.querySelector('.cmn')){close();return}const m=document.createElement('div');m.className='cmn';
-[...sel.options].forEach((o,i)=>{const r=document.createElement('button');r.type='button';r.disabled=o.disabled;const [n,...rest]=o.text.split(' · ');r.innerHTML='<span class="cn"></span><small></small><i></i>';const cn=r.querySelector('.cn');if(o.dataset.cloud)cn.innerHTML=CLD;cn.append(n);r.querySelector('small').textContent=rest.join(' · ');if(o.classList.contains('nx'))r.classList.add('nx');if(i===sel.selectedIndex){r.classList.add('on');r.lastChild.textContent='✓'}
-r.onclick=()=>{close();if(i!==sel.selectedIndex){sel.selectedIndex=i;lab();sel.dispatchEvent(new Event('change',{bubbles:true}))}};m.append(r)});
+const G={},cur=sel.options[sel.selectedIndex],cloud=[...sel.options].some(o=>o.dataset.group),sec=t=>{const h=document.createElement('div');h.className='cmh';h.textContent=t;m.append(h)};
+if(cloud)sec('이 기기');
+[...sel.options].forEach((o,i)=>{let box=m;const g=o.dataset.group;
+if(g){if(!G[g]){if(!Object.keys(G).length)sec('클라우드');const h=document.createElement('button'),d=document.createElement('div'),open=!!cur&&cur.dataset.group===g;h.type='button';h.className='cmg';h.innerHTML='<span class="cn"></span><small></small><i></i>';h.firstChild.innerHTML=CLD;h.firstChild.append(g);d.className='cms';d.hidden=!open;h.classList.toggle('open',open);h.onclick=()=>{const show=d.hidden;for(const x of Object.values(G)){x.d.hidden=true;x.h.classList.remove('open')}d.hidden=!show;h.classList.toggle('open',show);if(show)m.scrollTop+=h.getBoundingClientRect().top-m.getBoundingClientRect().top-8};m.append(h,d);G[g]={d,h,n:0}}box=G[g].d;G[g].h.querySelector('small').textContent=++G[g].n}
+const r=document.createElement('button');r.type='button';r.disabled=o.disabled;const [n,...rest]=(o.dataset.short||o.text).split(' · ');r.innerHTML='<span class="cn"></span><small></small><i></i>';const cn=r.querySelector('.cn');if(o.dataset.cloud&&!g)cn.innerHTML=CLD;cn.append(n);r.querySelector('small').textContent=rest.join(' · ');if(o.classList.contains('nx'))r.classList.add('nx');if(i===sel.selectedIndex){r.classList.add('on');r.lastChild.textContent='✓'}
+r.onclick=()=>{close();if(i!==sel.selectedIndex){sel.selectedIndex=i;lab();sel.dispatchEvent(new Event('change',{bubbles:true}))}};box.append(r)});
+if(cloud)m.style.width=Math.min(320,innerWidth-16)+'px';
 (sel.closest('dialog')||document.body).append(m);const R=b.getBoundingClientRect(),H=m.offsetHeight,W=Math.max(m.offsetWidth,R.width),below=innerHeight-R.bottom,top=below>=H+12||below>R.top?R.bottom+6:R.top-H-6;
 m.style.top=Math.max(8,top)+'px';m.style.maxHeight=Math.max(160,(below>=H+12||below>R.top?below:R.top)-18)+'px';
 if(b.closest('.fld'))m.style.left=Math.max(8,R.right-W)+'px';else m.style.left=Math.min(R.left,innerWidth-W-8)+'px';
@@ -866,7 +871,7 @@ const chatModel=()=>{const id=(chat&&chat.model)||S.model;return MODELS.find(m=>
 async function drawModels(){const sel=$('#ms'),urls=await cacheUrls(),cur=chatModel(),rows=[];
 for(const m of MODELS.filter(x=>x.kind==='chat'))rows.push({m,c:await cached(m,urls),f:fit(m)});
 const can=r=>r.f==='ok'||(r.f==='low'&&st.hw.ok);
-sel.innerHTML=(cur?'':'<option value="" disabled selected>모델 선택</option>')+rows.map(r=>`<option value="${r.m.id}" ${r.m.api?'data-cloud="1"':''} class="${r.c?'':'nx'}" ${cur&&cur.id===r.m.id?'selected':''} ${can(r)||r.c?'':'disabled'}>${r.m.name}${r.c?'':' · '+(can(r)?fmt(r.m.gb)+' · 미설치':'이 기기에선 어려움')}</option>`).join('');
+sel.innerHTML=(cur?'':'<option value="" disabled selected>모델 선택</option>')+rows.map(r=>`<option value="${r.m.id}" ${r.m.api?`data-cloud="1" data-group="${r.m.name.split(' / ')[0]}" data-short="${r.m.name.slice(r.m.name.indexOf(' / ')+3).replace(/"/g,'&quot;')}"`:''} class="${r.c?'':'nx'}" ${cur&&cur.id===r.m.id?'selected':''} ${can(r)||r.c?'':'disabled'}>${r.m.name}${r.c?'':' · '+(can(r)?fmt(r.m.gb)+' · 미설치':'이 기기에선 어려움')}</option>`).join('');
 const have=rows.filter(r=>r.c).map(r=>r.m);
 if(!cur&&have.length){const h=st.hw||{},b=have.filter(m=>m.gb<=(h.cap||1.5)).pop()||have[0];setModel(b)}}
 function setModel(m){S.model=m.id;if(chat)chat.model=m.id;save();drawModels();drawThink()}
