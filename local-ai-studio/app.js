@@ -808,7 +808,7 @@ const CNS=[
  hint:'지역의 현재 날씨·예보',rule:'날씨 질문은 get_weather 도구 결과만 근거로 답하세요. 사용자가 이번 대화에서 지역을 말하지 않았으면 시간대 등으로 짐작하지 말고 어느 지역인지 물어보세요.',
  tools:{get_weather:{label:'날씨',wait:'날씨 확인 중',safe:1,a:'{"city":"영어 도시 이름(예: Seoul)"}',d:'날씨 커넥터: 도시의 현재 날씨와 7일 예보',run:a=>getWeather(a.city)}}},
 {id:'web-search',n:'웹 검색',e:'🌐',c:'도구',d:'최신 정보를 인터넷에서 찾아 답해 줘요',t:1,key:{sid:'tavily',link:'https://app.tavily.com'},
- send:'Tavily 서버 · 검색할 때 검색어를 보내요',use:'최신 소식이나 모르는 내용을 물으면 AI가 검색해서 답해요. 키 없이도 쓸 수 있고, 한도에 걸리면 아래에 Tavily API 키를 넣어 주세요.',
+ send:'Tavily 서버 · 검색할 때 검색어를 보내요',use:'최신 소식이나 모르는 내용을 물으면 AI가 검색해서 답해요. 키 없이도 쓸 수 있어요.',
  hint:'인터넷 최신 정보 검색',rule:'최신 정보나 확실하지 않은 사실은 web_search로 찾고, 답에 출처 주소를 적으세요. 검색어에 사용자의 개인 정보를 넣지 마세요.',
  tools:{web_search:{label:'웹 검색',wait:'웹 검색 중',safe:0,a:'{"query":"검색어"}',d:'웹 검색 커넥터: 인터넷에서 검색해 상위 결과의 제목·주소·요약을 가져옴',run:a=>webSearch(a.query)}}},
 {id:'tracklist',n:'트랙리스트',e:'🎧',c:'도구',d:'영상 타임테이블을 곡 단위로 나눠 재생해요',u:'../tracklist.html'},
@@ -841,7 +841,7 @@ function drawCN(){const L=$('#cnl'),n=CNS.filter(cnIs).length;$('#cnt').style.di
  if(cnV){const x=CNS.find(y=>y.id===cnV),o=cnIs(x);
   L.innerHTML=`<div class="cnc"><button class="cnbk" data-a="bk">← 뒤로</button><div class="cnd"><span class="cni big">${cnIc(x)}</span><div class="cndt"><h3>${x.n}</h3><p>Local AI Studio 제공 · ${x.d}</p></div><button class="btn ghost ${o?'bad':'ac'}" data-a="tg" data-id="${x.id}">${o?'연결 해제':'연결'}</button></div>
   <div class="mdh">정보</div><div class="cnt"><span>카테고리</span><b>${x.c}</b><span>상태</span><b>${o?'연결됨':'연결 안 됨'}</b><span>데이터 전송</span><b>${x.send||'없음'}</b></div>
-  <div class="mdh">사용</div><p class="cnx">${x.use||''}</p>${x.key?`<div class="mdh">API 키 (선택)</div><div class="cnk"><input id="cnk" type="password" placeholder="${AK[x.key.sid]?'저장된 키가 있어요. 비우고 저장하면 지워져요':'없어도 쓸 수 있어요'}" autocomplete="off" spellcheck="false"></div><div class="cnms"></div><p class="cnx"><button class="btn ghost" data-a="sk">키 저장</button> <a href="${x.key.link}" target="_blank" rel="noopener">키 발급받기</a> · 키는 이 브라우저에만 저장돼요.</p>`:''}</div>`;return}
+  <div class="mdh">사용</div><p class="cnx">${x.use||''}</p>${x.key?`<details class="cnkd"><summary>API 키 넣기 (선택)</summary><div class="cnk"><input id="cnk" type="password" placeholder="${AK[x.key.sid]?'저장됨 · 지우려면 Enter':'키를 붙여넣고 Enter'}" autocomplete="off" spellcheck="false"></div><p class="cnx"><a href="${x.key.link}" target="_blank" rel="noopener">키 발급받기</a></p></details>`:''}</div>`;return}
  const q=cnQ.trim().toLowerCase(),a=[...CNS.filter(x=>!q||(x.n+x.d+x.c).toLowerCase().includes(q))].sort((p,r)=>(r.t||0)-(p.t||0));
  if(!a.length){L.innerHTML='<div class="lbe">찾는 커넥터가 없어요<small>다른 이름으로 검색해 보세요</small></div>';return}
  const row=x=>x.t||x.a?`<div class="cnr" data-a="op" data-id="${x.id}"><span class="cni">${cnIc(x)}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><button class="cnp2 ${cnIs(x)?'on':''}" data-a="${x.a?'op':'tg'}" data-id="${x.id}" title="${cnIs(x)?'연결됨':'연결'}">${cnIs(x)?'✓':'＋'}</button></div>`:`<div class="cnr off" aria-disabled="true"><span class="cni">${cnIc(x)}</span><div class="cnrt"><b>${x.n}</b><span>${x.d}</span></div><i class="mdt">준비 중</i></div>`;
@@ -856,12 +856,11 @@ $('#ncn').onclick=()=>$('.ag').classList.contains('cnv')?closeCN():showCN();$('#
 $('#cnt').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;cnT=b.dataset.t;drawCN()};
 $('#cnl').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.type==='checkbox')return;e.stopPropagation();const a=b.dataset.a;
  if(a==='tg')cnTog(b.dataset.id);else if(a==='op'){cnV=b.dataset.id;cnMsg=''}else if(a==='bk')cnV=null;
- else if(a==='sk'){const x=CNS.find(y=>y.id===cnV),k=$('#cnk').value.trim();if(k)AK[x.key.sid]={key:k,v:2};else delete AK[x.key.sid];akSave()}
  else if(a==='ak'){const x=CNS.find(y=>y.id===cnV),p=APIS.find(y=>y.id===x.pid),k=($('#cnk')||{}).value.trim();if(!k){cnMsg='API 키를 입력해 주세요';drawCN();return}
   cnBusy=true;cnMsg='';drawCN();try{const ms=await apiList(p,k);AK[p.id]={key:k,models:ms,use:ms.slice(0,4).map(m=>m.id),at:Date.now(),v:2};akSave();apiSync();drawModels()}catch(er){cnMsg=er.message}cnBusy=false}
  else if(a==='dc'){const x=CNS.find(y=>y.id===cnV);if(!confirm(x.n+' 연결을 해제할까요?\n저장된 API 키가 이 브라우저에서 지워져요.'))return;delete AK[x.pid];akSave();const c=chatModel();apiSync();if(S.model&&String(S.model).startsWith('api:'+x.pid+':')){S.model=null;save()}drawModels()}
  drawCN()};
-$('#cnl').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='cnk'){const b=$('#cnl button[data-a="ak"],#cnl button[data-a="sk"]');b&&b.click()}};
+$('#cnl').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='cnk'){const b=$('#cnl button[data-a="ak"]');if(b)b.click();else{const x=CNS.find(y=>y.id===cnV),k=e.target.value.trim();if(k)AK[x.key.sid]={key:k,v:2};else delete AK[x.key.sid];akSave();drawCN()}}};
 $('#cnl').onchange=e=>{const b=e.target;if(b.dataset.a!=='mt')return;const x=CNS.find(y=>y.id===cnV),a=AK[x.pid];if(!a)return;const cur=a.use||a.models.map(m=>m.id);a.use=b.checked?[...cur,b.dataset.m]:cur.filter(i=>i!==b.dataset.m);akSave();apiSync();drawModels()};
 $('#mml').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const m=MODELS.find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!m)return;
  const k=m.kind==='chat'?'c':'x';
