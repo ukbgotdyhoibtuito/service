@@ -895,6 +895,7 @@ if(b.closest('.fld'))m.style.left=Math.max(8,R.right-W)+'px';else m.style.left=M
 setTimeout(()=>{document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',key,true);window.addEventListener('resize',close)},0)}}
 const chatModel=()=>{const id=(chat&&chat.model)||S.model;return MODELS.find(m=>m.id===id&&m.kind==='chat')||null};
 async function drawModels(){const sel=$('#ms'),urls=await cacheUrls(),cur=chatModel(),rows=[];
+{const d=$('.disc'),c=!!(cur&&cur.api);if(d){d.textContent=c?`☁ 이 대화는 ${cur.name.split(' / ')[0]} 서버로 전송돼요 · AI는 실수할 수 있어요.`:'AI는 실수할 수 있어요.';d.classList.toggle('cloud',c)}}
 for(const m of MODELS.filter(x=>x.kind==='chat'))rows.push({m,c:await cached(m,urls),f:fit(m)});
 const can=r=>r.f==='ok'||(r.f==='low'&&st.hw.ok);
 sel.innerHTML=(cur?'':'<option value="" disabled selected>모델 선택</option>')+rows.map(r=>`<option value="${r.m.id}" ${r.m.api?`data-cloud="1" data-group="${r.m.name.split(' / ')[0]}" data-short="${r.m.name.slice(r.m.name.indexOf(' / ')+3).replace(/"/g,'&quot;')}"`:''} class="${r.c?'':'nx'}" ${cur&&cur.id===r.m.id?'selected':''} ${can(r)||r.c?'':'disabled'}>${r.m.name}${r.c?'':' · '+(can(r)?fmt(r.m.gb)+' · 미설치':'이 기기에선 어려움')}</option>`).join('');

@@ -551,3 +551,4 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 .cmn button.cmg .cn{display:flex;align-items:center}.cmn button.cmg i{color:var(--sub);text-align:center;transition:transform .15s}.cmn button.cmg i::before{content:"›";font-size:16px}.cmn button.cmg.open i{transform:rotate(90deg)}
 .cms{display:flex;flex-direction:column;gap:1px;padding-left:14px;flex:none}.cms[hidden]{display:none}.cmn>*{flex:none}
 .cnkd{margin-top:18px;font-size:13px;color:var(--sub)}.cnkd summary{cursor:pointer}.cnkd .cnk{margin-top:10px}
+.disc.cloud{color:var(--tx)}
