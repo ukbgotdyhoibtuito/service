@@ -667,20 +667,18 @@ function drawMem(m){const d=document.createElement('div');d.className='mc';const
 s.textContent=m.k==='upd'?'🧠 메모리를 고쳤어요: '+m.items.map(x=>x.o+' → '+x.d.t).join(' / '):(m.k==='add'?'🧠 메모리에 저장했어요: ':'🧠 메모리에서 지웠어요: ')+m.items.map(x=>x.d?x.d.t:x.t).join(' / ');d.append(s);return d}
 function drawMsg(m){if(m.r==='u')return drawUser(m);if(m.r==='tool'&&m.items&&m.items.length)return drawMem(m);if(m.r==='mem')return drawMem(m);let d=document.createElement('div');
 if(m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||'')){
-if(['image_generate','remove_background','upscale_image','transcribe'].includes(m.nm)){d.className='tc image-result';let sz='';for(const n of m.att){const a=ATT[chat.id+':'+n];if(a&&a.w&&!sz)sz=a.w+'×'+a.h;drawAtt(d,a)}
-if(m.nm==='transcribe')return d;
-const dt=document.createElement('details');dt.className='irm';dt.innerHTML='<summary></summary><pre></pre>';dt.firstChild.textContent=[m.mdl,sz].filter(Boolean).join(' · ')||'세부 정보';dt.lastChild.textContent=m.t;d.append(dt);return d}
-d.className='tc';const LAB={image_generate:'🎨 이미지 생성',remove_background:'✂️ 배경 제거',upscale_image:'🔍 업스케일',transcribe:'📝 자막 추출'};
-const h=document.createElement('div');h.className='th2';h.append((LAB[m.nm]||m.nm)+(m.mdl?' · '+m.mdl:''));d.append(h);
-for(const n of m.att)drawAtt(d,ATT[chat.id+':'+n]);
-const dt=document.createElement('details');dt.innerHTML='<summary>세부 정보</summary><pre></pre>';dt.lastChild.textContent=m.t;d.append(dt);return d}
+d.className='tc image-result';for(const n of m.att)drawAtt(d,ATT[chat.id+':'+n]);return d}
 if(m.r==='u'){d.className='m u';d.textContent=m.t}else if(m.r==='tool'){d=document.createElement('details');d.className='tr';const ln=String(m.t||'').split('\n'),KL={calc:'계산하기',run_js:'코드 실행하기',search_doc:'문서에서 찾기',read_file:'파일 읽기',remember:'메모리 저장',memory_update:'메모리 수정',use_skill:'스킬 불러오기',forget:'메모리 삭제',memory_read:'메모리 읽기',image_generate:'이미지 생성',remove_background:'배경 제거',upscale_image:'업스케일',transcribe:'자막 추출'},ok=!/^오류/.test(m.res||''),hd=m.nm&&KL[m.nm]?KL[m.nm]+(ok?'':' (실패)'):ln[0].replace(/^🔧\s*/,'');d.innerHTML='<summary></summary><pre></pre>';d.firstChild.textContent=hd.length>90?hd.slice(0,90)+'…':hd;d.lastChild.textContent=(m.nm&&m.args?'':'')+ln.join('\n')}else{d.className='m a';d.innerHTML=md(m.t)}
 if(m.att&&m.att.length){const h=document.createElement('div');h.style.marginTop='6px';for(const n of m.att)drawAtt(h,ATT[chat.id+':'+n]);d.append(h)}return d}
 // 도구 사용 기록(계산·메모리·오류 등)은 연달아 나오면 하나의 접이식 '도구 N개 사용'으로 묶어 답변 위에 둠. 결과물 카드(이미지·파일)는 그대로 보임
 const isCard=m=>m.r==='tool'&&m.att&&m.att.length&&m.nm&&!/^오류/.test(m.res||'');
-function addMsg(m){if(m.r!=='tool'||isCard(m)){box.append(drawMsg(m));return}
-let ta=box.lastElementChild;if(!ta||!ta.classList.contains('ta')){ta=document.createElement('details');ta.className='ta';ta.n=0;ta.innerHTML='<summary></summary><div class="tb"></div>';box.append(ta)}
-ta.querySelector('.tb').append(drawMsg(m));ta.ns=ta.ns||[];const nn=KLN[m.nm];if(nn&&!ta.ns.includes(nn))ta.ns.push(nn);ta.querySelector('summary').textContent='작업 '+(++ta.n)+'개 실행함'+(ta.ns.length?' · '+ta.ns.slice(0,3).join(', ')+(ta.ns.length>3?' 외':''):'')}
+function addMsg(m){if(m.r!=='tool'){box.append(drawMsg(m));return}
+// 모든 도구 기록(파일을 만드는 도구 포함)은 응답 맨 위의 접이식 목록에 모으고, 결과 파일만 그 아래에 보여 줌
+let ta=box.lastElementChild;while(ta&&ta.classList.contains('image-result'))ta=ta.previousElementSibling;
+if(!ta||!ta.classList.contains('ta')){ta=document.createElement('details');ta.className='ta';ta.n=0;ta.innerHTML='<summary></summary><div class="tb"></div>';box.append(ta)}
+const card=isCard(m);
+ta.querySelector('.tb').append(drawMsg(card?{...m,att:[],t:m.t+(m.mdl?'\n'+m.mdl:'')}:m));ta.ns=ta.ns||[];const nn=KLN[m.nm];if(nn&&!ta.ns.includes(nn))ta.ns.push(nn);ta.querySelector('summary').textContent='작업 '+(++ta.n)+'개 실행함'+(ta.ns.length?' · '+ta.ns.slice(0,3).join(', ')+(ta.ns.length>3?' 외':''):'');
+if(card)box.append(drawMsg(m))}
 const EXS=[['🎨 이미지 그리기','귀여운 아기 여우가 숲에 있는 그림을 그려줘'],['🌐 웹페이지 만들기','간단한 계산기 웹페이지를 만들어줘'],['💻 내 기기 확인','내 기기 사양을 알려줘'],['✍️ 글 다듬기','내가 쓴 글을 자연스럽게 다듬어줘:\n']];
 function renderChat(){box.innerHTML='';$('#ct').textContent=chat?chat.title:'새 채팅';
 if(chat){ap.hidden=true;for(const m of chat.msgs){if(m.th)box.append(drawTk(m.th,m.ths));if(!m.h)addMsg(m)}addActs()}
@@ -930,7 +928,7 @@ const rec=pre&&ok.find(x=>x.m===pre)?pre:label==='대화'?([...good].filter(m=>m
 return new Promise(res=>{const d=put('m a card');d.innerHTML=`<b>${label} 모델을 받을까요?</b><div class="sub">한 번 받으면 인터넷 없이 써요.</div>
 <select class="dsel">${ok.map(x=>`<option value="${x.m.id}" ${x.m===rec?'selected':''}>${x.m.name} · ${fmt(x.m.gb)}${x.m===rec?' (추천)':''}${x.f!=='ok'?' · 사양 부족 가능':''}${x.c?' · 저장됨':''}</option>`).join('')}</select>
 <div class="row" style="margin-top:8px"><button class="btn dy">다운로드</button><button class="btn ghost dn">거절</button></div>`;
-const fin=(v,t)=>{d.className='m a sub';d.textContent=t;res(v)}; // 고른 뒤에는 한 줄만 남김
+const fin=(v,t)=>{if(v)d.remove();else{d.className='m a sub';d.textContent=t}res(v)}; // 허락하면 카드를 치워 작업 목록이 응답 맨 위에 오게 함
 d.querySelector('.dy').onclick=()=>{const m=MODELS.find(x=>x.id===d.querySelector('select').value);
 if(isMobile&&!ok.find(x=>x.m===m).c&&!confirm(`모바일 환경으로 보여요. 약 ${fmt(m.gb)}를 받습니다. 데이터 요금에 주의하세요. 계속할까요?`))return;fin(m,m.name+' 다운로드를 허락했어요')};
 d.querySelector('.dn').onclick=()=>fin(null,'다운로드를 거절했어요');sb()})}
