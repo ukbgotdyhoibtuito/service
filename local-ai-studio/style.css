@@ -552,6 +552,7 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 .cms{display:flex;flex-direction:column;gap:1px;padding-left:14px;flex:none}.cms[hidden]{display:none}.cmn>*{flex:none}
 .cnkd{margin-top:18px;font-size:13px;color:var(--sub)}.cnkd summary{cursor:pointer}.cnkd .cnk{margin-top:10px}
 .disc.cloud{color:var(--tx)}
-/* 모션 없음: 전환·등장 효과를 끔. 진행 중임을 알리는 표시(로딩 점·스피너·진행 바)만 움직임 */
+/* 모션 원칙: 꾸밈용 전환(색·테두리·화살표·등장)은 끄고, 팝업은 전부 모션 없이 바로 뜸. 진행 표시(로딩 점·스피너·진행 바), 사이드바 열고 닫기, 토글 스위치만 움직임 */
 *,*::before,*::after{transition:none!important}
 #app>*{animation:none!important}
+@media (prefers-reduced-motion:no-preference){.as{transition:transform .2s!important}.bk{transition:opacity .2s!important}.bar i{transition:width .2s!important}.tgl,.fld .tg i{transition:background .15s!important}.tgl::after,.fld .tg i::before{transition:transform .15s!important}}
