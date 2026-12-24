@@ -552,3 +552,8 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 .cms{display:flex;flex-direction:column;gap:1px;padding-left:14px;flex:none}.cms[hidden]{display:none}.cmn>*{flex:none}
 .cnkd{margin-top:18px;font-size:13px;color:var(--sub)}.cnkd summary{cursor:pointer}.cnkd .cnk{margin-top:10px}
 .disc.cloud{color:var(--tx)}
+/* 팝업 모션 통일: 대화상자·드롭다운·＋ 메뉴는 모두 같은 방식으로 나타남. 새 팝업을 만들면 여기에 추가 */
+dialog[open],.cmn,.pmn{animation:popin .14s ease-out}
+dialog[open]::backdrop{animation:popbg .14s ease-out}
+@keyframes popin{from{opacity:0;translate:0 6px}}
+@keyframes popbg{from{opacity:0}}
