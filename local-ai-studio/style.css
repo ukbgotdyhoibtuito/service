@@ -541,7 +541,7 @@ dialog.mda::backdrop{background:rgba(0,0,0,.4)}
 .cni img{width:62%;height:62%;object-fit:contain;border-radius:4px}
 .cnk{margin:2px 0 4px}.cnk .btn{display:none}
 
-.cdd .cld,.cmn .cld{vertical-align:-2px;margin-right:5px;opacity:.75;flex:none}
+.cdd .cld,.cmn .cld,.disc .cld,.cnx .cld{vertical-align:-2px;margin-right:5px;opacity:.75;flex:none}
 
 .cnrt span:empty,.cndt p:empty{display:none}
 .tc.image-result .fchip{max-width:min(100%,420px)}
