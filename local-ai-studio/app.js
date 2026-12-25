@@ -623,7 +623,7 @@ const isArt=(lg,cd)=>/^(html|htm|svg)$/.test(lg)||(!lg&&/^\s*(<!doctype html|<ht
 const artsOf=()=>{const L=[];if(!chat)return L;chat.msgs.forEach((m,mi)=>{if(m.r!=='a'||m.h)return;const re=/```([^\n]*)\n([\s\S]*?)```/g;let x;while((x=re.exec(m.t||''))){const lg=x[1].trim().toLowerCase(),cd=x[2].replace(/\n$/,'');if(isArt(lg,cd))L.push({code:cd,mi})}});return L};
 let AL=[],ai=0,at='pv';
 const artTitle=c=>{const m=c.match(/<title[^>]*>([^<]{1,40})/i)||c.match(/<h1[^>]*>([^<]{1,40})/i);return m?m[1].trim():/^\s*<svg/i.test(c)?'SVG 그림':'웹 페이지'};
-function showArt(L,i,t){if(!L.length)return;AL=L;ai=Math.max(0,Math.min(i,L.length-1));if(t)at=t;const a=L[ai];ap.hidden=false;
+function showArt(L,i,t){if(!L.length)return;AL=L;ai=Math.max(0,Math.min(i,L.length-1));if(t)at=t;const a=L[ai];if(ap.hidden)ap.classList.remove('full');ap.hidden=false;
 ap.innerHTML=`<div class="ah"><b class="grow"></b>${L.length>1?`<button data-t="prev" title="이전 버전">‹</button><span class="sub">v${ai+1}/${L.length}</span><button data-t="next" title="다음 버전">›</button>`:''}<button data-t="pv" class="${at==='pv'?'on':''}">미리보기</button><button data-t="code" class="${at==='code'?'on':''}">코드</button><button data-t="cp">복사</button><button data-t="dl">저장</button><button data-t="x" title="닫기">✕</button></div>`;
 ap.firstChild.firstChild.textContent=artTitle(a.code);
 if(at==='code'){const pr=document.createElement('pre');pr.textContent=a.code;ap.append(pr)}else{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title='미리보기';f.srcdoc=artDoc(a.code);ap.append(f)}}
@@ -631,11 +631,12 @@ const openCode=code=>{const L=artsOf(),i=L.map(x=>x.code).lastIndexOf(code);i>=0
 const autoArt=()=>{if(PF.noart)return;const L=artsOf();if(chat&&L.length&&L[L.length-1].mi===chat.msgs.length-1)showArt(L,L.length-1,'pv')};
 try{const w=+localStorage.getItem('lais-artw');if(w>=320)ap.style.setProperty('--aw',w+'px')}catch(_){}
 ap.addEventListener('pointerdown',e=>{if(e.target!==ap||innerWidth<=700||e.clientX>ap.getBoundingClientRect().left+5)return;e.preventDefault();ap.setPointerCapture(e.pointerId);ap.classList.add('rs');document.body.classList.add('rsz');
-const mv=ev=>{const w=Math.max(320,Math.min(innerWidth-ap.parentElement.querySelector('.am').getBoundingClientRect().left-360,innerWidth-ev.clientX));ap.style.setProperty('--aw',w+'px')},up=()=>{ap.removeEventListener('pointermove',mv);ap.removeEventListener('pointerup',up);ap.removeEventListener('pointercancel',up);ap.classList.remove('rs');document.body.classList.remove('rsz');try{localStorage.setItem('lais-artw',parseInt(ap.style.getPropertyValue('--aw')))}catch(_){}};
+// 채팅창은 360px 아래로 줄이지 않고, 140px 더 당기면 숨김 (반대로 끌면 다시 나타남)
+const mv=ev=>{const sb=ap.parentElement.querySelector('.as'),max=innerWidth-Math.max(0,sb?sb.getBoundingClientRect().right:0)-372,want=innerWidth-ev.clientX,full=want>max+140;ap.classList.toggle('full',full);if(!full)ap.style.setProperty('--aw',Math.max(320,Math.min(max,want))+'px')},up=()=>{ap.removeEventListener('pointermove',mv);ap.removeEventListener('pointerup',up);ap.removeEventListener('pointercancel',up);ap.classList.remove('rs');document.body.classList.remove('rsz');try{localStorage.setItem('lais-artw',parseInt(ap.style.getPropertyValue('--aw')))}catch(_){}};
 ap.addEventListener('pointermove',mv);ap.addEventListener('pointerup',up);ap.addEventListener('pointercancel',up)});
-ap.ondblclick=e=>{if(e.target===ap){ap.style.removeProperty('--aw');try{localStorage.removeItem('lais-artw')}catch(_){}}};
+ap.ondblclick=e=>{if(e.target===ap){ap.classList.remove('full');ap.style.removeProperty('--aw');try{localStorage.removeItem('lais-artw')}catch(_){}}};
 ap.onclick=async e=>{const b=e.target.closest('.ah button');if(!b)return;const t=b.dataset.t,a=AL[ai];
-if(t==='x')ap.hidden=true;else if(t==='prev')showArt(AL,ai-1);else if(t==='next')showArt(AL,ai+1);else if(t==='pv'||t==='code')showArt(AL,ai,t);
+if(t==='x'){ap.hidden=true;ap.classList.remove('full')}else if(t==='prev')showArt(AL,ai-1);else if(t==='next')showArt(AL,ai+1);else if(t==='pv'||t==='code')showArt(AL,ai,t);
 else if(t==='cp'){try{await navigator.clipboard.writeText(a.code);b.textContent='복사됨'}catch(_){b.textContent='실패'}setTimeout(()=>{b.textContent='복사'},1200)}
 else if(t==='dl'){const u=URL.createObjectURL(new Blob([a.code],{type:'text/html'})),l=document.createElement('a');l.href=u;l.download=/^\s*<svg/i.test(a.code)?'artifact.svg':'artifact.html';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
 box.onclick=async e=>{const b=e.target.closest('.ch button');if(!b)return;const c=b.closest('.cb'),code=c.querySelector('code').textContent,a=b.dataset.a;
