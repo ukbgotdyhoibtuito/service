@@ -1,28 +1,285 @@
-<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Local AI Studio | Dutkyobot</title>
-<meta name="description" content="AI 채팅과 이미지 생성을 내 컴퓨터에서 실행해요">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Dutkyobot">
-<meta property="og:title" content="Local AI Studio | Dutkyobot">
-<meta property="og:description" content="AI 채팅과 이미지 생성을 내 컴퓨터에서 실행해요">
-<meta property="og:url" content="https://dutkyobot.r-e.kr/service/local-ai-studio/">
-<meta property="og:image" content="https://dutkyobot.r-e.kr/service/og/local-ai-studio.png?v=20261223">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://dutkyobot.r-e.kr/service/og/local-ai-studio.png?v=20261223">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23fff'/%3E%3Ctext x='50' y='76' font-size='80' text-anchor='middle' fill='%232f5bea'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
-<style>
-:root{color-scheme:light dark}
-body{margin:0;font:16px/1.6 system-ui,-apple-system,"Noto Sans KR",sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px;box-sizing:border-box}
-a.btn{display:inline-block;margin:6px;padding:11px 20px;border-radius:10px;background:#2f5bea;color:#fff;text-decoration:none}
-a.ghost{background:none;color:inherit;border:1px solid #8886}
-</style>
-</head><body><main>
-<h1>Local AI Studio</h1>
-<p>AI 채팅과 이미지 생성을 내 컴퓨터에서 실행해요</p>
-<a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">Windows용 다운로드</a>
-<a class="btn ghost" href="agent.html">웹에서 체험하기</a>
-</main></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6f4">
+  <title>Local AI Studio | Dutkyobot</title>
+  <meta name="description" content="내 기기에서 로컬 AI 모델을 실행하고, 채팅과 이미지 작업을 경험해 보세요. 웹 체험과 Windows 데스크톱 앱을 제공합니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dutkyobot">
+  <meta property="og:title" content="Local AI Studio | Dutkyobot">
+  <meta property="og:description" content="내 기기에서 로컬 AI 모델을 실행하고, 채팅과 이미지 작업을 경험해 보세요. 웹 체험과 Windows 데스크톱 앱을 제공합니다.">
+  <meta property="og:url" content="https://dutkyobot.r-e.kr/service/local-ai-studio/">
+  <meta property="og:image" content="https://dutkyobot.r-e.kr/service/og/local-ai-studio.png?v=20261223">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Local AI Studio | Dutkyobot">
+  <meta name="twitter:description" content="내 기기에서 로컬 AI 모델을 실행하고, 채팅과 이미지 작업을 경험해 보세요.">
+  <meta name="twitter:image" content="https://dutkyobot.r-e.kr/service/og/local-ai-studio.png?v=20261223">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23fff'/%3E%3Ctext x='50' y='76' font-size='80' text-anchor='middle' fill='%232f5bea'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f6f4;
+      --card: #fff;
+      --tx: #1c1c1a;
+      --sub: #74746f;
+      --ln: #e3e3df;
+      --ac: #2f5bea;
+      --soft: color-mix(in srgb, var(--tx) 4%, transparent);
+      --shadow: 0 18px 55px rgba(20, 24, 35, .07);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #141413;
+        --card: #1e1e1c;
+        --tx: #ececea;
+        --sub: #9a9a94;
+        --ln: #302f2c;
+        --ac: #6b8cff;
+        --soft: color-mix(in srgb, var(--tx) 6%, transparent);
+        --shadow: 0 18px 55px rgba(0, 0, 0, .22);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font: 15px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      letter-spacing: -.015em;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 750; font-size: 17px; letter-spacing: -.04em; }
+    .brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 11px; color: #fff; background: var(--ac); font-size: 22px; line-height: 1; }
+    .top-link { color: var(--sub); text-decoration: none; font-size: 13px; }
+    .top-link:hover { color: var(--tx); }
+    .hero { position: relative; overflow: hidden; margin: 26px 0 88px; padding: clamp(42px, 7vw, 82px) clamp(24px, 7vw, 76px); border: 1px solid var(--ln); border-radius: 28px; background: var(--card); box-shadow: var(--shadow); }
+    .hero::before { content: ""; position: absolute; width: 420px; height: 420px; right: -140px; top: -210px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ac) 13%, transparent), transparent 68%); pointer-events: none; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--ac); font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); }
+    h1 { max-width: 720px; margin: 18px 0 14px; font-size: clamp(36px, 6vw, 62px); line-height: 1.12; letter-spacing: -.065em; font-weight: 780; }
+    .hero-copy { max-width: 620px; margin: 0; color: var(--sub); font-size: clamp(15px, 2vw, 18px); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    .btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; border: 1px solid transparent; border-radius: 12px; background: var(--ac); color: #fff; font-weight: 700; text-decoration: none; transition: transform .16s ease, filter .16s ease; }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn.secondary { border-color: var(--ln); background: var(--soft); color: var(--tx); }
+    .btn .arrow { font-size: 18px; line-height: 1; }
+    .hero-note { margin: 14px 0 0; color: var(--sub); font-size: 12px; }
+    section { margin: 0 0 88px; }
+    .section-head { max-width: 650px; margin-bottom: 26px; }
+    .kicker { margin: 0 0 8px; color: var(--ac); font-size: 12px; font-weight: 750; letter-spacing: .08em; }
+    h2 { margin: 0; font-size: clamp(25px, 4vw, 34px); line-height: 1.25; letter-spacing: -.05em; }
+    .section-desc { margin: 10px 0 0; color: var(--sub); }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .feature { min-height: 180px; padding: 22px; border: 1px solid var(--ln); border-radius: 16px; background: var(--card); }
+    .feature-icon { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 18px; border-radius: 12px; background: var(--soft); color: var(--ac); font-size: 18px; font-weight: 750; }
+    .feature h3 { margin: 0 0 7px; font-size: 16px; letter-spacing: -.03em; }
+    .feature p { margin: 0; color: var(--sub); font-size: 13px; }
+    .compare { overflow: hidden; border: 1px solid var(--ln); border-radius: 18px; background: var(--card); }
+    .compare-head, .compare-row { display: grid; grid-template-columns: 1.05fr 1fr 1fr; }
+    .compare-head { background: var(--soft); }
+    .compare-head > div { padding: 17px 20px; font-size: 13px; font-weight: 750; }
+    .compare-head > div:first-child { color: var(--sub); }
+    .compare-row > div { padding: 17px 20px; border-top: 1px solid var(--ln); font-size: 13px; }
+    .compare-row .label { color: var(--sub); font-weight: 650; }
+    .compare-row strong { display: block; margin-bottom: 3px; font-size: 13px; }
+    .compare-row span { color: var(--sub); }
+    .platform { display: inline-flex; align-items: center; gap: 7px; }
+    .platform::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); }
+    .notice { margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--ln); border-radius: 12px; color: var(--sub); font-size: 12px; }
+    .install { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: stretch; }
+    .steps { display: grid; gap: 10px; }
+    .step { display: flex; align-items: flex-start; gap: 14px; padding: 17px 18px; border: 1px solid var(--ln); border-radius: 14px; background: var(--card); }
+    .step-no { flex: 0 0 28px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--soft); color: var(--ac); font-size: 12px; font-weight: 800; }
+    .step strong { display: block; margin: 1px 0 3px; font-size: 14px; }
+    .step p { margin: 0; color: var(--sub); font-size: 13px; }
+    .spec-card { padding: 22px; border: 1px solid var(--ln); border-radius: 16px; background: var(--card); }
+    .spec-card h3 { margin: 0 0 16px; font-size: 15px; }
+    .spec { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--ln); font-size: 13px; }
+    .spec span { color: var(--sub); }
+    .spec strong { text-align: right; }
+    .install-link { width: 100%; margin-top: 16px; padding-inline: 12px; }
+    footer { padding: 24px 0 42px; border-top: 1px solid var(--ln); color: var(--sub); font-size: 12px; }
+    footer .foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+    :focus-visible { outline: 3px solid color-mix(in srgb, var(--ac) 55%, transparent); outline-offset: 3px; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 620px); }
+      .topbar { height: 64px; }
+      .hero { margin: 14px 0 66px; border-radius: 22px; }
+      section { margin-bottom: 66px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .install { grid-template-columns: 1fr; }
+      .spec-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+      .spec-card h3, .install-link { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { min-height: auto; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; }
+      .compare-head, .compare-row { grid-template-columns: .78fr 1fr 1fr; }
+      .compare-head > div, .compare-row > div { padding: 13px 9px; font-size: 11px; overflow-wrap: anywhere; }
+      .compare-head > div { font-size: 11px; }
+      .compare-row strong { font-size: 11px; }
+      .compare-row span { font-size: 11px; }
+      .spec-card { grid-template-columns: 1fr; }
+      .spec-card h3, .install-link { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="./" aria-label="Local AI Studio 홈">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>Local AI Studio</span>
+    </a>
+    <a class="top-link" href="agent.html">웹 체험판 열기 <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Your AI workspace</p>
+      <h1 id="hero-title">나만의 기기에서 시작하는<br>AI 작업 공간</h1>
+      <p class="hero-copy">Local AI Studio는 로컬 AI 모델을 내려받아 채팅하고, 이미지와 파일을 다루는 도구입니다. 브라우저에서 바로 체험하거나 Windows 데스크톱 앱으로 사용할 수 있습니다.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">
+          Windows용 다운로드 <span class="arrow" aria-hidden="true">↓</span>
+        </a>
+        <a class="btn secondary" href="agent.html">웹에서 체험하기 <span class="arrow" aria-hidden="true">↗</span></a>
+      </div>
+      <p class="hero-note">Windows 10/11 · 64비트 · ZIP 포터블 앱</p>
+    </section>
+
+    <section aria-labelledby="features-title">
+      <div class="section-head">
+        <p class="kicker">WHAT YOU CAN DO</p>
+        <h2 id="features-title">채팅부터 이미지 작업까지</h2>
+        <p class="section-desc">필요한 모델을 직접 선택하고, 하나의 작업 공간에서 여러 AI 기능을 사용해 보세요.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">✳</div>
+          <h3>로컬 모델 채팅</h3>
+          <p>모델을 직접 내려받아 실행하고, 대화 기록을 이어서 관리할 수 있습니다.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▧</div>
+          <h3>이미지 생성과 처리</h3>
+          <p>이미지 생성, 배경 제거, 업스케일 등 이미지 관련 작업을 지원합니다.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">⌘</div>
+          <h3>에이전트 도구</h3>
+          <p>파일 읽기와 문서 검색, 메모리, 스킬 등 도구를 연결해 작업을 진행합니다.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▤</div>
+          <h3>파일과 아티팩트</h3>
+          <p>이미지·텍스트·PDF를 첨부하고, 코드와 HTML 결과를 미리보기 패널에서 확인합니다.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">◎</div>
+          <h3>모델 관리</h3>
+          <p>모델을 검색하고 내려받거나 삭제하며, 기기 사양에 맞는 모델을 살펴볼 수 있습니다.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">◐</div>
+          <h3>내 작업 방식에 맞게</h3>
+          <p>설정과 메모리, 라이브러리로 대화와 생성 결과를 정리하고 다크·라이트 화면을 선택합니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="versions-title">
+      <div class="section-head">
+        <p class="kicker">WEB & DESKTOP</p>
+        <h2 id="versions-title">웹 체험판과 데스크톱 버전</h2>
+        <p class="section-desc">두 버전은 목적과 구현 범위가 다릅니다. 아래 내용은 각 버전의 현재 구현 기준입니다.</p>
+      </div>
+      <div class="compare" role="table" aria-label="웹 체험판과 데스크톱 버전 비교">
+        <div class="compare-head" role="row">
+          <div role="columnheader">구분</div>
+          <div role="columnheader"><span class="platform">웹 체험판</span></div>
+          <div role="columnheader"><span class="platform">Windows 앱</span></div>
+        </div>
+        <div class="compare-row" role="row">
+          <div class="label" role="rowheader">실행 환경</div>
+          <div role="cell"><strong>브라우저</strong><span>설치 없이 접속</span></div>
+          <div role="cell"><strong>Windows 10/11</strong><span>64비트 포터블 앱</span></div>
+        </div>
+        <div class="compare-row" role="row">
+          <div class="label" role="rowheader">AI 채팅</div>
+          <div role="cell"><strong>로컬·클라우드 모델</strong><span>연결한 AI API 사용 가능</span></div>
+          <div role="cell"><strong>로컬 GGUF 모델</strong><span>llama.cpp 기반 추론</span></div>
+        </div>
+        <div class="compare-row" role="row">
+          <div class="label" role="rowheader">에이전트</div>
+          <div role="cell"><strong>도구와 커넥터</strong><span>메모리·스킬·웹 검색 등</span></div>
+          <div role="cell"><strong>승인 기반 파일 작업</strong><span>작업공간 파일 읽기·수정 등</span></div>
+        </div>
+        <div class="compare-row" role="row">
+          <div class="label" role="rowheader">이미지·비전</div>
+          <div role="cell"><strong>생성·처리·이해</strong><span>이미지 생성, 배경 제거, 업스케일, 이미지·영상 프레임 이해</span></div>
+          <div role="cell"><strong>이미지 생성</strong><span>화면 영역 캡처와 이미지 입력 지원</span></div>
+        </div>
+        <div class="compare-row" role="row">
+          <div class="label" role="rowheader">데이터·도구</div>
+          <div role="cell"><strong>브라우저 저장소</strong><span>연결한 커넥터에 따라 외부 전송 발생</span></div>
+          <div role="cell"><strong>앱 폴더 내부 저장</strong><span>실제 연결 기능은 아직 제한적</span></div>
+        </div>
+      </div>
+      <p class="notice">웹 체험판에서 클라우드 AI API나 웹 검색·날씨 같은 커넥터를 연결하면 해당 요청에 필요한 대화 내용 또는 검색어·지역 정보가 외부 서비스로 전송됩니다. 로컬 모델을 사용하는 경우와 데이터 흐름이 다르므로, 커넥터의 데이터 전송 안내를 확인해 주세요. 데스크톱 앱의 커넥터 화면은 현재 목록·설명 중심이며 실제 연결과 도구 실행은 아직 지원하지 않습니다.</p>
+    </section>
+
+    <section aria-labelledby="install-title">
+      <div class="section-head">
+        <p class="kicker">GET STARTED</p>
+        <h2 id="install-title">다운로드하고 바로 실행하기</h2>
+        <p class="section-desc">별도 설치 과정 없이 ZIP 압축을 풀어 실행하는 포터블 방식입니다.</p>
+      </div>
+      <div class="install">
+        <div class="steps">
+          <div class="step">
+            <span class="step-no">1</span>
+            <div><strong>Windows용 ZIP 다운로드</strong><p>아래 다운로드 버튼에서 배포 파일을 받습니다.</p></div>
+          </div>
+          <div class="step">
+            <span class="step-no">2</span>
+            <div><strong>원하는 폴더에 압축 풀기</strong><p>ZIP 파일의 압축을 풀어 앱 폴더를 준비합니다.</p></div>
+          </div>
+          <div class="step">
+            <span class="step-no">3</span>
+            <div><strong>Local AI Studio.exe 실행</strong><p>앱을 실행한 뒤 모델 관리에서 사용할 모델을 별도로 다운로드합니다.</p></div>
+          </div>
+        </div>
+        <aside class="spec-card" aria-label="다운로드 정보">
+          <h3>다운로드 정보</h3>
+          <div class="spec"><span>운영체제</span><strong>Windows 10/11</strong></div>
+          <div class="spec"><span>아키텍처</span><strong>64비트 x64</strong></div>
+          <div class="spec"><span>파일 크기</span><strong>약 330MB</strong></div>
+          <div class="spec"><span>모델 파일</span><strong>별도 다운로드</strong></div>
+          <a class="btn install-link" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">Windows용 다운로드 <span class="arrow" aria-hidden="true">↓</span></a>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>✳ Local AI Studio</span>
+      <span>웹 체험판과 Windows 데스크톱 앱은 별도로 개발·배포됩니다.</span>
+    </div>
+  </footer>
+</body>
+</html>
