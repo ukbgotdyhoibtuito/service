@@ -199,7 +199,7 @@ $('#mml').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;c
 if(!h.ok&&!m.cpu)return alert('WebGPU를 사용할 수 없어 실행할 수 없습니다.');
 if(fit(m)!=='ok'&&!confirm('이 컴퓨터에서는 실행이 어려울 수 있습니다. 계속할까요?'))return;st.kind=m.kind;load(m)};
 $('#gs').onclick=settings;
-$('#ag').onclick=()=>{location.href='./'};
+$('#ag').onclick=()=>{location.href='agent.html'};
 }
 function settings(){ // 설정 화면
 app.innerHTML=`<div class="top"><button class="btn ghost" id="bk">← 모델 체험</button><h2>설정</h2></div><div class="card" id="pmh"></div>`;
