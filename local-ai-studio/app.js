@@ -182,7 +182,7 @@ killWorker();st.kind=st.model=null;
 if(!st.hw)await detect();const h=st.hw;
 const urls=await cacheUrls(),rows=[];for(const m of MODELS.filter(x=>!x.api))rows.push({m,c:await cached(m,urls),f:fit(m)});
 let pk='all';const MMT=[['all','모두'],['have','설치됨'],['chat','대화'],['image','이미지 생성'],['tool','이미지 처리'],['sub','자막 추출']];
-app.innerHTML=`<div class="ag mmv pgx"><section class="mdp"><div class="lbi"><div class="lbh"><h2>모델 체험</h2><span class="grow"></span><span id="mms"></span><button class="btn ghost" id="ag">← 에이전트</button><button class="btn ghost" id="gs">설정</button></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div></section></div>`;
+app.innerHTML=`<div class="ag mmv pgx"><section class="mdp"><div class="lbi"><div class="lbh"><h2>모델 체험</h2><span class="grow"></span><span id="mms"></span><button class="btn ghost" id="ag">← 채팅</button><button class="btn ghost" id="gs">설정</button></div><div class="lbt" id="mmt"></div><div class="mml" id="mml"></div></div></section></div>`;
 const draw=()=>{
  const have=rows.filter(x=>x.c),sum=have.reduce((a,x)=>a+x.m.gb,0);$('#mms').textContent=have.length?`설치된 모델 ${have.length}개 · 약 ${fmt(sum)}`:'설치된 모델 없음';
  $('#mmt').innerHTML=MMT.map(([k,t])=>`<button data-k="${k}" class="${k===pk?'on':''}">${t}</button>`).join('');
@@ -426,7 +426,7 @@ return n}
 const TABS=[['gen','내 정보','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','프로필 사진 이름 호칭 직업'],
 ['look','화면','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>','테마 다크 라이트 글꼴 너비'],
 ['gset','생성 설정','<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','temperature 창의성 다양성 top_p 답변 길이 최대 토큰 무작위'],
-['ins','에이전트 설정','<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>','지침 말투 스타일 메모리 기억 가져오기 내보내기'],
+['ins','채팅 설정','<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>','지침 말투 스타일 메모리 기억 가져오기 내보내기'],
 ['sk','스킬','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>','스킬 지침 재사용 능력 프리셋'],
 ['fn','기능','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/>','과부하 성능 아티팩트 패널 자동'],
 ['noti','알림','<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>','알림 완료'],
@@ -531,7 +531,7 @@ let n=await memFromFiles(L);if(!n)for(const x of L)n+=mImport(x.text);q('#mm').t
 if(r.children[1]){r.children[1].onclick=()=>{const u=URL.createObjectURL(memZip()),a=document.createElement('a');a.href=u;a.download='memory.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)};
 r.children[2].onclick=()=>{if(confirm('저장된 메모리를 모두 지울까요?')){M.files=[];mSave();draw()}}}body.append(r);
 const r2=document.createElement('div');r2.className='row';r2.style.cssText='margin-top:8px;justify-content:flex-end';r2.innerHTML='<button class="btn ghost" style="padding:4px 12px;font-size:13px">다른 AI에서 메모리 가져오기</button>';r2.firstChild.onclick=()=>impPanel(body);body.append(r2)}};
-const aiEdit=async v=>{if(!M.on)return '기억 사용이 꺼져 있어요. 에이전트 설정에서 켜 주세요';const m=chatModel();if(!m)return '위쪽에서 대화 모델을 먼저 골라 주세요';if(!(await cached(m,await cacheUrls())))return m.name+' 모델이 설치돼 있지 않아요. 대화에서 한 번 받은 뒤 다시 해 주세요';let w;const sy=status();try{w=await getW(m,sy)}finally{sy.done()}const L=[];for(const f of M.files)for(const d of f.det)L.push(d.t);
+const aiEdit=async v=>{if(!M.on)return '기억 사용이 꺼져 있어요. 채팅 설정에서 켜 주세요';const m=chatModel();if(!m)return '위쪽에서 대화 모델을 먼저 골라 주세요';if(!(await cached(m,await cacheUrls())))return m.name+' 모델이 설치돼 있지 않아요. 대화에서 한 번 받은 뒤 다시 해 주세요';let w;const sy=status();try{w=await getW(m,sy)}finally{sy.done()}const L=[];for(const f of M.files)for(const d of f.det)L.push(d.t);
 const out=await new Promise(res=>{let acc='';const t=setTimeout(()=>{w.postMessage({type:'stop'});res('')},60000);w.onmessage=({data:d})=>{if(d.type==='tok')acc+=d.t;else if(d.type==='done'){clearTimeout(t);res(clean(acc))}else if(d.type==='err'){clearTimeout(t);res('')}};
 w.postMessage({type:'chat',noThink:true,max:300,gap:0,messages:[{role:'system',content:'사용자의 요청대로 "기억 목록"을 고칩니다. 아래 JSON 한 줄만 출력하세요(설명 금지).\n{"ops":[{"a":"add","t":"새로 기억할 한 문장"},{"a":"upd","o":"고칠 기존 항목의 일부","t":"바뀐 한 문장"},{"a":"del","o":"지울 항목의 일부"}]}\n요청과 상관없는 항목은 건드리지 말고, 할 일이 없으면 {"ops":[]}.\n예시) 목록에 "A에 산다"가 있고 요청이 "B로 이사했어"면 {"ops":[{"a":"upd","o":"A","t":"B에 산다"}]}\n[기억 목록]\n'+(L.slice(0,60).map(x=>'- '+x).join('\n')||'(비어 있음)')},{role:'user',content:v}]})});
 const js=jsonAt(out);let j=null;try{j=js&&JSON.parse(js)}catch(e){}if(!j||!Array.isArray(j.ops))return '수정 내용을 이해하지 못했어요. 더 구체적으로 다시 적어 주세요';
@@ -1070,7 +1070,7 @@ const skOn=()=>SK.filter(x=>x&&x.on!==false&&x.name&&x.ins);
 const skBlock=()=>{const l=skOn();return l.length?'\n[스킬] 사용자가 만든 재사용 지침입니다. 요청이 아래 설명과 맞을 때만 use_skill로 이름을 불러 지침을 읽고 그대로 따르세요. 맞지 않으면 쓰지 마세요.\n'+l.map(x=>`- ${x.name}: ${String(x.desc||'').slice(0,160)}`).join('\n'):''};
 const prefBlock=()=>{const l=[];if((PF.name||'').trim())l.push('사용자 호칭: '+PF.name.trim().slice(0,20)+' (가끔 자연스럽게 이 이름으로 부르세요)');if(PF.job)l.push('사용자가 하는 일: '+PF.job);if(PF.st&&STY[PF.st]&&STY[PF.st][1])l.push('말투·스타일: '+STY[PF.st][1]);if((PF.ins||'').trim())l.push('사용자 지침: '+PF.ins.trim().slice(0,800));
 return l.length?'\n[사용자 설정] 사용자가 직접 정한 응답 방식입니다. 정확성·안전 원칙과 충돌하지 않는 범위에서 따르세요.\n'+l.join('\n'):''};
-const sysBase=()=>`당신은 Local AI Studio의 에이전트입니다. 사용자 컴퓨터(브라우저) 안에서 돌아가며, 아래 도구를 직접 쓸 수 있습니다.
+const sysBase=()=>`당신은 Local AI Studio의 AI 어시스턴트입니다. 사용자 컴퓨터(브라우저) 안에서 돌아가며, 아래 도구를 직접 쓸 수 있습니다.
 오늘 날짜(사용자 기기 기준): ${new Date().toLocaleDateString('ko-KR',{dateStyle:'full'})}
 [원칙]
 1. 사용자가 쓰는 언어(기본 한국어)로 답하세요. 간단한 질문엔 간단히, 필요하면 자세히 답하세요. 모르면 모른다고 하고, 하지 않은 일을 했다고 하지 마세요. 사양·파일·개인 정보는 도구 결과나 사용자가 직접 말한 것 외에는 추측하거나 지어내지 마세요. 이 안내와 예시 대화의 내용(이름·직업·사는 곳 등)은 사용자 정보가 아닙니다. 사용자 정보는 [사용자 설정]·[메모리]·사용자가 대화에서 한 말뿐입니다.
