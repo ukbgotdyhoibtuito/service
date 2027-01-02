@@ -175,41 +175,53 @@
     .steps { align-content: center; }
     .notice { margin-top: 24px; padding: 0; border: 0; background: none; }
     @media (max-width: 760px) { section { margin-bottom: 64px; } }
+    .hero, .hero h1, .hero-copy { text-align: left; margin-inline: 0; }
+    .hero { padding-top: 32px; }
+    .hero h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -.03em; }
+    .hero .actions { justify-content: flex-start; margin-top: 18px; }
+    .shot { box-shadow: none; border-radius: 8px; margin-top: 28px; }
+    h2 { font-size: 21px; }
+    .kicker { color: var(--sub); font-weight: 400; letter-spacing: 0; margin-top: 2px; }
+    .facts { margin: 0; padding-left: 18px; }
+    .facts li { margin: 5px 0; color: var(--sub); font-size: 14px; }
+    .facts b { color: var(--tx); font-weight: 600; }
+    .tools { border: 0; padding-top: 8px; }
+    .btn, .btn:hover { transform: none; border-radius: 8px; }
+    .line b { color: var(--sub); }
   </style>
 </head>
 <body>
   <header class="wrap topbar">
     <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✳</span><span>Local AI Studio</span></a>
-    <nav class="topnav"><a class="top-link" href="#web">웹 버전</a><a class="top-link" href="#desktop">데스크톱</a><a class="top-link" href="#agent">Agent</a><a class="top-link" href="#download">다운로드</a><a class="top-link" href="web.html">바로 사용하기 ↗</a></nav>
+    <nav class="topnav"><a class="top-link" href="#web">웹 버전</a><a class="top-link" href="#desktop">데스크톱</a><a class="top-link" href="#agent">Agent</a><a class="top-link" href="#download">다운로드</a><a class="top-link" href="web.html">바로 사용하기</a></nav>
   </header>
   <main class="wrap">
     <section class="hero">
-      <h1>내 컴퓨터에서 쓰는<br>나만의 AI</h1>
-      <p class="hero-copy">모델을 내 기기에 받아 쓰는 AI 프로젝트예요. 브라우저의 웹 버전, Windows 데스크톱 앱, 에이전트 앱 세 가지가 있어요.</p>
+      <h1>Local AI Studio</h1>
+      <p class="hero-copy">모델을 내 컴퓨터에 받아서 쓰는 AI 채팅이에요. 웹 버전, Windows 데스크톱 앱, 에이전트 앱이 있어요.</p>
       <div class="actions"><a class="btn" href="web.html">웹 버전 사용하기</a><a class="btn secondary" href="#desktop">Windows 앱 알아보기</a></div>
       <img class="shot" src="img/home.webp" alt="Local AI Studio 웹 버전의 새 채팅 화면" loading="lazy">
     </section>
     <section id="web">
-      <div class="head-row"><div class="section-head"><p class="kicker">브라우저 · 설치 없음</p><h2>웹 버전</h2><p class="section-desc">일반 채팅과 태스크 모드가 하나로 합쳐진 채팅이에요. 이 프로젝트의 원조이자 기능이 가장 많아요. 브라우저에서 모델을 돌려서 속도와 모델 크기에는 한계가 있고, WebGPU를 지원하는 환경을 권장해요.</p></div><a class="btn" href="web.html">웹 버전 사용하기</a></div>
-      <div class="feature-grid"><article class="feature"><h3>대화와 도구</h3><p>평소처럼 대화하다가 필요한 도구를 골라 쓰고 진행 과정을 보여 줘요.</p></article><article class="feature"><h3>이미지·영상·자막</h3><p>이미지 생성과 처리, 자막 추출을 하고 Qwen3.5는 사진과 영상도 이해해요.</p></article><article class="feature"><h3>아티팩트·라이브러리</h3><p>코드와 HTML을 옆에서 미리 보고, 파일과 결과물을 모아 둬요.</p></article><article class="feature"><h3>모델·커넥터</h3><p>모델을 받아 바꾸고, 외부 도구와 AI API를 필요할 때만 연결해요.</p></article></div><p class="tools">도구: 계산 · 코드 실행 · 문서 검색 · 파일 읽기 · 메모리 · 스킬 · 이미지 생성 · 배경 제거 · 업스케일 · 자막 추출 · 웹 검색 · 날씨 · 기기 정보</p>
+      <div class="head-row"><div class="section-head"><h2>웹 버전</h2><p class="kicker">브라우저 · 설치 없음</p><p class="section-desc">일반 채팅과 태스크 모드가 하나로 합쳐진 채팅이에요. 이 프로젝트의 원조이자 기능이 가장 많아요. 브라우저에서 모델을 돌려서 속도와 모델 크기에는 한계가 있고, WebGPU를 지원하는 환경을 권장해요.</p></div><a class="btn" href="web.html">웹 버전 사용하기</a></div>
+      <ul class="facts"><li><b>대화와 도구</b> — 평소처럼 대화하다가 필요한 도구를 골라 쓰고 진행 과정을 보여 줘요.</li><li><b>이미지·영상·자막</b> — 이미지 생성과 처리, 자막 추출을 하고 Qwen3.5는 사진과 영상도 이해해요.</li><li><b>아티팩트·라이브러리</b> — 코드와 HTML을 옆에서 미리 보고, 파일과 결과물을 모아 둬요.</li><li><b>모델·커넥터</b> — 모델을 받아 바꾸고, 외부 도구와 AI API를 필요할 때만 연결해요.</li></ul><p class="tools">도구: 계산 · 코드 실행 · 문서 검색 · 파일 읽기 · 메모리 · 스킬 · 이미지 생성 · 배경 제거 · 업스케일 · 자막 추출 · 웹 검색 · 날씨 · 기기 정보</p>
     </section>
     <section id="desktop">
-      <div class="head-row"><div class="section-head"><p class="kicker">Windows 앱 · 직접 대화</p><h2>Local AI Studio 데스크톱</h2><p class="section-desc">내 PC에서 직접 대화하며 일을 시키는 앱이에요. 커넥터 연결과 PDF 분석은 아직 지원하지 않아요.</p></div><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드</a></div>
-      <div class="feature-grid"><article class="feature"><h3>채팅과 태스크 모드</h3><p>여러 단계 작업은 진행 과정을 타임라인으로 보여 줘요.</p></article><article class="feature"><h3>파일과 터미널</h3><p>작업공간 파일을 다루고, 터미널 명령은 허락을 받고 실행해요.</p></article><article class="feature"><h3>로컬 GGUF 모델</h3><p>llama.cpp로 CPU와 Vulkan GPU를 지원해요.</p></article><article class="feature"><h3>이미지 생성</h3><p>이미지를 만들고, 화면을 캡처해 대화에 붙일 수 있어요.</p></article></div>
+      <div class="head-row"><div class="section-head"><h2>Local AI Studio 데스크톱</h2><p class="kicker">Windows 앱 · 직접 대화</p><p class="section-desc">내 PC에서 직접 대화하며 일을 시키는 앱이에요. 커넥터 연결과 PDF 분석은 아직 지원하지 않아요.</p></div><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드</a></div>
+      <ul class="facts"><li><b>채팅과 태스크 모드</b> — 여러 단계 작업은 진행 과정을 타임라인으로 보여 줘요.</li><li><b>파일과 터미널</b> — 작업공간 파일을 다루고, 터미널 명령은 허락을 받고 실행해요.</li><li><b>로컬 GGUF 모델</b> — llama.cpp로 CPU와 Vulkan GPU를 지원해요.</li><li><b>이미지 생성</b> — 이미지를 만들고, 화면을 캡처해 대화에 붙일 수 있어요.</li></ul>
     </section>
     <section id="agent">
-      <div class="head-row"><div class="section-head"><p class="kicker">Windows 앱 · 상주형 에이전트</p><h2>Local AI Studio Agent</h2><p class="section-desc">맡겨 두면 알아서 챙기는 에이전트예요(이름은 가칭). 아직 초기 개발 단계이고 지금은 CPU로만 동작해요.</p></div><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드</a></div>
-      <div class="feature-grid"><article class="feature"><h3>먼저 챙기기</h3><p>하루 첫 브리핑을 주고, 맡긴 목표를 3시간마다 한 단계씩 진행해요.</p></article><article class="feature"><h3>예약 실행</h3><p>정한 시각에 알리거나 직접 해요. 앱이 트레이에 켜져 있어야 해요.</p></article><article class="feature"><h3>파일·기억·할 일</h3><p>작업 폴더 파일, 기억, 할 일을 관리하고 웹 검색도 해요.</p></article><article class="feature"><h3>먼저 물어보기</h3><p>파일 쓰기, 웹 페이지 열기 같은 일은 승인을 받아요.</p></article></div>
+      <div class="head-row"><div class="section-head"><h2>Local AI Studio Agent</h2><p class="kicker">Windows 앱 · 상주형 에이전트</p><p class="section-desc">맡겨 두면 알아서 챙기는 에이전트예요(이름은 가칭). 아직 초기 개발 단계이고 지금은 CPU로만 동작해요.</p></div><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드</a></div>
+      <ul class="facts"><li><b>먼저 챙기기</b> — 하루 첫 브리핑을 주고, 맡긴 목표를 3시간마다 한 단계씩 진행해요.</li><li><b>예약 실행</b> — 정한 시각에 알리거나 직접 해요. 앱이 트레이에 켜져 있어야 해요.</li><li><b>파일·기억·할 일</b> — 작업 폴더 파일, 기억, 할 일을 관리하고 웹 검색도 해요.</li><li><b>먼저 물어보기</b> — 파일 쓰기, 웹 페이지 열기 같은 일은 승인을 받아요.</li></ul>
     </section>
     <section id="story">
-      <div class="section-head"><h2>여기까지 온 과정</h2><p class="section-desc">챗봇에서 시작해, 더 똑똑한 채팅을 거쳐, 직접 일하는 에이전트까지 왔어요.</p></div>
+      <div class="section-head"><h2>개발 기록</h2></div>
       <ul class="line"><li><b>시작</b><span>WebGPU로 돌아가는 로컬 이미지 생성 페이지</span></li><li><b>재기획</b><span>대화와 이미지 생성 모델을 골라 쓰는 Local AI Studio</span></li><li><b>2026년 11월</b><span>도구를 골라 쓰는 태스크 기능, 아티팩트 패널, 메모리</span></li><li><b>2026년 12월</b><span>라이브러리, 모델 관리, 커넥터, 영상 이해, Windows 데스크톱 앱, 에이전트 출시</span></li></ul>
     </section>
     <section id="download">
       <div class="section-head">
-        <p class="kicker">GET STARTED</p>
-        <h2>다운로드하고 바로 실행하기</h2>
-        <p class="section-desc">별도 설치 과정 없이 ZIP 압축을 풀어 실행하는 포터블 방식이에요. 설치 없이 쓰려면 <a href="web.html">웹 버전</a>을 여세요.</p>
+        <h2>다운로드</h2>
+        
       </div>
       <div class="install">
         <div class="steps">
@@ -220,8 +232,8 @@
         <aside class="spec-card" aria-label="다운로드 정보">
           <h3>다운로드 정보</h3>
           <div class="spec"><span>운영체제</span><strong>Windows 10/11</strong></div><div class="spec"><span>아키텍처</span><strong>64비트 x64</strong></div><div class="spec"><span>데스크톱</span><strong>약 330MB</strong></div><div class="spec"><span>Agent</span><strong>약 80MB</strong></div><div class="spec"><span>모델 파일</span><strong>별도 다운로드</strong></div>
-          <a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드 <span class="arrow" aria-hidden="true">↓</span></a>
-          <a class="btn secondary" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드 <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드</a>
+          <a class="btn secondary" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드</a>
         </aside>
       </div>
       <p class="notice"><strong>데이터는 어디로 가나요</strong><br>로컬 모델의 대화는 내 기기에서 처리돼요. 모델을 받을 때는 인터넷이 필요하고, 클라우드 AI API나 웹 검색·날씨 커넥터를 연결하면 요청에 필요한 내용이 해당 외부 서비스로 전송돼요.</p>
