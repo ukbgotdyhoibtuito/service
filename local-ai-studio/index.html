@@ -20,66 +20,198 @@
   <meta name="twitter:image" content="https://dutkyobot.r-e.kr/service/og/local-ai-studio.png?v=20261223">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23fff'/%3E%3Ctext x='50' y='76' font-size='80' text-anchor='middle' fill='%232f5bea'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
   <style>
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-:root{color-scheme:light dark;--bg:#f5f6f8;--card:#fff;--tx:#1a1d23;--sub:#6b7280;--ln:#e3e5ea;--ac:#2f5bea}
-@media(prefers-color-scheme:dark){:root{--bg:#121316;--card:#1a1c20;--tx:#e8e9ec;--sub:#9096a0;--ln:#2a2d33;--ac:#6b8cff}}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Noto Sans KR",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(960px,100% - 32px);margin:0 auto}
-nav{display:flex;align-items:center;gap:18px;height:64px}nav b{margin-right:auto;font-size:16px}nav b i,.mark{color:var(--ac);font-style:normal}nav a{color:var(--sub);font-size:13px}nav a:hover{color:var(--tx)}
-header{text-align:center;padding:56px 0 8px}
-h1{margin:0 0 14px;font-size:clamp(30px,6vw,52px);line-height:1.2;letter-spacing:-.04em}
-h2{margin:0 0 8px;font-size:clamp(22px,4vw,30px);line-height:1.3;letter-spacing:-.03em}
-h3{margin:0 0 4px;font-size:15px}
-.lead{max-width:620px;margin:0 auto;color:var(--sub);font-size:16px}
-.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 36px}
-.btn{padding:11px 20px;border:1px solid var(--ac);border-radius:10px;background:var(--ac);color:#fff;font-weight:650;font-size:14px}
-.btn.alt{background:var(--card);border-color:var(--ln);color:var(--tx)}
-figure{margin:0}img{display:block;width:100%;height:auto;border:1px solid var(--ln);border-radius:14px;box-shadow:0 18px 50px #0000001a}
-figcaption{margin-top:8px;color:var(--sub);font-size:13px;text-align:center}
-section{padding-top:88px;scroll-margin-top:0}section>p{margin:0 0 22px;color:var(--sub);max-width:640px}
-.grid{display:grid;gap:10px;grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:repeat(2,1fr)}
-.card{padding:18px;border:1px solid var(--ln);border-radius:12px;background:var(--card)}.card p{margin:0;color:var(--sub);font-size:13px}
-.flow{counter-reset:n}.flow .card::before{counter-increment:n;content:counter(n);display:block;color:var(--ac);font-weight:700;margin-bottom:8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.chips span{padding:5px 12px;border:1px solid var(--ln);border-radius:99px;background:var(--card);font-size:13px}
-.line{margin:0;padding:0;list-style:none}.line li{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}.line b{color:var(--ac);font-size:13px}
-.get{margin-top:88px;padding:36px 20px;text-align:center;border:1px solid var(--ln);border-radius:16px;background:var(--card)}.get p{color:var(--sub);margin:0}.get .actions{margin:20px 0 0}
-footer{margin-top:40px;padding:22px 0 34px;border-top:1px solid var(--ln);color:var(--sub);font-size:12px;text-align:center}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}nav a:not(:last-child){display:none}header{padding-top:32px}section,.get{margin-top:0}section{padding-top:64px}.get{margin-top:64px}}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.line li{grid-template-columns:1fr;gap:2px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.product{padding:26px;border:1px solid var(--ln);border-radius:18px;background:var(--card)}.product>p{margin:0 0 18px;color:var(--sub)}.product .card{background:var(--bg)}.product .chips span{background:var(--bg)}.product .actions{justify-content:flex-start;margin:20px 0 0}.tag{display:inline-block;margin-bottom:8px;color:var(--ac);font-size:12px;font-weight:700}section+section .product{margin-top:-56px}
-@media(max-width:760px){.product{padding:18px}section+section .product{margin-top:-40px}}
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+    :root {
+      color-scheme: light;
+      --bg: #f5f6f8;
+      --card: #fff;
+      --tx: #1a1d23;
+      --sub: #6b7280;
+      --ln: #e3e5ea;
+      --ac: #2f5bea;
+      --sf: color-mix(in srgb, var(--tx) 5%, var(--bg));
+      --shadow: 0 12px 32px rgba(20, 24, 35, .055);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #121316;
+        --card: #1a1c20;
+        --tx: #e8e9ec;
+        --sub: #9096a0;
+        --ln: #2a2d33;
+        --ac: #4d6ff0;
+        --sf: color-mix(in srgb, var(--tx) 6%, var(--bg));
+        --shadow: 0 12px 32px rgba(0, 0, 0, .2);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font: 15px/1.55 "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;
+      letter-spacing: -.01em;
+    }
+    a { color: inherit; }
+    .wrap { width: min(880px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 700; font-size: 16px; letter-spacing: -.035em; }
+    .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #fff; background: var(--ac); font-size: 21px; line-height: 1; }
+    .top-link { color: var(--sub); text-decoration: none; font-size: 13px; transition: color .15s ease; }
+    .top-link:hover { color: var(--tx); }
+    .hero { position: relative; overflow: hidden; margin: 14px 0 64px; padding: clamp(32px, 6vw, 58px); border: 1px solid var(--ln); border-radius: 16px; background: var(--card); }
+    .hero::before { content: ""; position: absolute; width: 300px; height: 300px; right: -150px; top: -175px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ac) 10%, transparent), transparent 70%); pointer-events: none; }
+    .hero > * { position: relative; }
+    .eyebrow, .kicker { margin: 0; color: var(--ac); font-size: 12px; font-weight: 700; letter-spacing: .055em; }
+    h1 { max-width: 660px; margin: 16px 0 12px; font-size: clamp(32px, 5.4vw, 52px); line-height: 1.13; letter-spacing: -.055em; font-weight: 750; }
+    .hero-copy { max-width: 600px; margin: 0; color: var(--sub); font-size: 16px; line-height: 1.7; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 26px; }
+    .btn { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 16px; border: 1px solid var(--ac); border-radius: 10px; background: var(--ac); color: #fff; font-size: 13px; font-weight: 650; text-decoration: none; transition: filter .15s ease, transform .15s ease; }
+    .btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .btn.secondary { border-color: var(--ln); background: var(--sf); color: var(--tx); }
+    .btn .arrow { font-size: 16px; line-height: 1; }
+    .hero-note { margin: 12px 0 0; color: var(--sub); font-size: 12px; }
+    section { margin: 0 0 64px; }
+    .section-head { max-width: 620px; margin-bottom: 20px; }
+    h2 { margin: 0; font-size: clamp(22px, 3.6vw, 29px); line-height: 1.3; letter-spacing: -.04em; font-weight: 700; }
+    .section-desc { margin: 8px 0 0; color: var(--sub); font-size: 14px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .feature { min-height: 156px; padding: 18px; border: 1px solid var(--ln); border-radius: 12px; background: var(--card); transition: border-color .15s ease, transform .15s ease; }
+    .feature:hover { border-color: color-mix(in srgb, var(--ac) 38%, var(--ln)); transform: translateY(-2px); }
+    .feature-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border: 1px solid var(--ln); border-radius: 10px; background: var(--sf); color: var(--ac); font-size: 17px; font-weight: 700; }
+    .feature h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: -.02em; font-weight: 700; }
+    .feature p { margin: 0; color: var(--sub); font-size: 12px; line-height: 1.65; }
+    .compare { overflow: hidden; border: 1px solid var(--ln); border-radius: 12px; background: var(--card); }
+    .compare-head, .compare-row { display: grid; grid-template-columns: 1.05fr 1fr 1fr; }
+    .compare-head { background: var(--sf); }
+    .compare-head > div { padding: 13px 16px; font-size: 12px; font-weight: 700; }
+    .compare-head > div:first-child { color: var(--sub); }
+    .compare-row > div { padding: 13px 16px; border-top: 1px solid var(--ln); font-size: 12px; }
+    .compare-row .label { color: var(--sub); font-weight: 600; }
+    .compare-row strong { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 650; }
+    .compare-row span { color: var(--sub); line-height: 1.55; }
+    .platform { display: inline-flex; align-items: center; gap: 7px; }
+    .platform::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ac); }
+    .notice { margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--ln); border-radius: 10px; background: var(--sf); color: var(--sub); font-size: 12px; line-height: 1.65; }
+    .install { display: grid; grid-template-columns: 1fr 260px; gap: 16px; align-items: stretch; }
+    .steps { display: grid; gap: 8px; }
+    .step { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--ln); border-radius: 12px; background: var(--card); }
+    .step-no { flex: 0 0 26px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--sf); color: var(--ac); font-size: 12px; font-weight: 750; }
+    .step strong { display: block; margin: 1px 0 3px; font-size: 13px; font-weight: 650; }
+    .step p { margin: 0; color: var(--sub); font-size: 12px; line-height: 1.6; }
+    .spec-card { padding: 18px; border: 1px solid var(--ln); border-radius: 12px; background: var(--card); }
+    .spec-card h3 { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
+    .spec { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--ln); font-size: 12px; }
+    .spec span { color: var(--sub); }
+    .spec strong { text-align: right; font-weight: 650; }
+    .install-link { width: 100%; margin-top: 14px; padding-inline: 10px; }
+    footer { padding: 20px 0 34px; border-top: 1px solid var(--ln); color: var(--sub); font-size: 12px; }
+    footer .foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+    :focus-visible { outline: 2px solid color-mix(in srgb, var(--ac) 65%, transparent); outline-offset: 3px; }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 28px, 620px); }
+      .topbar { height: 60px; }
+      .hero { margin: 10px 0 52px; padding: clamp(26px, 6vw, 38px); }
+      section { margin-bottom: 52px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .install { grid-template-columns: 1fr; }
+      .spec-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+      .spec-card h3, .install-link { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { min-height: auto; }
+      .actions { flex-direction: column; }
+      .btn { width: 100%; }
+      .compare-head, .compare-row { grid-template-columns: .72fr 1fr 1fr; }
+      .compare-head > div, .compare-row > div { padding: 11px 8px; font-size: 10px; overflow-wrap: anywhere; }
+      .compare-head > div, .compare-row strong, .compare-row span { font-size: 10px; }
+      .spec-card { grid-template-columns: 1fr; }
+      .spec-card h3, .install-link { grid-column: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+    body { word-break: keep-all; overflow-wrap: anywhere; }
+    .hero { text-align: center; }
+    .hero h1, .hero-copy { margin-inline: auto; }
+    .hero .actions { justify-content: center; }
+    .shot { display: block; width: 100%; height: auto; margin-top: 34px; border: 1px solid var(--ln); border-radius: 12px; box-shadow: var(--shadow); }
+    .topnav { display: flex; gap: 18px; }
+    section { scroll-margin-top: 24px; }
+    .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .head-row .section-head { margin: 0; }
+    .head-row .btn { flex: 0 0 auto; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feature { min-height: 0; display: grid; grid-template-columns: 34px 1fr; column-gap: 14px; align-content: start; }
+    .feature-icon { grid-row: span 2; margin: 0; }
+    .feature p { font-size: 13px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .chips span { padding: 4px 11px; border: 1px solid var(--ln); border-radius: 99px; background: var(--card); color: var(--sub); font-size: 12px; }
+    .line { margin: 0; padding: 0 0 0 20px; list-style: none; border-left: 1px solid var(--ln); }
+    .line li { position: relative; padding: 0 0 18px; }
+    .line li:last-child { padding-bottom: 0; }
+    .line li::before { content: ""; position: absolute; left: -24px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--ac); }
+    .line b { display: block; color: var(--ac); font-size: 12px; }
+    .spec-card .btn { width: 100%; margin-top: 8px; }
+    .spec-card .btn:first-of-type { margin-top: 14px; }
+    @media (max-width: 760px) { .topnav a:not(:last-child) { display: none; } .spec-card .btn { grid-column: 1 / -1; } }
+    @media (max-width: 620px) { .head-row { flex-direction: column; align-items: stretch; } .feature-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-<nav class="wrap"><b><i>✳</i> Local AI Studio</b><a href="#web">웹 버전</a><a href="#desktop">데스크톱</a><a href="#agent">Agent</a><a href="#story">이야기</a><a href="web.html">바로 사용하기 →</a></nav>
-<main class="wrap">
-<header>
-<h1>내 컴퓨터에서 쓰는<br>나만의 AI</h1>
-<p class="lead">모델을 내 기기에 받아 쓰는 AI 프로젝트예요. 브라우저의 웹 버전, Windows 데스크톱 앱, 에이전트 앱 세 가지가 있어요.</p>
-<div class="actions"><a class="btn" href="web.html">웹 버전 사용하기</a><a class="btn alt" href="#desktop">Windows 앱 알아보기</a></div>
-<figure><img src="img/home.webp" alt="Local AI Studio 웹 버전의 새 채팅 화면" loading="lazy"></figure>
-</header>
-<section id="web"><div class="product"><span class="tag">브라우저 · 설치 없음</span><h2>웹 버전</h2><p>일반 채팅과 태스크 모드가 하나로 합쳐진 채팅이에요. 이 프로젝트의 원조이자 기능이 가장 많아요. 브라우저에서 모델을 돌려서 속도와 모델 크기에는 한계가 있고, WebGPU를 지원하는 환경을 권장해요.</p><div class="grid"><article class="card"><h3>대화와 도구</h3><p>평소처럼 대화하다가 필요한 도구를 골라 쓰고 진행 과정을 보여 줘요.</p></article><article class="card"><h3>이미지·영상·자막</h3><p>이미지 생성과 처리, 자막 추출을 하고 Qwen3.5는 사진과 영상도 이해해요.</p></article><article class="card"><h3>아티팩트·라이브러리</h3><p>코드와 HTML을 옆에서 미리 보고, 파일과 결과물을 모아 둬요.</p></article><article class="card"><h3>모델·커넥터</h3><p>모델을 받아 바꾸고, 외부 도구와 AI API를 필요할 때만 연결해요.</p></article></div><div class="chips"><span>계산</span><span>코드 실행</span><span>문서 검색</span><span>파일 읽기</span><span>메모리</span><span>스킬</span><span>이미지 생성</span><span>배경 제거</span><span>업스케일</span><span>자막 추출</span><span>웹 검색</span><span>날씨</span><span>기기 정보</span></div><div class="actions"><a class="btn" href="web.html">웹 버전 사용하기</a></div></div></section>
-<section id="desktop"><div class="product"><span class="tag">Windows 앱 · 직접 대화</span><h2>Local AI Studio 데스크톱</h2><p>내 PC에서 직접 대화하며 일을 시키는 앱이에요. 커넥터 연결과 PDF 분석은 아직 지원하지 않아요.</p><div class="grid"><article class="card"><h3>채팅과 태스크 모드</h3><p>여러 단계 작업은 진행 과정을 타임라인으로 보여 줘요.</p></article><article class="card"><h3>파일과 터미널</h3><p>작업공간 파일을 다루고, 터미널 명령은 허락을 받고 실행해요.</p></article><article class="card"><h3>로컬 GGUF 모델</h3><p>llama.cpp로 CPU와 Vulkan GPU를 지원해요.</p></article><article class="card"><h3>이미지 생성</h3><p>이미지를 만들고, 화면을 캡처해 대화에 붙일 수 있어요.</p></article></div><div class="actions"><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드</a></div></div></section>
-<section id="agent"><div class="product"><span class="tag">Windows 앱 · 상주형 에이전트</span><h2>Local AI Studio Agent</h2><p>맡겨 두면 알아서 챙기는 에이전트예요(이름은 가칭). 아직 초기 개발 단계이고 지금은 CPU로만 동작해요.</p><div class="grid"><article class="card"><h3>먼저 챙기기</h3><p>하루 첫 브리핑을 주고, 맡긴 목표를 3시간마다 한 단계씩 진행해요.</p></article><article class="card"><h3>예약 실행</h3><p>정한 시각에 알리거나 직접 해요. 앱이 트레이에 켜져 있어야 해요.</p></article><article class="card"><h3>파일·기억·할 일</h3><p>작업 폴더 파일, 기억, 할 일을 관리하고 웹 검색도 해요.</p></article><article class="card"><h3>먼저 물어보기</h3><p>파일 쓰기, 웹 페이지 열기 같은 일은 승인을 받아요.</p></article></div><div class="actions"><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드</a></div></div></section>
-<section id="story">
-<h2>여기까지 온 과정</h2>
-<p>챗봇에서 시작해, 더 똑똑한 채팅을 거쳐, 직접 일하는 에이전트까지 왔어요.</p>
-<ul class="line"><li><b>시작</b><span>WebGPU로 돌아가는 로컬 이미지 생성 페이지</span></li><li><b>재기획</b><span>대화와 이미지 생성 모델을 골라 쓰는 Local AI Studio</span></li><li><b>2026년 11월</b><span>도구를 골라 쓰는 태스크 기능, 아티팩트 패널, 메모리</span></li><li><b>2026년 12월</b><span>라이브러리, 모델 관리, 커넥터, 영상 이해, Windows 데스크톱 앱, 에이전트 출시</span></li></ul>
-</section>
-<section>
-<h2>데이터는 어디로 가나요</h2>
-<p>로컬 모델의 대화는 내 기기에서 처리돼요. 모델을 받을 때는 인터넷이 필요하고, 클라우드 AI API나 웹 검색·날씨 커넥터를 연결하면 요청에 필요한 내용이 해당 외부 서비스로 전송돼요.</p>
-</section>
-<div class="get">
-<h2>써 보기</h2>
-<p>Windows 앱은 10/11 64비트용이에요. ZIP을 풀고 안의 실행 파일을 여세요. 데스크톱은 약 330MB, Agent는 약 80MB이고 모델은 따로 받아요.</p>
-<div class="actions"><a class="btn" href="web.html">웹에서 바로 사용</a><a class="btn alt" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드</a><a class="btn alt" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드</a></div>
-</div>
-</main>
-<footer class="wrap">✳ Local AI Studio · Dutkyobot</footer>
+  <header class="wrap topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✳</span><span>Local AI Studio</span></a>
+    <nav class="topnav"><a class="top-link" href="#web">웹 버전</a><a class="top-link" href="#desktop">데스크톱</a><a class="top-link" href="#agent">Agent</a><a class="top-link" href="#download">다운로드</a><a class="top-link" href="web.html">바로 사용하기 ↗</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <h1>내 컴퓨터에서 쓰는<br>나만의 AI</h1>
+      <p class="hero-copy">모델을 내 기기에 받아 쓰는 AI 프로젝트예요. 브라우저의 웹 버전, Windows 데스크톱 앱, 에이전트 앱 세 가지가 있어요.</p>
+      <div class="actions"><a class="btn" href="web.html">웹 버전 사용하기</a><a class="btn secondary" href="#desktop">Windows 앱 알아보기</a></div>
+      <img class="shot" src="img/home.webp" alt="Local AI Studio 웹 버전의 새 채팅 화면" loading="lazy">
+    </section>
+    <section id="web">
+      <div class="head-row"><div class="section-head"><p class="kicker">브라우저 · 설치 없음</p><h2>웹 버전</h2><p class="section-desc">일반 채팅과 태스크 모드가 하나로 합쳐진 채팅이에요. 이 프로젝트의 원조이자 기능이 가장 많아요. 브라우저에서 모델을 돌려서 속도와 모델 크기에는 한계가 있고, WebGPU를 지원하는 환경을 권장해요.</p></div><a class="btn" href="web.html">웹 버전 사용하기</a></div>
+      <div class="feature-grid"><article class="feature"><div class="feature-icon" aria-hidden="true">✳</div><h3>대화와 도구</h3><p>평소처럼 대화하다가 필요한 도구를 골라 쓰고 진행 과정을 보여 줘요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">▧</div><h3>이미지·영상·자막</h3><p>이미지 생성과 처리, 자막 추출을 하고 Qwen3.5는 사진과 영상도 이해해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">▤</div><h3>아티팩트·라이브러리</h3><p>코드와 HTML을 옆에서 미리 보고, 파일과 결과물을 모아 둬요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">◎</div><h3>모델·커넥터</h3><p>모델을 받아 바꾸고, 외부 도구와 AI API를 필요할 때만 연결해요.</p></article></div><div class="chips"><span>계산</span><span>코드 실행</span><span>문서 검색</span><span>파일 읽기</span><span>메모리</span><span>스킬</span><span>이미지 생성</span><span>배경 제거</span><span>업스케일</span><span>자막 추출</span><span>웹 검색</span><span>날씨</span><span>기기 정보</span></div>
+    </section>
+    <section id="desktop">
+      <div class="head-row"><div class="section-head"><p class="kicker">Windows 앱 · 직접 대화</p><h2>Local AI Studio 데스크톱</h2><p class="section-desc">내 PC에서 직접 대화하며 일을 시키는 앱이에요. 커넥터 연결과 PDF 분석은 아직 지원하지 않아요.</p></div><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드</a></div>
+      <div class="feature-grid"><article class="feature"><div class="feature-icon" aria-hidden="true">✳</div><h3>채팅과 태스크 모드</h3><p>여러 단계 작업은 진행 과정을 타임라인으로 보여 줘요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">⌘</div><h3>파일과 터미널</h3><p>작업공간 파일을 다루고, 터미널 명령은 허락을 받고 실행해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">◎</div><h3>로컬 GGUF 모델</h3><p>llama.cpp로 CPU와 Vulkan GPU를 지원해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">▧</div><h3>이미지 생성</h3><p>이미지를 만들고, 화면을 캡처해 대화에 붙일 수 있어요.</p></article></div>
+    </section>
+    <section id="agent">
+      <div class="head-row"><div class="section-head"><p class="kicker">Windows 앱 · 상주형 에이전트</p><h2>Local AI Studio Agent</h2><p class="section-desc">맡겨 두면 알아서 챙기는 에이전트예요(이름은 가칭). 아직 초기 개발 단계이고 지금은 CPU로만 동작해요.</p></div><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드</a></div>
+      <div class="feature-grid"><article class="feature"><div class="feature-icon" aria-hidden="true">☀</div><h3>먼저 챙기기</h3><p>하루 첫 브리핑을 주고, 맡긴 목표를 3시간마다 한 단계씩 진행해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">◷</div><h3>예약 실행</h3><p>정한 시각에 알리거나 직접 해요. 앱이 트레이에 켜져 있어야 해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">▤</div><h3>파일·기억·할 일</h3><p>작업 폴더 파일, 기억, 할 일을 관리하고 웹 검색도 해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">✓</div><h3>먼저 물어보기</h3><p>파일 쓰기, 웹 페이지 열기 같은 일은 승인을 받아요.</p></article></div>
+    </section>
+    <section id="story">
+      <div class="section-head"><h2>여기까지 온 과정</h2><p class="section-desc">챗봇에서 시작해, 더 똑똑한 채팅을 거쳐, 직접 일하는 에이전트까지 왔어요.</p></div>
+      <ul class="line"><li><b>시작</b><span>WebGPU로 돌아가는 로컬 이미지 생성 페이지</span></li><li><b>재기획</b><span>대화와 이미지 생성 모델을 골라 쓰는 Local AI Studio</span></li><li><b>2026년 11월</b><span>도구를 골라 쓰는 태스크 기능, 아티팩트 패널, 메모리</span></li><li><b>2026년 12월</b><span>라이브러리, 모델 관리, 커넥터, 영상 이해, Windows 데스크톱 앱, 에이전트 출시</span></li></ul>
+    </section>
+    <section id="download">
+      <div class="section-head">
+        <p class="kicker">GET STARTED</p>
+        <h2>다운로드하고 바로 실행하기</h2>
+        <p class="section-desc">별도 설치 과정 없이 ZIP 압축을 풀어 실행하는 포터블 방식이에요. 설치 없이 쓰려면 <a href="web.html">웹 버전</a>을 여세요.</p>
+      </div>
+      <div class="install">
+        <div class="steps">
+          <div class="step"><span class="step-no">1</span><div><strong>Windows용 ZIP 다운로드</strong><p>데스크톱과 Agent 중 필요한 앱의 배포 파일을 받아요.</p></div></div>
+          <div class="step"><span class="step-no">2</span><div><strong>원하는 폴더에 압축 풀기</strong><p>ZIP 파일의 압축을 풀어 앱 폴더를 준비해요.</p></div></div>
+          <div class="step"><span class="step-no">3</span><div><strong>실행 파일 열기</strong><p>앱을 실행한 뒤 사용할 모델을 따로 내려받아요.</p></div></div>
+        </div>
+        <aside class="spec-card" aria-label="다운로드 정보">
+          <h3>다운로드 정보</h3>
+          <div class="spec"><span>운영체제</span><strong>Windows 10/11</strong></div><div class="spec"><span>아키텍처</span><strong>64비트 x64</strong></div><div class="spec"><span>데스크톱</span><strong>약 330MB</strong></div><div class="spec"><span>Agent</span><strong>약 80MB</strong></div><div class="spec"><span>모델 파일</span><strong>별도 다운로드</strong></div>
+          <a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드 <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn secondary" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드 <span class="arrow" aria-hidden="true">↓</span></a>
+        </aside>
+      </div>
+      <p class="notice"><strong>데이터는 어디로 가나요</strong><br>로컬 모델의 대화는 내 기기에서 처리돼요. 모델을 받을 때는 인터넷이 필요하고, 클라우드 AI API나 웹 검색·날씨 커넥터를 연결하면 요청에 필요한 내용이 해당 외부 서비스로 전송돼요.</p>
+    </section>
+  </main>
+  <footer><div class="wrap foot-inner"><span>✳ Local AI Studio</span><span>Dutkyobot</span></div></footer>
 </body>
 </html>
