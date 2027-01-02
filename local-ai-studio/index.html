@@ -160,6 +160,21 @@
     .spec-card .btn:first-of-type { margin-top: 14px; }
     @media (max-width: 760px) { .topnav a:not(:last-child) { display: none; } .spec-card .btn { grid-column: 1 / -1; } }
     @media (max-width: 620px) { .head-row { flex-direction: column; align-items: stretch; } .feature-grid { grid-template-columns: 1fr; } }
+    /* 단순화: 테두리·장식 줄이기 */
+    .hero { padding: 40px 0 0; border: 0; background: none; }
+    .hero::before { display: none; }
+    section { margin-bottom: 88px; }
+    .feature-grid { gap: 0 32px; }
+    .feature, .feature:hover { display: block; padding: 14px 0; border: 0; border-top: 1px solid var(--ln); border-radius: 0; background: none; transform: none; }
+    .tools { margin: 0; padding-top: 14px; border-top: 1px solid var(--ln); color: var(--sub); font-size: 12px; }
+    .head-row .btn { border-color: var(--ln); background: var(--card); color: var(--tx); }
+    .line { padding: 0; border: 0; }
+    .line li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 7px 0; }
+    .line li::before { display: none; }
+    .step { border: 0; background: none; padding: 10px 0; }
+    .steps { align-content: center; }
+    .notice { margin-top: 24px; padding: 0; border: 0; background: none; }
+    @media (max-width: 760px) { section { margin-bottom: 64px; } }
   </style>
 </head>
 <body>
@@ -176,15 +191,15 @@
     </section>
     <section id="web">
       <div class="head-row"><div class="section-head"><p class="kicker">브라우저 · 설치 없음</p><h2>웹 버전</h2><p class="section-desc">일반 채팅과 태스크 모드가 하나로 합쳐진 채팅이에요. 이 프로젝트의 원조이자 기능이 가장 많아요. 브라우저에서 모델을 돌려서 속도와 모델 크기에는 한계가 있고, WebGPU를 지원하는 환경을 권장해요.</p></div><a class="btn" href="web.html">웹 버전 사용하기</a></div>
-      <div class="feature-grid"><article class="feature"><div class="feature-icon" aria-hidden="true">✳</div><h3>대화와 도구</h3><p>평소처럼 대화하다가 필요한 도구를 골라 쓰고 진행 과정을 보여 줘요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">▧</div><h3>이미지·영상·자막</h3><p>이미지 생성과 처리, 자막 추출을 하고 Qwen3.5는 사진과 영상도 이해해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">▤</div><h3>아티팩트·라이브러리</h3><p>코드와 HTML을 옆에서 미리 보고, 파일과 결과물을 모아 둬요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">◎</div><h3>모델·커넥터</h3><p>모델을 받아 바꾸고, 외부 도구와 AI API를 필요할 때만 연결해요.</p></article></div><div class="chips"><span>계산</span><span>코드 실행</span><span>문서 검색</span><span>파일 읽기</span><span>메모리</span><span>스킬</span><span>이미지 생성</span><span>배경 제거</span><span>업스케일</span><span>자막 추출</span><span>웹 검색</span><span>날씨</span><span>기기 정보</span></div>
+      <div class="feature-grid"><article class="feature"><h3>대화와 도구</h3><p>평소처럼 대화하다가 필요한 도구를 골라 쓰고 진행 과정을 보여 줘요.</p></article><article class="feature"><h3>이미지·영상·자막</h3><p>이미지 생성과 처리, 자막 추출을 하고 Qwen3.5는 사진과 영상도 이해해요.</p></article><article class="feature"><h3>아티팩트·라이브러리</h3><p>코드와 HTML을 옆에서 미리 보고, 파일과 결과물을 모아 둬요.</p></article><article class="feature"><h3>모델·커넥터</h3><p>모델을 받아 바꾸고, 외부 도구와 AI API를 필요할 때만 연결해요.</p></article></div><p class="tools">도구: 계산 · 코드 실행 · 문서 검색 · 파일 읽기 · 메모리 · 스킬 · 이미지 생성 · 배경 제거 · 업스케일 · 자막 추출 · 웹 검색 · 날씨 · 기기 정보</p>
     </section>
     <section id="desktop">
       <div class="head-row"><div class="section-head"><p class="kicker">Windows 앱 · 직접 대화</p><h2>Local AI Studio 데스크톱</h2><p class="section-desc">내 PC에서 직접 대화하며 일을 시키는 앱이에요. 커넥터 연결과 PDF 분석은 아직 지원하지 않아요.</p></div><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-desktop/releases/latest/download/Local-AI-Studio-Windows-x64.zip">데스크톱 다운로드</a></div>
-      <div class="feature-grid"><article class="feature"><div class="feature-icon" aria-hidden="true">✳</div><h3>채팅과 태스크 모드</h3><p>여러 단계 작업은 진행 과정을 타임라인으로 보여 줘요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">⌘</div><h3>파일과 터미널</h3><p>작업공간 파일을 다루고, 터미널 명령은 허락을 받고 실행해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">◎</div><h3>로컬 GGUF 모델</h3><p>llama.cpp로 CPU와 Vulkan GPU를 지원해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">▧</div><h3>이미지 생성</h3><p>이미지를 만들고, 화면을 캡처해 대화에 붙일 수 있어요.</p></article></div>
+      <div class="feature-grid"><article class="feature"><h3>채팅과 태스크 모드</h3><p>여러 단계 작업은 진행 과정을 타임라인으로 보여 줘요.</p></article><article class="feature"><h3>파일과 터미널</h3><p>작업공간 파일을 다루고, 터미널 명령은 허락을 받고 실행해요.</p></article><article class="feature"><h3>로컬 GGUF 모델</h3><p>llama.cpp로 CPU와 Vulkan GPU를 지원해요.</p></article><article class="feature"><h3>이미지 생성</h3><p>이미지를 만들고, 화면을 캡처해 대화에 붙일 수 있어요.</p></article></div>
     </section>
     <section id="agent">
       <div class="head-row"><div class="section-head"><p class="kicker">Windows 앱 · 상주형 에이전트</p><h2>Local AI Studio Agent</h2><p class="section-desc">맡겨 두면 알아서 챙기는 에이전트예요(이름은 가칭). 아직 초기 개발 단계이고 지금은 CPU로만 동작해요.</p></div><a class="btn" href="https://github.com/ukbgotdyhoibtuito/las-agent/releases/latest/download/Local-AI-Studio-Agent-Windows-x64.zip">Agent 다운로드</a></div>
-      <div class="feature-grid"><article class="feature"><div class="feature-icon" aria-hidden="true">☀</div><h3>먼저 챙기기</h3><p>하루 첫 브리핑을 주고, 맡긴 목표를 3시간마다 한 단계씩 진행해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">◷</div><h3>예약 실행</h3><p>정한 시각에 알리거나 직접 해요. 앱이 트레이에 켜져 있어야 해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">▤</div><h3>파일·기억·할 일</h3><p>작업 폴더 파일, 기억, 할 일을 관리하고 웹 검색도 해요.</p></article><article class="feature"><div class="feature-icon" aria-hidden="true">✓</div><h3>먼저 물어보기</h3><p>파일 쓰기, 웹 페이지 열기 같은 일은 승인을 받아요.</p></article></div>
+      <div class="feature-grid"><article class="feature"><h3>먼저 챙기기</h3><p>하루 첫 브리핑을 주고, 맡긴 목표를 3시간마다 한 단계씩 진행해요.</p></article><article class="feature"><h3>예약 실행</h3><p>정한 시각에 알리거나 직접 해요. 앱이 트레이에 켜져 있어야 해요.</p></article><article class="feature"><h3>파일·기억·할 일</h3><p>작업 폴더 파일, 기억, 할 일을 관리하고 웹 검색도 해요.</p></article><article class="feature"><h3>먼저 물어보기</h3><p>파일 쓰기, 웹 페이지 열기 같은 일은 승인을 받아요.</p></article></div>
     </section>
     <section id="story">
       <div class="section-head"><h2>여기까지 온 과정</h2><p class="section-desc">챗봇에서 시작해, 더 똑똑한 채팅을 거쳐, 직접 일하는 에이전트까지 왔어요.</p></div>
